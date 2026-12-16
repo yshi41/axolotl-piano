@@ -6,6 +6,8 @@ A piano and music-theory game for young children: 27 levels in five worlds, led 
 - on a **real piano**, heard through the phone's or computer's microphone,
 - on a **USB piano keyboard**.
 
+Play it at **https://yshi41.github.io/axolotl-piano/** (GitHub Pages, from the `main` branch of this repo). Saves are kept by the save service at `https://piano-pond-saves.yshi41.workers.dev`.
+
 The game is one page, `index.html`, plus two helper files it loads if they are there: `ear.js` (the microphone) and `midi.js` (USB keyboards). Without them it plays as before.
 
 ## Files
