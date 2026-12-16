@@ -38,9 +38,10 @@ export function score(fs, ev, strikes, o = {}) {
     const evs = per[i], ok = e => e.type === 'pair' ? e.keys.includes(st.m) || (st.m2 != null && e.keys.includes(st.m2)) : e.midi === st.m || e.midi === st.m2;
     if (!evs.length) { r.refused++; if (!process.env.WRONG) r.badS.push(st); r.bad.push(`${nn(st.m)} ${st.tag || ''} refused (best ${best[i].toFixed(2)})` + (i ? `   after ${nn(strikes[i - 1].m)} ${strikes[i - 1].tag} ${((st.s - strikes[i - 1].s) / fs).toFixed(2)}s before` + (i > 1 ? `, ${nn(strikes[i - 2].m)}` : '') : '')); return; }
     const f = evs[0];
+    if (process.env.REL && f.rel >= 0) console.log(`      rel ${ok(f) ? 'TRUE ' : 'WRONG'} ${f.rel.toExponential(1)} ${nn(f.midi)} flux ${0}`);
     if (ok(f)) { r.right++; r.lat.push(1000 * (f.at - st.s) / fs); if (f.type === 'pair') r.pairs++; if (f.late) r.late++; }
     else { r.wrong++; r.badS.push(st); r.bad.push(`${nn(st.m)} ${st.tag || ''} heard as ${f.type === 'pair' ? f.keys.map(nn).join('+') : nn(f.midi)} conf ${f.conf.toFixed(2)} E${f.E.toFixed(2)} H${f.H.toFixed(2)}`); }
-    for (const e of evs.slice(1)) { if (ok(e)) r.dup++; else { r.extra++; r.badS.push(st); r.bad.push(`${nn(st.m)} ${st.tag || ''} then also ${nn(e.midi)} conf ${e.conf.toFixed(2)} ${((e.s - st.s) / fs).toFixed(2)}s later${e.late ? ' (late look)' : ''}${e.weak ? ' (weak)' : ''}`); } }
+    for (const e of evs.slice(1)) { if (process.env.REL && e.rel >= 0) console.log(`      rel ${ok(e) ? 'TWICE' : 'PHANTOM'} ${e.rel.toExponential(1)} ${nn(e.midi)}`); if (ok(e)) r.dup++; else { r.extra++; r.badS.push(st); r.bad.push(`${nn(st.m)} ${st.tag || ''} then also ${nn(e.midi)} conf ${e.conf.toFixed(2)} ${((e.s - st.s) / fs).toFixed(2)}s later${e.late ? ' (late look)' : ''}${e.weak ? ' (weak)' : ''}`); } }
   });
   return r;
 }

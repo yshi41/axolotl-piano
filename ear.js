@@ -90,6 +90,9 @@ function makeCore() {
     decMax: 0.7,                /* the fastest fade credited to what was ringing (log power per quarter window); 0 = assume it rings on */
     preK: 1.4,                  /* how much of what was ringing before the strike is taken away (as power) */
     newMin: 0.04,               /* new sound must be at least this share of what was already ringing */
+    relMin: 0.1,                /* a weak strike on an overtone key of a note still ringing must be at least this strong next to that note */
+    after: 0.1,                 /* the same key again within a second and a half must be at least this strong (as power) next to the first */
+    thin: 0.25,                 /* how much an overtone counts when it is missing above the highest one heard (soft notes have few) */
     echoMargin: 4               /* a bin is the game's own sound when the echo explains at least 1/echoMargin of it */
   };
   const REL = [12, 19, 24, 28, 31];          /* octave, twelfth, two octaves ... : keys that share overtones */
@@ -132,14 +135,14 @@ function makeCore() {
       this.delay = -1; this.dStreak = 0; this.dLast = -9; this.dGone = 0; this.NL = 96; this.sel = []; for (let k = Math.ceil(300 / df); k * df < Math.min(5000, fs * 0.45); k += 3) this.sel.push(k); this.nSel = this.sel.length;
       this.cR = new Float64Array(this.NL * this.nSel); this.cI = new Float64Array(this.NL * this.nSel); this.cN = new Float64Array(this.NL * this.nSel); this.lagM = new Float64Array(this.NL); this.lagS = new Float64Array(this.NL); this.lagN = 0;
       this.hk = new Float32Array(nb).fill(-1); this.bandN = new Float32Array(NBAND); for (let k = 2; k < nb; k++) this.bandN[this.band[k]]++;
-      this.lastNote = -1e9; this.lastKey = -1; this.lastS0 = -1e9; this.rk = new Int16Array(6).fill(-99); this.rs = new Float64Array(6).fill(-1e12); this.rq = 0;
+      this.lastNote = -1e9; this.lastKey = -1; this.lastS0 = -1e9; this.lastPw = 0; this.rk = new Int16Array(6).fill(-99); this.rs = new Float64Array(6).fill(-1e12); this.rp = new Float64Array(6); this.rq = 0;
       /* keys */
       this.f1 = new Float32Array(128); this.B = new Float32Array(128);
       for (let m = 0; m < 128; m++) { this.f1[m] = 440 * Math.pow(2, (m - 69) / 12) * Math.pow(2, stretch(m) / 1200); this.B[m] = stiffness(m); }
       this.fmin = this.sizes.map((n, i) => (i === 3 ? 1.12 : 1.35) * 4 * fs / n);
       this.conf = new Float32Array(128); this.kE = new Float32Array(128); this.kH = new Float32Array(128); this.kR = new Float32Array(128); this.kV = new Float32Array(128); this.kDef = new Uint8Array(128);
       this.pf = new Float32Array(200); this.pa = new Float32Array(200); this.pe = new Float32Array(200); this.stamp = new Int32Array(200); this.sortBuf = new Float32Array(160); this.stampId = 0;
-      this.tmpF = new Float32Array(12); this.tmpA = new Float32Array(12); this.tmpP = new Int32Array(12);
+      this.tmpF = new Float32Array(12); this.tmpA = new Float32Array(12); this.tmpP = new Int32Array(12); this.tmpK = new Int32Array(12); this.misW = new Float32Array(12); this.misK = new Int32Array(12);
       this.expected = null; this.cur = null; this.lvl = 0; this.blockTime = 0; this.blockStart = 0;
       this.setTuning(this.o);
     }
@@ -371,12 +374,16 @@ function makeCore() {
     report(c, res, other) {
       const conf = (res.conf + other.conf) / 2, o = this.o;
       if (!res.pair && res.key === this.lastKey && c.s0 - this.lastS0 < (c.late ? 2.5 : 0.15) * this.fs) { this.cur = null; return; }      /* the same strike, heard twice */
+      /* the same key again, much quieter, soon after: the key coming back up or the damper landing, not a new press */
+      if (!res.pair && !c.late && res.key === this.lastKey && c.s0 - this.lastS0 < 1.5 * this.fs && res.pw < o.after * this.lastPw) { this.cur = null; return; }
       /* a weak strike that lands on an overtone of a note still ringing is that note's own sound shifting (a damper lifting, two strings beating) */
-      if (c.weak && !res.pair) for (let q = 0; q < 6; q++) { const d = res.key - this.rk[q]; if (c.s0 - this.rs[q] < 2.5 * this.fs && c.s0 - this.rs[q] > 0.03 * this.fs && (d === 0 || d === 12 || d === 19 || d === 24 || d === 28 || d === 31)) { this.cur = null; return; } }
+      let rel = -1;
+      if (c.weak && !res.pair) for (let q = 0; q < 6; q++) { const d = res.key - this.rk[q]; if (c.s0 - this.rs[q] < 2.5 * this.fs && c.s0 - this.rs[q] > 0.03 * this.fs && (d === 0 || d === 12 || d === 19 || d === 24 || d === 28 || d === 31)) { const ratio = res.pw / (this.rp[q] + 1e-30); if (rel < 0 || ratio < rel) rel = ratio; } }
+      if (rel >= 0 && rel < o.relMin) { this.cur = null; return; }
       if ((c.weak || c.late) && this.refOn !== false && (c.late ? conf < 0.55 : this.refOn) && !(this.expected && this.expected.has(res.key))) { this.cur = null; return; }
-      if (!res.pair) { this.rk[this.rq % 6] = res.key; this.rs[this.rq++ % 6] = c.s0; }
-      this.lastKey = res.pair ? -1 : res.key; this.lastS0 = c.s0;
-      const e = { type: res.pair ? 'pair' : 'note', midi: res.key, conf, cents: res.r, s: c.s0, t: this.time(c.s0), late: c.late, weak: !!c.weak, game: this.refOn, lag: (this.n - c.s0) / this.fs, E: res.E, H: res.H, V: res.V };
+      if (!res.pair) { this.rk[this.rq % 6] = res.key; this.rp[this.rq % 6] = res.pw; this.rs[this.rq++ % 6] = c.s0; }
+      this.lastKey = res.pair ? -1 : res.key; this.lastS0 = c.s0; this.lastPw = res.pw;
+      const e = { type: res.pair ? 'pair' : 'note', midi: res.key, conf, cents: res.r, s: c.s0, t: this.time(c.s0), late: c.late, weak: !!c.weak, game: this.refOn, lag: (this.n - c.s0) / this.fs, E: res.E, H: res.H, V: res.V, rel };
       if (res.pair) e.keys = [res.key, res.key2];
       this.ev.push(e);
       if (!res.pair && o.track && conf >= o.confMin + 0.1 && res.key >= 48 && res.key <= 84 && Math.abs(res.r) < 40) { o.delta = Math.max(-80, Math.min(50, o.delta + 0.1 * res.r)); this.setTuning({}); }
@@ -420,7 +427,7 @@ function makeCore() {
       const at = f => { const k = Math.round(f / df); return k < 1 || k >= half ? 0 : D[k]; };
       const old = this.old[i], oMin = 0.1 * dmax, oK = 1 / (3 * o.preK);
       const under = f => { const k = Math.round(f / df); if (k < 2 || k >= half - 1) return false; const v = Math.max(old[k - 1], old[k], old[k + 1]), d = Math.max(D[k - 1], D[k], D[k + 1]); return v >= oMin && v * v >= d * d * oK; };
-      const conf = this.conf, kE = this.kE, kH = this.kH, kR = this.kR, kV = this.kV, kDef = this.kDef, tF = this.tmpF, tA = this.tmpA, tP = this.tmpP;
+      const conf = this.conf, kE = this.kE, kH = this.kH, kR = this.kR, kV = this.kV, kDef = this.kDef, tF = this.tmpF, tA = this.tmpA, tP = this.tmpP, tK = this.tmpK, mW = this.misW, mK = this.misK;
       const top = Math.min(o.peakHi, fs * 0.45);
       for (let m = o.keyLo; m <= o.keyHi; m++) {
         conf[m] = 0; kE[m] = 0; kH[m] = 0; kV[m] = 0; kDef[m] = 0;
@@ -439,17 +446,19 @@ function makeCore() {
         const mult = Math.pow(2, d0 / 1200);
         let bFound = -1, bReq = 0, bE = 0, bOn = 0, bMask = 0, bB = B, bAmax = 0, bExc = 0;
         for (let v = 0; v < 3; v++) {
-          const b = B * (v === 0 ? 0.5 : v === 1 ? 1 : 2), id = ++this.stampId; let found = 0, req = 0, mk = 0, nm = 0, amax = 0, exc = 0, eLow = 0;
+          const b = B * (v === 0 ? 0.5 : v === 1 ? 1 : 2), id = ++this.stampId; let found = 0, req = 0, mk = 0, nm = 0, nx = 0, amax = 0, exc = 0, eLow = 0;
           for (let k = 1; k <= K; k++) {
             const fk = k * f1 * mult * Math.sqrt((1 + b * k * k) / (1 + b)); if (fk > top) break;
             const w = Math.pow(k, -wA);
             if (fk < o.fLo) { const p = near(fk); if (this.stamp[p] !== id && Math.abs(1200 * Math.log2(pf[p] / fk)) <= 25) { this.stamp[p] = id; eLow += pe[p]; } continue; }      /* too low to insist on, but it counts when it is there */
             if (masked(fk)) { mk += w; continue; }
             const p = near(fk);
-            if (this.stamp[p] !== id && Math.abs(1200 * Math.log2(pf[p] / fk)) <= 15 + k) { req += w; this.stamp[p] = id; tP[nm] = p; tA[nm] = w; nm++; if (pa[p] > amax) amax = pa[p]; }
-            else if (under(fk)) exc += w; else req += w;
+            if (this.stamp[p] !== id && Math.abs(1200 * Math.log2(pf[p] / fk)) <= 15 + k) { this.stamp[p] = id; tP[nm] = p; tA[nm] = w; tK[nm] = k; nm++; if (pa[p] > amax) amax = pa[p]; }
+            else if (under(fk)) exc += w; else { mW[nx] = w; mK[nx] = k; nx++; }
           }
-          let e = eLow, on = 0; for (let a = 0; a < nm; a++) { const amp = pa[tP[a]]; if (amp >= 0.03 * amax) { found += tA[a]; e += pe[tP[a]]; on += amp; } }
+          let e = eLow, on = 0, kTop = 0; for (let a = 0; a < nm; a++) { const amp = pa[tP[a]]; if (amp >= 0.03 * amax) { found += tA[a]; req += tA[a]; e += pe[tP[a]]; on += amp; if (tK[a] > kTop) kTop = tK[a]; } else { mW[nx] = tA[a]; mK[nx] = tK[a]; nx++; } }
+          /* an overtone missing between two that are there counts in full; those missing above the highest one heard count little: a soft note has only its first one or two */
+          for (let a = 0; a < nx; a++) req += mW[a] * (mK[a] < kTop ? 1 : o.thin);
           if (found > bFound + 1e-6 || (Math.abs(found - bFound) <= 1e-6 && e > bE)) { bFound = found; bReq = req; bE = e; bOn = on; bMask = mk; bB = b; bAmax = amax; bExc = exc; }
         }
         if (bMask > 0.5 * (bReq + bMask)) { kDef[m] = 1; continue; }
@@ -480,11 +489,11 @@ function makeCore() {
       /* a tie between octaves goes to the key the game is asking for */
       if (this.expected && m3 >= 0 && this.expected.has(m3) && !this.expected.has(m1) && c3 * o.relative >= c1) { const t = m1; m1 = m3; m3 = t; const tc = c1; c1 = c3; c3 = tc; }
       if (c1 >= o.confMin && c1 >= o.rival * c2 && c1 >= (this.expected && this.expected.has(m1) ? 1 : o.relative) * c3)
-        return { key: m1, conf: c1, r: kR[m1], E: kE[m1], H: kH[m1], V: kV[m1], tot, deferred };
+        return { key: m1, conf: c1, r: kR[m1], E: kE[m1], H: kH[m1], V: kV[m1], tot, pw: tot / (N * N), deferred };
       /* two neighbouring keys struck together */
       let p1 = -1, p2 = -1, best = 0;
       for (let m = o.keyLo; m < o.keyHi; m++) for (let d = 1; d <= 2; d++) { const q = m + d; if (q > o.keyHi) break; if (kH[m] >= 0.7 && kH[q] >= 0.7 && kV[m] < 0.25 && kV[q] < 0.25 && kE[m] >= 0.2 && kE[q] >= 0.2 && kE[m] + kE[q] > best) { best = kE[m] + kE[q]; p1 = m; p2 = q; } }
-      if (best >= 0.8) return { key: kE[p1] >= kE[p2] ? p1 : p2, key2: kE[p1] >= kE[p2] ? p2 : p1, pair: true, conf: best * Math.min(kH[p1], kH[p2]), r: 0, E: best, H: Math.min(kH[p1], kH[p2]), V: 0, tot, deferred };
+      if (best >= 0.8) return { key: kE[p1] >= kE[p2] ? p1 : p2, key2: kE[p1] >= kE[p2] ? p2 : p1, pair: true, conf: best * Math.min(kH[p1], kH[p2]), r: 0, E: best, H: Math.min(kH[p1], kH[p2]), V: 0, tot, pw: tot / (N * N), deferred };
       return deferred ? { key: -1, deferred: true } : null;
     }
   }
