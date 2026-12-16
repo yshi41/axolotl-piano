@@ -18,10 +18,12 @@ export const MAX_SAVE = 32 * 1024;   /* one save, as JSON, stays under this many
 export const MAX_LEVELS = 200, MAX_LIST = 200, MAX_NAME = 40, MAX_WORD = 24;
 
 export const bytes = s => new TextEncoder().encode(String(s)).length;
-/* test ids (qa1, qatwodevices, ...) are for checks against the live service: they never show in GET /saves, and they
-   alone may be reset */
+/* test ids (qa1, qatwodevices, ...) are for checks against the live service: they never show in GET /saves. They may
+   be reset, and so may the test player (the game's test tools take progress away on purpose); the kids' saves never. */
+export const TESTER = 'yan';
 export const isTestId = id => typeof id === 'string' && TEST_RE.test(id);
 export const validId = id => KIDS.includes(id) || isTestId(id);
+export const canReset = id => isTestId(id) || id === TESTER;
 
 const isWord = x => typeof x === 'string' && x.length > 0 && x.length <= MAX_WORD;
 const isBadge = x => Number.isSafeInteger(x) && x >= 0;
@@ -83,11 +85,12 @@ export const sameSave = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(ca
 
 /* What POST /saves/:id does with a parsed request body {data, reset}, given the stored save (or null). Returns
    {status, error} when the request is refused, or {data, changed}: the save to keep, and whether it differs from the
-   stored one (when it does not, nothing is written). Only a test id may be reset: its save is replaced, not merged. */
+   stored one (when it does not, nothing is written). A test id and the test player may be reset: the save is replaced,
+   not merged. */
 export function nextSave(id, stored, body) {
   if (!isObj(body) || !isObj(body.data)) return { status: 400, error: 'bad_request' };
   const reset = body.reset === true;
-  if (reset && !isTestId(id)) return { status: 403, error: 'reset_not_allowed' };
+  if (reset && !canReset(id)) return { status: 403, error: 'reset_not_allowed' };
   const data = clean(body.data, id);
   if (!data) return { status: 400, error: 'bad_save' };
   const next = reset ? data : mergeSave(isObj(stored) ? stored : null, data);

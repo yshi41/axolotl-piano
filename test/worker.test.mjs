@@ -294,7 +294,7 @@ test('worker: a POST that changes nothing writes nothing and returns the stored 
   assert.deepEqual((await get('/saves/yan')).json, first);
 });
 
-test('worker: reset replaces the save, for test ids only', async () => {
+test('worker: reset replaces the save, for test ids and the test player only', async () => {
   const { db, get, post } = await service();
   const full = save('qa7', { xp: 500, shells: 80, t: 9000, owned: ['pink', 'gold', 'none', 'crown'], badges: [0, 1, 2], lv: { tap: { stars: 3, plays: 9 }, c: { stars: 3, plays: 3 } } });
   const blank = save('qa7', { t: 100 });
@@ -309,8 +309,14 @@ test('worker: reset replaces the save, for test ids only', async () => {
   /* a reset to what is already there writes nothing; only reset: true is a reset */
   r = await post('/saves/qa7', { data: blank, reset: true }); isRow(r.json, 'qa7', 2);
   r = await post('/saves/qa7', { data: full, reset: 'yes' }); isRow(r.json, 'qa7', 3); assert.deepEqual(r.json.data, { ...full });
+  /* the test player's tools take progress away on purpose, so that save may be reset too */
+  const big = save('yan', { xp: 300, t: 9000, lv: { tap: { stars: 3, plays: 9 } } }), egg = save('yan', { t: 9500 });
+  await post('/saves/yan', { data: big });
+  r = await post('/saves/yan', { data: egg, reset: true });
+  assert.equal(r.status, 200); isRow(r.json, 'yan', 2); assert.deepEqual(r.json.data, egg);
+  assert.deepEqual(db.history('yan').map(h => h.rev), [1, 2], 'what was there before is still in the history');
   /* a kid's save cannot be reset: refused, nothing written */
-  for (const id of KIDS) {
+  for (const id of KIDS.filter(k => k !== 'yan')) {
     const mine = save(id, { xp: 300, t: 9000, lv: { tap: { stars: 3, plays: 9 } } });
     await post('/saves/' + id, { data: mine });
     db.log.length = 0;
@@ -422,7 +428,7 @@ test('worker: OPTIONS is answered on every path, and every answer allows any ori
   /* call() has already checked the header on each of these: a good answer and every kind of refusal */
   const seen = [];
   for (const [method, path, body] of [['GET', '/saves'], ['GET', '/saves/yan'], ['POST', '/saves/yan', { data: save('yan') }], ['GET', '/saves/yan'], ['GET', '/saves/nope!'], ['POST', '/saves/yan', 'junk'],
-    ['POST', '/saves/yan', { data: save('yan'), reset: true }], ['POST', '/saves/yan', 'x'.repeat(70000)], ['DELETE', '/saves/yan'], ['GET', '/nowhere']])
+    ['POST', '/saves/riley', { data: save('riley'), reset: true }], ['POST', '/saves/yan', 'x'.repeat(70000)], ['DELETE', '/saves/yan'], ['GET', '/nowhere']])
     seen.push((await call(method, path, body)).status);
   assert.deepEqual(seen, [200, 404, 200, 200, 400, 400, 403, 413, 405, 404]);
 });
@@ -546,7 +552,7 @@ test('mock: answers every request the way the Worker does', async () => {
     ['POST', '/saves/yan', { data: a }], ['POST', '/saves/yan', { data: a }], ['GET', '/saves/yan'],
     ['POST', '/saves/yan', { data: save('yan', { name: 'Older', xp: 90, t: 4000, owned: ['pink', 'crown'], lv: { tap: { stars: 3, plays: 1 }, c: { stars: 1, plays: 1 } } }) }],
     ['POST', '/saves/yan', { data: save('yan', { name: 'Newer', shells: 12, t: 7000 }) }],
-    ['POST', '/saves/yan', { data: save('yan', { t: 9999 }), reset: true }],
+    ['POST', '/saves/riley', { data: save('riley', { t: 9999 }), reset: true }],
     ['POST', '/saves/charlie', { data: save('charlie', { name: '  Charlie  ', xp: 3.7, extra: 1 }) }],
     ['POST', '/saves/qa1', { data: save('qa1', { xp: 500, lv: { tap: { stars: 3, plays: 9 } } }) }], ['POST', '/saves/qa1', { data: save('qa1', { t: 5 }) }],
     ['POST', '/saves/qa1', { data: save('qa1', { t: 5 }), reset: true }], ['POST', '/saves/qa1', { data: save('qa1', { t: 5 }), reset: true }],

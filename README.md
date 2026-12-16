@@ -1,0 +1,90 @@
+# Axolotl Piano Pond
+
+A piano and music-theory game for young children: 27 levels in five worlds, led by a pet axolotl that hatches, grows and reads everything aloud. Answers can be given three ways:
+
+- on the keys drawn on the screen (or the computer's letter keys),
+- on a **real piano**, heard through the phone's or computer's microphone,
+- on a **USB piano keyboard**.
+
+The game is one page, `index.html`, plus two helper files it loads if they are there: `ear.js` (the microphone) and `midi.js` (USB keyboards). Without them it plays as before.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole game: levels, drawing, sound, the "How do you play?" panel |
+| `ear.js` | The listening engine. Works out which piano key was struck from the microphone |
+| `midi.js` | USB piano keyboards (Web MIDI), written for the Yamaha P71 and the M-Audio Keystation Mini 32 MK3 |
+| `voice/` | The axolotl's recorded lines, one mp3 per level, made by `tools/make-voice.py` |
+| `worker/` | The save service (a Cloudflare Worker with a D1 database) |
+| `test/` | Tests (below) |
+| `tools/stamp.mjs` | Marks a new version so open devices pick it up |
+| `manifest.webmanifest`, `icon*.png`, `icon.svg` | So the game can sit on a phone's home screen, full screen |
+
+## Playing on a real piano
+
+Tap **Real piano** on the map (or the small piano button while playing), then **Listen to my piano**. The browser asks once for the microphone. Put the phone or laptop on or near the piano.
+
+- One key at a time. Chords played together are not sorted out.
+- The **Sound check** asks for Middle C three times. It checks that the piano is heard, learns how far the piano is from standard pitch, and offers to shift by a key if the whole piano is tuned low or high.
+- The game talks and plays notes through the same device. The ear knows that sound (it is fed a copy) and tells it apart from the piano. On a loud phone speaker right next to its own microphone this is the hard case: turn the volume down a little, or use headphones.
+- A wrong note is only marked wrong when the ear is sure: a clear piano tone, heard in a quiet moment. Anything doubtful is let go without a word. Grown-ups can switch on "Never mark a note I hear as wrong".
+- A right letter in the wrong octave gets "Right letter! Try the one higher up", not a miss: a real piano has more keys than the picture.
+- **Record 30 seconds to send** saves a sound file (microphone on the left, the game's own sound on the right). If notes are being missed on your piano, that file is what is needed to fix it.
+
+The microphone needs the game's own web address. Inside a Claude artifact the microphone is blocked.
+
+## Playing on a USB keyboard
+
+Plug it in, tap **Real piano**, then **Connect a USB keyboard**. Chrome and Edge ask once for permission. No driver is needed: Windows, macOS, ChromeOS and Android handle a standard USB-MIDI keyboard themselves.
+
+- **Yamaha P71** (the same piano as the P-45): shows up as "Digital Piano". It has its own speakers, so the game stays silent when a key is pressed.
+- **M-Audio Keystation Mini 32 MK3**: makes no sound of its own, so the game plays each note. Its two upper octaves line up with the keys in the picture. Its OCTAVE buttons move every key without telling the computer; the game follows from the keys it sees, and "Find its first key" (press the far-left key) makes it exact.
+- Any other USB-MIDI keyboard works; the panel asks once whether it makes its own sound.
+- iPhone, iPad and Safari cannot reach a USB keyboard from a web page. Use the microphone there.
+
+While a USB keyboard is being played the microphone is ignored, so a digital piano's speakers are not counted twice.
+
+## How the ear works
+
+All of it is in `ear.js`, written by hand, no libraries and nothing to download. The same file runs as the page's script, as the audio worklet, and in Node for the tests.
+
+1. **A strike.** The sound is cut into short overlapping frames. A sudden rise across the spectrum is a strike; its moment is then found on the raw samples to a few milliseconds.
+2. **Only what is new.** The sound from just before the strike is taken away, so a note still ringing, or a held pedal, is not counted again.
+3. **Which key.** Each of the 88 keys is scored: how much of the new sound sits on that key's overtones, how many of its expected overtones are there, and how little lies in between. Piano strings are stiff, so their overtones sit a little sharp; the ear knows by how much for each key. The octave below fails "are its overtones all there", the octave above fails "does it explain the sound". Low notes get a longer look (a quarter of a second for the bottom octave) because their overtones are close together.
+4. **A second look.** A moment later the ear checks that the pitch held still and that the overtones are spaced like a string's. A voice slides and has no stiffness. This is what keeps talking from being taken for playing.
+5. **The game's own sound.** A copy of everything the game plays goes into the ear next to the microphone. It finds the delay from speaker to microphone, learns how strong the echo is in each band, and discounts it. With headphones it finds no echo and does nothing.
+6. **What the game is waiting for.** The game tells the ear which keys would be right. Those are reported at once (about 50 ms after the strike from Middle C up). Any other key could only be a wrong answer, so it waits for the second look.
+
+What it does not do: chords, and pianos more than about a key away from standard pitch without the sound check.
+
+## Saves
+
+At the game's own address, the three named players are kept by the save service in `worker/` (the same database as Math Worlds, in its own tables). A save sent there is merged with the stored copy, so two devices can never undo each other: stars, plays and XP never drop; colors, outfits and badges from every device are kept. Every stored save also goes into a history table. An axolotl hatched on a device stays on that device.
+
+A copy of the page opened from a file, or by a test, never touches the real saves.
+
+## Tests
+
+```
+node test/ear-core.test.mjs      the ear on a synthetic piano: tuning, rooms, noise, the game's own sound, talking
+node test/get-samples.mjs        downloads real recordings (University of Iowa piano, Open Speech Repository), about 175 MB, once
+node test/ear-real.test.mjs      the ear on those real recordings
+node --test test/midi.test.mjs   the USB keyboard layer with stand-in keyboards
+node --test test/worker.test.mjs the save service and its merge rules
+node test/ear-e2e.mjs            the whole game in a real browser, answered by "playing" into a virtual room
+```
+
+`ear-e2e.mjs` needs Playwright (set `PW_HOME` to a folder where it is installed). It serves the page locally, replaces the save service with a stand-in, and replaces the microphone with a virtual room: piano notes the test plays, room noise, and the game's own sound coming back delayed. Nothing reaches the network.
+
+Never test by opening a child's player on the live page: it writes to their real save.
+
+## Publishing
+
+```
+node tools/stamp.mjs             new version stamp (index.html and version.json)
+git push                         GitHub Pages serves the main branch
+cd worker && npx wrangler deploy only when the save service changed
+```
+
+The recordings in `voice/` must be remade (`tools/make-voice.py`) when a lesson, question or hint changes; a line with no recording stays silent.

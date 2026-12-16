@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Axolotl Piano Pond</title>
-<meta name="claude:search" content="A piano learning game for children set in an underwater pond, led by a pet axolotl that hatches from an egg, grows as you play and reads the lessons, questions and hints aloud in a cartoon voice. Players press keys on an on-screen piano or a computer keyboard to learn high and low, black key groups, note names, the treble and bass staff, rhythm, dynamics, sharps and flats, scales, chords and simple songs. It looks like a zany 1990s slapstick cartoon, with thick ink outlines, a studio lot and water tower, title cards and falling anvils, plus stars, shells, colors and hats to unlock.">
+<meta name="claude:search" content="A piano learning game for children set in an underwater pond, led by a pet axolotl that hatches from an egg, grows as you play and reads the lessons, questions and hints aloud in a cartoon voice. Players press keys on an on-screen piano or a computer keyboard, play a real piano that the game hears through the microphone, or plug in a USB piano keyboard, to learn high and low, black key groups, note names, the treble and bass staff, rhythm, dynamics, sharps and flats, scales, chords and simple songs. It looks like a zany 1990s slapstick cartoon, with thick ink outlines, a studio lot and water tower, title cards and falling anvils, plus stars, shells, colors and hats to unlock.">
+<meta name="theme-color" content="#4fb2bc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script>window.PP_BUILD='dev';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -236,7 +243,7 @@ h1,h2{font-family:'Luckiest Guy','Baloo 2',sans-serif;font-weight:400;letter-spa
 .hero h1,.pbar h1,.world h2,.big{color:var(--sun);text-shadow:var(--ol),0 5px 0 #141414}.big{font-family:'Luckiest Guy','Baloo 2',sans-serif;font-weight:400;letter-spacing:1px;color:#fff}
 .hero h1{transform:rotate(-3deg);transform-origin:0 50%;font-size:clamp(42px,8cqw,84px)}
 .hero p,.world p,.lab b,.lab span,#s-prof h2.bal{text-shadow:var(--ol)}.lab span{opacity:1}.lab .stars{text-shadow:var(--ol);color:var(--sun)}.lab .stars .e{color:#8fb9d6;text-shadow:var(--ol)}
-.card,.pc,.bub,.stf,.gbig,.rh,.kbc,.dyn,.world,.toast,#tp{border:4px solid #141414}
+.card,.pc,.bub,.stf,.gbig,.rh,.kbc,.dyn,.world,.toast,#tp,#ip{border:4px solid #141414}
 .card,.pc,.bub,.stf,.gbig,.rh{box-shadow:5px 6px 0 #141414}.kbc{background:var(--pink);box-shadow:0 7px 0 #141414}.kbc .felt{background:var(--sun);height:6px}
 .bub:before{left:-18px;border-width:13px;border-right-color:#141414;border-left:0}.bub:after{content:"";position:absolute;left:-9px;bottom:20px;border:9px solid transparent;border-right-color:var(--card);border-left:0}
 .btn{border:3px solid #141414;border-radius:18px}.btn.ok{box-shadow:0 4px 0 #141414}.btn.no{box-shadow:0 4px 0 #141414}.btn.ic{border-radius:50%}
@@ -288,8 +295,8 @@ svg.lotl .eyes{animation:blink 4.6s infinite;transform-box:fill-box;transform-or
 /* test tools (test player only) */
 .btn[hidden]{display:none!important}
 .btn.tt{display:none}.tester .btn.tt{display:inline-flex}
-#tp{width:min(720px,calc(100cqw - 24px));max-height:calc(100cqh - 24px);padding:0;border:0;border-radius:24px;background:var(--card);color:var(--ink);overflow-y:auto}
-#tp{position:fixed;inset:0;margin:auto;z-index:50;height:fit-content;box-shadow:0 0 0 200cqw rgba(0,30,40,.55)}
+#tp,#ip{width:min(720px,calc(100cqw - 24px));max-height:calc(100cqh - 24px);padding:0;border:0;border-radius:24px;background:var(--card);color:var(--ink);overflow-y:auto}
+#tp,#ip{position:fixed;inset:0;margin:auto;z-index:50;height:fit-content;box-shadow:0 0 0 200cqw rgba(0,30,40,.55)}
 .tph{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 10px;background:var(--card)}
 .tph h2{font-size:28px}
 .tps{padding:4px 18px 14px}.tps h3{font-size:20px;margin:6px 0 8px}
@@ -301,6 +308,13 @@ svg.lotl .eyes{animation:blink 4.6s infinite;transform-box:fill-box;transform-or
 .tpw{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:8px}.tpw b{font:800 17px 'Baloo 2',sans-serif}.tpw .tpr{margin:0}
 .tpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:8px 0 14px}
 .tpl button{text-align:left;font-size:15px;line-height:1.25}.tpl button small{display:block;font-size:14px;color:var(--soft)}
+/* how do you play: a real piano through the microphone, a USB piano keyboard */
+.tps p{margin:0 0 8px}.note.warn{color:var(--pinkd);font-weight:800}
+.mtr{height:18px;border-radius:999px;background:var(--card2);border:2px solid var(--line);overflow:hidden;margin:4px 0 8px}
+.mtr i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--good),var(--sun));border-radius:999px;transition:width .08s linear}
+.iph{font:800 19px 'Baloo 2',sans-serif;margin:0 0 6px}.iph b{color:var(--pinkd);font-size:24px}
+#inb.live{background:var(--good);color:#fff}#inb.shh{background:var(--card2);color:var(--soft)}
+#inb.h svg{display:none}#inb.h::after{content:attr(data-h);font:800 15px 'Baloo 2',sans-serif;letter-spacing:-.5px}
 .wk.tans,.bk.tans{outline:4px dashed #ff9f1c;outline-offset:-6px}#ans .ch.tans{outline:4px dashed var(--sun);outline-offset:3px}
 @container app (max-width:700px){.hero{grid-template-columns:1fr}.hero .pic svg.lotl{max-width:230px}.clo{grid-template-columns:1fr}.clo .prev{position:static}.clo .prev svg.lotl{max-width:200px}.ladder div svg{height:44px}}
 @container app (max-height:620px){#kb{height:clamp(110px,24cqh,170px)}#coach{width:104px}}
@@ -387,13 +401,13 @@ svg.lotl .eyes{animation:blink 4.6s infinite;transform-box:fill-box;transform-or
   <button class="av" id="mav" aria-label="Closet"></button>
   <div class="who"><b id="mname"></b><small id="mstage"></small><div class="xpb"><i id="mxpb"></i></div><small id="mxp"></small></div>
   <div class="shl" id="mshl"></div>
-  <div class="mnav"><button class="btn sm alt ic fsb" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn sm" id="goClo">Closet</button><button class="btn sm alt" id="goJam">Free play</button><button class="btn sm alt" id="goProf">Players</button><button class="btn sm alt tt ttopen">Test tools</button><claude-share></claude-share></div>
+  <div class="mnav"><button class="btn sm alt ic fsb" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn sm" id="goClo">Closet</button><button class="btn sm alt" id="goJam">Free play</button><button class="btn sm alt" id="goProf">Players</button><button class="btn sm alt" id="goIn">Real piano</button><button class="btn sm alt tt ttopen">Test tools</button><claude-share></claude-share></div>
  </div></div></div>
  <div class="wrap" id="mapw"></div>
 </section>
 
 <section id="s-play" class="scr">
- <div class="pbar"><button class="btn sm alt" id="back">Map</button><button class="btn sm alt ic" id="vbtn" aria-label="Axolotl's voice" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="off" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button class="btn sm alt ic fsb" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ptitle"></h1><div class="dots" id="dots"></div><div class="dyn" id="dyn" title="Your streak meter grows louder: p, mp, mf, f, ff, fff"><b id="dynb">p</b><small id="dyns">streak</small></div><button class="btn sm tt" id="tblock">Skip block</button><button class="btn sm alt tt ttopen">Test tools</button></div>
+ <div class="pbar"><button class="btn sm alt" id="back">Map</button><button class="btn sm alt ic" id="vbtn" aria-label="Axolotl's voice" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="off" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button class="btn sm alt ic" id="inb" aria-label="How do you play? Real piano or USB keyboard" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.8 12v7M15.2 12v7" stroke="currentColor" stroke-width="1.6"/><path d="M7.3 5h3v8h-3zM13.7 5h3v8h-3z" fill="currentColor"/></svg></button><button class="btn sm alt ic fsb" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ptitle"></h1><div class="dots" id="dots"></div><div class="dyn" id="dyn" title="Your streak meter grows louder: p, mp, mf, f, ff, fff"><b id="dynb">p</b><small id="dyns">streak</small></div><button class="btn sm tt" id="tblock">Skip block</button><button class="btn sm alt tt ttopen">Test tools</button></div>
  <div class="mid">
   <div class="crow"><div id="coach"></div><div class="bub"><p id="bt" aria-live="polite"></p><div id="bb"></div></div></div>
   <div id="stage"></div>
@@ -406,7 +420,10 @@ svg.lotl .eyes{animation:blink 4.6s infinite;transform-box:fill-box;transform-or
 <section id="s-clo" class="scr"><div class="wrap" id="clow"></div></section>
 </main>
 <dialog id="tp" aria-labelledby="tpt"><div class="tph"><h2 id="tpt">Test tools</h2><button class="btn sm alt" id="tpx">Close</button></div><div id="tpb"></div></dialog>
+<dialog id="ip" aria-labelledby="ipt"><div class="tph"><h2 id="ipt">How do you play?</h2><button class="btn sm alt" id="ipx">Close</button></div><div id="ipb"></div></dialog>
 
+<script src="ear.js"></script>
+<script src="midi.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -428,17 +445,20 @@ const rng=f=>{const a=[];for(let m=KB.lo;m<=KB.hi;m++)if(f(m))a.push(m);return a
 const TWO=()=>rng(m=>isB(m)&&grp(m)==2),THREE=()=>rng(m=>isB(m)&&grp(m)==3);
 
 /* ---------- audio ---------- */
-let AC,MST,BUS;
-function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MST=AC.createGain();MST.gain.value=.9;const cp=AC.createDynamicsCompressor();MST.connect(cp).connect(AC.destination);BUS=AC.createGain();BUS.connect(MST)}if(AC.state=='suspended')AC.resume();return AC}
+let AC,MST,BUS,CP,GS=0,VE=0,DK=0,DKN=0,DKH=0;
+/* For the microphone: until when the game itself is making sound (GS, and VE for the voice, on the sound clock), and
+   which notes it played when (GT). What the game plays must never be taken for the player's answer. */
+const GT=[],snd=(t0,d)=>{if(t0+d>GS)GS=t0+d};
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MST=AC.createGain();MST.gain.value=.9;CP=AC.createDynamicsCompressor();MST.connect(CP).connect(AC.destination);BUS=AC.createGain();BUS.connect(MST)}if(AC.state=='suspended')AC.resume();return AC}
 function hush(){if(!AC)return;const old=BUS,t=AC.currentTime;old.gain.setValueAtTime(1,t);old.gain.linearRampToValueAtTime(0,t+.05);setTimeout(()=>{try{old.disconnect()}catch{}},250);BUS=AC.createGain();BUS.connect(MST)}
 let MUTE=false;
-function tone(m,t=0,dur=1.3,vel=.7,direct){if(MUTE)return;const c=ac(),t0=c.currentTime+t,f=440*2**((m-69)/12);
+function tone(m,t=0,dur=1.3,vel=.7,direct){if(MUTE)return;const c=ac(),t0=c.currentTime+t,f=440*2**((m-69)/12);snd(t0,Math.min(dur,.7));GT.push([m,t0]);if(GT.length>300)GT.splice(0,100);
  const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vel*.42,t0+.006);g.gain.exponentialRampToValueAtTime(vel*.14,t0+.3);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(f*9,16000),t0);lp.frequency.exponentialRampToValueAtTime(Math.min(f*2.2,9000),t0+dur);
  [[1,'triangle',1],[2,'sine',.38],[3,'sine',.12],[4.02,'sine',.05]].forEach(([h,ty,a])=>{const o=c.createOscillator();o.type=ty;o.frequency.value=f*h;const og=c.createGain();og.gain.value=a;o.connect(og).connect(lp);o.start(t0);o.stop(t0+dur+.05)});
  lp.connect(g).connect(direct?MST:BUS)}
-function bell(m,t=0,v=.3,dur=.9){const c=ac(),t0=c.currentTime+t,f=440*2**((m-69)/12);[[1,1],[2.76,.25],[5.4,.08]].forEach(([h,a])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*h;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v*a,t0+.005);g.gain.exponentialRampToValueAtTime(.0001,t0+dur/h**.3);o.connect(g).connect(MST);o.start(t0);o.stop(t0+dur+.1)})}
-function sweep(f1,f2,t,d,v,ty='sine',out){const c=ac(),t0=c.currentTime+t,o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f1,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.05);o.connect(g).connect(out||MST);o.start(t0);o.stop(t0+d+.1)}
+function bell(m,t=0,v=.3,dur=.9){const c=ac(),t0=c.currentTime+t,f=440*2**((m-69)/12);snd(t0,Math.min(dur,.5));[[1,1],[2.76,.25],[5.4,.08]].forEach(([h,a])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*h;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v*a,t0+.005);g.gain.exponentialRampToValueAtTime(.0001,t0+dur/h**.3);o.connect(g).connect(MST);o.start(t0);o.stop(t0+dur+.1)})}
+function sweep(f1,f2,t,d,v,ty='sine',out){const c=ac(),t0=c.currentTime+t,o=c.createOscillator(),g=c.createGain();snd(t0,d);o.type=ty;o.frequency.setValueAtTime(f1,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.05);o.connect(g).connect(out||MST);o.start(t0);o.stop(t0+d+.1)}
 const sfx={
  good(st){const v=.16+Math.min(st,8)*.03;sweep(380,1100,0,.07,.18);[84,88,91].forEach((m,i)=>bell(m,.04+i*.07,v));if(st>=4)bell(96,.27,v*.8)},
  oops(){sweep(170,460,0,.13,.28,'triangle');sweep(460,130,.13,.34,.26,'triangle')},
@@ -448,7 +468,7 @@ const sfx={
  fan(){[60,64,67,72].forEach((m,i)=>tone(m,i*.13,.5,.6));[60,64,67,72,76].forEach(m=>tone(m,.6,1.8,.4))},
  grow(){[60,62,64,65,67,69,71,72,74,76,77,79,81,83,84].forEach((m,i)=>bell(m,i*.05,.2))},
  star(i){bell(79+i*5,0,.3,1.2)},
- tick(t,acc){if(MUTE)return;const c=ac(),t0=c.currentTime+Math.max(0,t),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=acc?1760:1180;g.gain.setValueAtTime(.09,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.05);o.connect(g).connect(BUS);o.start(t0);o.stop(t0+.07)},
+ tick(t,acc){if(MUTE)return;const c=ac(),t0=c.currentTime+Math.max(0,t),o=c.createOscillator(),g=c.createGain();snd(t0,.06);o.type='square';o.frequency.value=acc?1760:1180;g.gain.setValueAtTime(.09,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.05);o.connect(g).connect(BUS);o.start(t0);o.stop(t0+.07)},
  drum(t=0){const c=ac(),out=t>0?BUS:MST;sweep(190,55,Math.max(0,t),.22,.7,'sine',out);const t0=c.currentTime+Math.max(0,t),b=c.createBuffer(1,c.sampleRate*.08,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=c.createBufferSource(),g=c.createGain();g.gain.value=.12;s.buffer=b;s.connect(g).connect(out);s.start(t0)}
 };
 
@@ -748,10 +768,28 @@ function norm(p){if(!p||typeof p!='object'||!/^[a-z0-9]{3,24}$/i.test(String(p.i
 function loadLocal(){PROFS={};try{Object.values(JSON.parse(localStorage.getItem(LS)||'{}').p||{}).forEach(v=>{const p=norm(v);if(p)PROFS[p.id]=p})}catch{}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({p:PROFS,cur:P?.id}))}catch{}}
 const ST={};let dbq=Promise.resolve();
-function save(p=P){if(!p)return;p.t=Date.now();PROFS[p.id]=p;saveLocal();if(!DB)return;clearTimeout(ST[p.id]);ST[p.id]=setTimeout(()=>{const copy=JSON.parse(JSON.stringify(p));dbq=dbq.then(()=>DB.doc(`data/users/${UID}/${p.id}`).set(copy)).catch(()=>{})},1200)}
+/* The game's own save service (worker/). Used only at the game's own web address, or where a test names one, so a copy
+   opened from a file never touches real saves. Only the three named players live there; an axolotl hatched on a device
+   stays on that device. A save sent there is laid onto the stored copy (stars and XP never drop) and the answer is the
+   result, which this device then takes. reset: the test player's tools may also take progress away. */
+const CLOUD=typeof window.PP_CLOUD=='string'?window.PP_CLOUD:/\.github\.io$/i.test(location.hostname)?'https://piano-pond-saves.yshi41.workers.dev':'';
+const inCloud=id=>!!CLOUD&&/^(charlie|riley|yan|qa[a-z0-9]{1,21})$/.test(id),RST=new Set();
+const sig=p=>JSON.stringify([p.name,p.morph,p.acc,[...p.owned].sort(),p.xp,p.shells,Object.keys(p.lv).sort().map(k=>[k,p.lv[k].stars,p.lv[k].plays]),[...p.badges].sort(),p.skip]);
+function repaint(){if(P)P=PROFS[P.id]||null;saveLocal();if(!P&&SCREEN!='prof')show('prof');else if(SCREEN=='prof')renderProf();else if(SCREEN=='map')renderMap()}
+function send(id,ms=1200){clearTimeout(ST[id]);ST[id]=setTimeout(()=>{dbq=dbq.then(()=>push(id))},ms)}
+async function push(id,n=0){const p=PROFS[id];if(!p)return;const t=p.t,reset=RST.delete(id);
+ try{const r=await fetch(CLOUD+'/saves/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(reset?{data:p,reset:true}:{data:p})});if(!r.ok){if(r.status>=500)throw 0;return}
+  const v=norm((await r.json()).data);if(v&&PROFS[id]&&PROFS[id].t==t&&sig(v)!=sig(PROFS[id])){PROFS[id]=v;repaint()}}
+ catch{if(reset)RST.add(id);if(n<6)setTimeout(()=>{dbq=dbq.then(()=>push(id,n+1))},15000*(n+1))}}
+async function cloudLoad(){const r=await Promise.race([fetch(CLOUD+'/saves',{cache:'no-store'}),new Promise((_,j)=>setTimeout(()=>j('t'),10000))]);if(!r.ok)return;
+ const seen=new Set();let ch=false;((await r.json()).saves||[]).forEach(w=>{const v=norm(w.data);if(!v||v.id!==w.id)return;seen.add(v.id);const l=PROFS[v.id];
+  if(!l||(v.id=='yan'&&v.t>(l.t||0)&&sig(v)!=sig(l))){PROFS[v.id]=v;ch=true}else if(sig(l)!=sig(v))send(v.id,0)});      /* something else on this device: send it, and take the two laid together */
+ Object.values(PROFS).forEach(p=>{if(inCloud(p.id)&&!seen.has(p.id))send(p.id,0)});if(ch)repaint();
+ $('#saveNote').textContent='The players listed here are saved online, so they follow you to every device. An axolotl hatched on this device stays here.'}
+function save(p=P,reset){if(!p)return;p.t=Date.now();PROFS[p.id]=p;saveLocal();if(inCloud(p.id)){if(reset)RST.add(p.id);return send(p.id)}if(!DB)return;clearTimeout(ST[p.id]);ST[p.id]=setTimeout(()=>{const copy=JSON.parse(JSON.stringify(p));dbq=dbq.then(()=>DB.doc(`data/users/${UID}/${p.id}`).set(copy)).catch(()=>{})},1200)}
 const FREE=[...MORPHS,...ACCS].filter(x=>!x.cost).map(x=>x.id);
 function newProf(name,morph){const id='p'+Date.now().toString(36)+ri(10,99);return{id,name,morph,acc:'none',owned:[...FREE],xp:0,shells:0,lv:{},badges:[],skip:false,t:Date.now()}}
-async function connect(){try{if(!window.claude?.use)return;const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;UID=await u.id();if(!UID)return;DB=d;
+async function connect(){try{if(CLOUD)return await cloudLoad();if(!window.claude?.use)return;const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;UID=await u.id();if(!UID)return;DB=d;
  const snap=await Promise.race([DB.collection('data/users/'+UID).get(),new Promise((_,j)=>setTimeout(()=>j('t'),10000))]);
  let changed=false;const seen=new Set();(snap?.docs||[]).forEach(s=>{const raw=s.data?.();if(!raw||!raw.id)return;const l=PROFS[raw.id];seen.add(String(raw.id));if(raw.deleted){if(l&&(l.t||0)<=(+raw.t||0)){delete PROFS[l.id];changed=true}else if(l)save(l);return}const v=norm(raw);if(!v)return;if(!l||v.t>(l.t||0)){PROFS[v.id]=v;changed=true}else if((l.t||0)>v.t)save(l)});
  if(!snap?.metadata?.fromCache)Object.values(PROFS).forEach(p=>{if(!seen.has(p.id))save(p)});
@@ -759,7 +797,7 @@ async function connect(){try{if(!window.claude?.use)return;const [d,u]=await Pro
  $('#saveNote').textContent='Progress saves to your Claude account, so it follows you to other devices.'}catch{}}
 
 /* ---------- keyboard ---------- */
-const KB={lo:48,hi:72,map:{}};const kbEl=$('#kb');
+const KB={lo:48,hi:72,map:{}};const kbEl=$('#kb'),dlg=()=>$('#tp').open||$('#ip').open;
 function kbBuild(lo,hi,labels=false,show=[]){KB.lo=lo;KB.hi=hi;const wh=[];for(let m=lo;m<=hi;m++)if(!isB(m))wh.push(m);const w=100/wh.length;let h='';
  wh.forEach((m,i)=>h+=`<button class="wk" data-m="${m}" style="left:${i*w}%;width:${w}%" aria-label="${SH[pc(m)]}${Math.floor(m/12)-1}" tabindex="-1"><span>${kname(m)}</span></button>`);
  for(let m=lo;m<=hi;m++)if(isB(m)){const i=wh.indexOf(m-1);h+=`<button class="bk" data-m="${m}" style="left:${(i+1)*w-w*.31}%;width:${w*.62}%" aria-label="${SH[pc(m)]}" tabindex="-1"><span>${kname(m)}</span></button>`}
@@ -772,12 +810,109 @@ function keyOff(m,c){keyEl(m)?.classList.remove(c)}
 function clearKeys(only){kbEl.querySelectorAll('[data-m]').forEach(e=>{if(only){e.classList.remove(only);return}e.classList.remove(...KC);e.querySelector('span').textContent=kname(+e.dataset.m)});if(!only&&G?.L?.show)G.L.show.forEach(m=>keyOn(m,'showlab'))}
 function flashK(m,c,ms=500){keyOn(m,c);setTimeout(()=>keyOff(m,c),ms)}
 kbEl.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();press(+k.dataset.m)});
-document.addEventListener('keydown',e=>{if(e.repeat||$('#tp').open||e.target.tagName=='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;if(SCREEN!='play')return;
+document.addEventListener('keydown',e=>{if(e.repeat||dlg()||e.target.tagName=='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;if(SCREEN!='play')return;
  if(e.key==' '&&G?.L?.mode=='rhythm'){e.preventDefault();MODES.rhythm.tap();return}const m=KB.map[e.key.toLowerCase()];if(m!=null){e.preventDefault();press(m)}});
-function press(m,midi){if(SCREEN!='play'||!G)return;if(G.L?.mode=='rhythm'&&G.phase=='play'){MODES.rhythm.tap();return}
- if(!midi)tone(m,0,1.3,.7,true);const e=keyEl(m);if(e){e.classList.add('dn');setTimeout(()=>e.classList.remove('dn'),170)}
- if(G.free)return freeKey(m);if(G.phase=='play'&&G.L.mode!='quiz')stopV();if(G.phase=='play'&&!G.lock)MODES[G.L.mode].key?.(m)}
-try{navigator.requestMIDIAccess?.().then(a=>{const hook=()=>a.inputs.forEach(i=>i.onmidimessage=ev=>{const [s,n,v]=ev.data;if((s&240)==144&&v>0)press(n,true)});hook();a.onstatechange=()=>{hook();MIDI=a.inputs.size>0};MIDI=a.inputs.size>0}).catch(()=>{})}catch{}
+/* m: the key. src: nothing for the picture and the computer keyboard, 'midi' for a USB keyboard, 'mic' for a piano the
+   microphone heard. x: {when: on the sound clock, own: the instrument sounds by itself, conf, sure, game, pair} */
+function press(m,src,x){if(SCREEN!='play'||!G)return;if(G.L?.mode=='rhythm'&&G.phase=='play'){MODES.rhythm.tap(src,x);return}
+ const live=!G.free&&G.phase=='play'&&!G.lock&&!!MODES[G.L.mode].key;let near=0;
+ if(src&&live&&!wants(m)){if(x.pair!=null&&wants(x.pair))m=x.pair;      /* two neighbours struck together: either may be the answer */
+  else{if(src=='mic'&&(IN.soft||!x.sure||x.conf<.8||x.game||gameSnd(x.when)))return;      /* not sure enough to call it wrong */
+   for(const d of[12,-12,24,-24,36,-36])if(wants(m+d)){near=d;break}}}
+ if(!src||(src=='midi'&&!x.own))tone(m,0,1.3,.7,true);const e=keyEl(m);if(e){e.classList.add('dn');setTimeout(()=>e.classList.remove('dn'),170)}
+ if(G.free)return freeKey(m);if(src=='mic'&&!live)return;
+ /* a real piano has more keys than the picture: the right letter in another octave gets a nudge, not a miss */
+ if(near){stopV();return coach(`Right letter! Try the ${SH[pc(m)]} ${near>0?'higher up':'lower down'}.`,'hmm')}
+ if(G.phase=='play'&&G.L.mode!='quiz')stopV();if(G.phase=='play'&&!G.lock)MODES[G.L.mode].key?.(m);wantSync()}
+
+/* ---------- real instruments: a piano heard by the microphone (ear.js), a USB piano keyboard (midi.js) ----------
+   Both files are optional: without them the game plays as before. What the player chose is kept on the device. */
+const EAR=window.PondEar||null,KEYS=window.PondMidi||null,IN={mic:false,soft:false,tr:0,delta:0};
+try{Object.assign(IN,JSON.parse(localStorage.getItem('apond.in')||'{}'))}catch{}
+const inSave=()=>{try{localStorage.setItem('apond.in',JSON.stringify(IN))}catch{}},nn=m=>SH[pc(m)]+(Math.floor(m/12)-1);
+let EL=null,HEARD=null,TALK=false,USB=[],CHK=null,CHKT='',FIX=null,REC=false,wantS=null,hearT=0;
+/* would this key be a right answer just now? */
+function wants(m){const q=G?.q,md=G?.L?.mode;if(!q||G.phase!='play'||G.lock)return false;
+ if(md=='find')return q.all?q.all.includes(m):!!q.ok(m);if(md=='catch')return !!G.live&&!!q.ok(m);if(md=='seq')return m===q.notes[G.idx];return false}
+/* the ear is told which keys would be right: it reports those at once and takes a second look at anything else */
+function wantSync(){if(!EAR||EAR.state!='on')return;let a=null;const md=G?.L?.mode;
+ if(G&&!G.free&&!CHK&&(G.phase!='play'||md=='find'||md=='catch'||md=='seq')){a=[];for(let m=21;m<=108;m++)if(wants(m)&&!G.found?.has(m))a.push(m);if(!a.length)a=[0]}
+ const s=a?a.join():'';if(s!==wantS){wantS=s;EAR.setExpected(a)}}
+const gameSnd=t=>t<Math.max(GS,VE)+.4,micLat=c=>EL&&EL.delay>=0?EL.delay:(c.outputLatency||c.baseLatency||0)+.03;
+/* A strike heard while the game is sounding: turn the game down for a moment so the note can be told in the clear.
+   If that keeps happening with no note found (the game's own sound is being taken for strikes), stop for a while:
+   a game that keeps dipping its own voice is worse than a note that has to wait. */
+function duck(){if(!AC)return;const t=AC.currentTime,g=MST.gain;if(t-DK<.35||t<DKH)return;if(++DKN>4){DKN=0;DKH=t+20;return}DK=t;g.cancelScheduledValues(t);g.setValueAtTime(.9,t);g.linearRampToValueAtTime(.135,t+.02);g.setValueAtTime(.135,t+.25);g.linearRampToValueAtTime(.9,t+.33)}
+function earEv(e){const t=e.type;if(t=='level'){EL=e;if(TALK!=!!e.talk){TALK=!!e.talk;inPaint()}return meter()}if(t=='duck')return duck();if(t!='note'&&t!='pair')return;DKN=0;
+ if(KEYS?.active())return;      /* a USB keyboard is being played: a digital piano's own speakers would count every key twice */
+ const m=e.midi,k2=e.keys?e.keys.find(k=>k!=m):null;
+ if(GT.some(([g,t0])=>e.t-t0>-.05&&e.t-t0<.4&&[0,12,19,24,-12].includes(m-g)))return;      /* a note the game played itself, coming back */
+ HEARD={m,pair:k2,e};hearPaint();if(CHK)return CHK.note(e);if($('#ip').open)return;      /* the panel is open: only show what was heard */
+ press(m,'mic',{when:e.t,conf:e.conf,sure:e.sure,game:e.game,pair:k2})}
+function usbEv(m,x){HEARD={m};hearPaint();if(CHK)return;if($('#ip').open){if(!x.own)tone(m,0,1.3,.7,true);return}press(m,'midi',x)}
+async function earOn(){if(!EAR)return;ac();wantS=null;
+ const s=await EAR.start({ctx:ac,ref:()=>CP,rebuild(){stopV();try{AC.close()}catch{}AC=null;GS=VE=DK=DKH=0;GT.length=0;ac()},tuning:{transpose:IN.tr||0,delta:IN.delta||0},onEvent:earEv,onState(){wantS=null;EL=null;inPaint()}});
+ if(s!='on'&&s!='asking'){IN.mic=false;inSave()}inPaint();wantSync()}
+function earOff(){if(CHK)CHK.stop=true;EAR?.stop();inPaint()}
+function hearPaint(){const b=$('#inb'),t=nn(HEARD.m);b.dataset.h=t;b.classList.add('h');clearTimeout(hearT);hearT=setTimeout(()=>b.classList.remove('h'),900);const e=$('#iphb');if(e)e.textContent=t+(HEARD.pair!=null?' or '+nn(HEARD.pair):'')}
+const earNote=()=>!EL?'':TALK?'Somebody is talking, so I am waiting until I am sure it is the piano.':EL.noEcho?'I hear only the piano (headphones, or my sound is off).':EL.trusted?'I know my own sound here, so you can play while I talk.':'I am still learning how I sound in this room.';
+function meter(){const i=$('#ipm');if(!i||!EL)return;i.style.width=Math.max(0,Math.min(100,(20*Math.log10(EL.rms+1e-9)+62)*2))+'%';const s=$('#ipst'),t=earNote();if(s&&s.textContent!=t)s.textContent=t}
+const tipText=()=>(EAR||KEYS?'Tip: you can answer on a real piano or a USB piano keyboard. Tap Real piano to set it up. ':'Tip: ')+'A computer keyboard works too (A S D F … for white keys, W E T Y U for black keys).'+(USB.length?' Your USB keyboard is connected, so you can play on it.':'')+(EAR?.state=='on'?' I am listening to your piano.':'');
+function inPaint(){const on=EAR?.state=='on',b=$('#inb');b.setAttribute('aria-pressed',on||USB.length>0);b.classList.toggle('live',on);b.classList.toggle('shh',on&&TALK);if($('#ip').open)renderIn();const t=$('#mtip');if(t)t.textContent=tipText()}
+function renderIn(){const es=EAR?EAR.state:'',ks=KEYS?KEYS.state:'',on=es=='on',B=(a,t,c='',v='')=>`<button data-a="${a}" data-v="${esc(v)}" ${c}>${t}</button>`,pr=b=>`aria-pressed="${!!b}"`;
+ let h='<div class="tps"><h3>On the screen</h3><p class="note">Tap the keys in the picture. On a computer the letter keys work too: A S D F for white keys, W E T Y U for black keys.</p></div><div class="tps"><h3>A real piano</h3>';
+ if(!EAR||!EAR.supported)h+='<p class="note">This browser cannot use the microphone here.</p>';
+ else{h+='<p class="note">I listen through the microphone and work out which key you played. Play one key at a time.</p><div class="tpr">'+B('mic',on||es=='paused'?'I am listening':es=='asking'?'Starting…':'Listen to my piano',pr(on||es=='paused'))+(on?B('chk',CHK?'Stop the sound check':'Sound check'):'')+'</div>';
+  const why={asking:'Say yes when the browser asks to use the microphone.',denied:'The microphone is blocked. A grown-up can allow it for this page in the browser settings. Then tap again.',nomic:'I cannot find a microphone on this device.',error:'The microphone did not start. Tap to try again.'}[es];if(why)h+=`<p class="note warn">${why}</p>`;
+  if(on)h+=`<div class="mtr" aria-hidden="true"><i id="ipm"></i></div><p class="iph">I hear: <b id="iphb">${HEARD?nn(HEARD.m):'…'}</b></p><p class="note warn" id="ipc">${esc(CHKT)}</p>`
+   +(FIX||IN.tr?'<div class="tpr">'+(FIX?B('fix',FIX.t,'class="hot"'):'')+(IN.tr?B('untr',`This piano is set as ${Math.abs(IN.tr)} ${Math.abs(IN.tr)>1?'keys':'key'} ${IN.tr<0?'low':'high'}. Undo`):'')+'</div>':'')
+   +`<p class="note" id="ipst">${earNote()}</p><p class="note">Put this device on the piano or close to it, and let each note ring. If I miss notes while I am talking, turn my volume down a little or wear headphones.${EAR.iOS?' On an iPhone or iPad the game sounds quieter while I listen, so turn the volume up.':''}</p>`
+   +'<div class="note">For grown-ups</div><div class="tpr">'+B('soft','Never mark a note I hear as wrong',pr(IN.soft))+B('rec',REC?'Recording…':'Record 30 seconds to send')+'</div>'}
+ h+='</div><div class="tps"><h3>A USB piano keyboard</h3>';
+ if(!KEYS||!KEYS.supported)h+=`<p class="note">${EAR?.iOS?'An iPhone or iPad cannot reach a USB keyboard from a web page. The microphone works instead.':'This browser cannot reach USB keyboards. Chrome or Edge on a computer can.'}</p>`;
+ else if(ks!='on'||!USB.length){h+='<p class="note">Plug the keyboard into a USB port and switch it on. It tells me exactly which key you press.</p><div class="tpr">'+B('usb',ks=='asking'?'Asking…':ks=='waiting'||ks=='on'?'Looking for a keyboard…':'Connect a USB keyboard',pr(ks=='waiting'||ks=='on'))+'</div>';
+  const why={asking:'Say yes when the browser asks about MIDI devices.',waiting:'I do not see a keyboard yet. Check the cable and that it is switched on.',denied:'USB keyboards are blocked. A grown-up can allow MIDI devices for this page in the browser settings.',error:'The browser could not reach USB keyboards. Tap to try again.'}[ks];if(why)h+=`<p class="note${ks=='denied'||ks=='error'?' warn':''}">${why}</p>`}
+ else USB.forEach(d=>{h+=`<p class="iph"><b>${esc(d.name)}</b> is connected.</p><div class="note">${d.asked?'Who makes the sound?':'Press a key on it. Do you hear the keyboard itself?'}</div><div class="tpr">`+B('own1',d.asked?'The keyboard does':'Yes, I hear it',d.asked?pr(d.own):'class="hot"',d.id)+B('own0',d.asked?'The game does':'No, it is silent',d.asked?pr(!d.own):'class="hot"',d.id)+'</div>'
+  +(d.keys>=88&&!d.fit?'':'<div class="note">A small keyboard can be lined up with the keys in the picture.</div><div class="tpr">'+B('fit','Line it up with the picture',pr(d.fit),d.id)+(d.fit?B('line',d.learning?'Now press its first key on the left…':'Find its first key',d.learning?'class="hot"':'',d.id):'')+'</div>'
+   +(d.fit?`<p class="note">${d.low!=null?'Its first key on the left is '+nn(d.low)+'. ':''}If notes land in the wrong place (the OCTAVE buttons move every key), tap Find its first key, then press the key at the far left.</p>`:''))});
+ $('#ipb').innerHTML=h+'</div>';meter()}
+/* sound check: the game's own sound coming back, then Middle C three times (is the piano heard, and is it in tune?) */
+async function soundCheck(){if(!EAR||EAR.state!='on'||CHK)return;const c=CHK={n:[],stop:false,note(e){if(e.type=='note')this.n.push(e)}},nap=ms=>new Promise(r=>setTimeout(r,ms)),msg=t=>{CHKT=t;const e=$('#ipc');if(e)e.textContent=t};
+ FIX=null;renderIn();wantSync();
+ try{msg('Shh… I am listening to the room.');await nap(1500);if(c.stop)return;
+  msg('Now listen to my sound.');sfx.fan();await nap(2800);if(c.stop)return;
+  c.n=[];msg('Your turn! Play Middle C three times, slowly.');const t0=Date.now();
+  while(c.n.length<3&&Date.now()-t0<25000&&!c.stop){await nap(200);if(c.n.length&&c.n.length<3)msg(`I heard ${c.n.length} of 3. Again!`)}if(c.stop)return;await nap(300);
+  const ks=c.n.map(e=>e.midi),k=ks[0],same=ks.length>=3&&ks.every(x=>x==k),cf=c.n.reduce((a,e)=>a+e.conf,0)/(ks.length||1);
+  if(ks.length<3)msg(ks.length?`I only heard ${ks.length} of 3. Move me closer to the piano or play a little louder, then try again.`:'I did not hear the piano. Move me closer or play a little louder, then try again.');
+  else if(same&&k==60){IN.delta=Math.round(EL?.delta||0);inSave();msg('I hear your Middle C!'+(cf<.62?' It is faint, so keep me close to the piano.':' Loud and clear.')+(EL&&!EL.noEcho&&!EL.trusted?' I am still learning my own sound, so wait until I stop talking before you play.':''))}
+  else if(same&&Math.abs(k-60)<=2){FIX={tr:(IN.tr||0)+k-60,t:`Yes, this piano is tuned ${k<60?'low':'high'}`};msg(`Your Middle C sounds like ${nn(k)} to me. Is this piano tuned ${k<60?'low':'high'}? A grown-up can say yes below. If not, check which key is Middle C and try again.`)}
+  else if(same&&pc(k)==0)msg(`That was a C, but ${k<60?'lower':'higher'} than Middle C. Middle C is the C nearest the middle of the piano. Try again!`);
+  else msg(`I heard ${ks.map(nn).join(', ')}. Play only Middle C, three times, then try again.`)}
+ finally{if(c.stop)CHKT='';CHK=null;wantS=null;if($('#ip').open)renderIn()}}
+/* for grown-ups: half a minute of what the microphone hears (left) and what the game played (right), to send in when notes are missed */
+async function sample(){if(REC||EAR?.state!='on')return;REC=true;CHKT='Recording for 30 seconds. Play some notes one at a time, or close this and play a level.';renderIn();
+ try{const b=await EAR.record(30),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='piano-pond-sample.wav';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);CHKT='Saved piano-pond-sample.wav with this device\'s downloads.'}catch{CHKT='The recording did not work.'}
+ REC=false;if($('#ip').open)renderIn()}
+$('#goIn').onclick=$('#inb').onclick=()=>{ac();renderIn();const d=$('#ip');if(!d.open)d.show();d.scrollTop=0};$('#ipx').onclick=()=>$('#ip').close();
+$('#ipb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v,d=USB.find(x=>x.id==v);ac();
+ if(a=='mic'){if(['on','paused','asking'].includes(EAR.state)){IN.mic=false;inSave();return earOff()}IN.mic=true;inSave();return earOn()}
+ if(a=='chk'){if(CHK){CHK.stop=true;return}return soundCheck()}
+ if(a=='rec')return sample();
+ if(a=='fix'&&FIX){IN.tr=FIX.tr;IN.delta=0;inSave();EAR.setTuning({transpose:IN.tr,delta:0});FIX=null;CHKT='Done! Run the sound check once more.'}
+ if(a=='untr'){IN.tr=0;IN.delta=0;inSave();EAR.setTuning({transpose:0,delta:0});CHKT=''}
+ if(a=='soft'){IN.soft=!IN.soft;inSave()}
+ if(a=='usb')KEYS.connect().then(inPaint);
+ if(a=='own1'||a=='own0')KEYS.set(v,{own:a=='own1'});
+ if(a=='fit'&&d)KEYS.set(v,{fit:!d.fit});
+ if(a=='line'&&d)KEYS.lineUp(v,!d.learning);
+ renderIn()});
+/* at start: a USB keyboard the browser already allows connects by itself; the microphone, if it was on last time, comes
+   back with the first tap (a browser gives a page no sound before that) */
+function inBoot(){if(!EAR&&!KEYS){$('#goIn').hidden=$('#inb').hidden=true;return}
+ KEYS?.start({onNote:usbEv,onState(s,l){USB=l||[];MIDI=USB.length>0;inPaint()},onLearn(d,raw){toast(`Got it! Its first key is ${nn(raw)}.`)},ctx:()=>AC||null,range:()=>[KB.lo,KB.hi]});
+ const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(IN.mic&&EAR?.supported&&EAR.state=='off')earOn()};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
+ setInterval(wantSync,250);inPaint()}
 
 /* ---------- the axolotl's voice ----------
  voice/<level>.mp3 holds every line of a level back to back; voice/index.json says where each one is: {level:{text:[start,bytes,mouth,who]}}.
@@ -792,14 +927,14 @@ async function vClip(id,t){const e=(await vIndex())[id]?.[t];if(!e)return null;c
 function moveLips(tk,code,at){const c=ac(),t0=c.currentTime-at,S=[];let u=0;for(const m of (code||'').matchAll(/([A-Z])(\d+)/g)){u+=m[2]/100;S.push([u,m[1]])}let k=0,was='';
  const f=()=>{if(tk!=VT)return;const t=c.currentTime-t0-(c.outputLatency||c.baseLatency||0)+LEAD;while(k<S.length&&S[k][0]<=t)k++;const s=S[k]?.[1]||'X';if(s!=was){was=s;const g=$('#coach .mouth');if(g)g.innerHTML=MOUTH[s]}requestAnimationFrame(f)};f()}
 /* the sound sits 50 ms behind its timings (mp3 padding); lips look right 40 ms ahead of it */const LEAD=-.01;
-function stopV(){VT++;VCB=null;if(VS){try{VS.stop()}catch{}VS=null}$('#coach').classList.remove('talk');const g=$('#coach .mouth');if(g)g.innerHTML=MOUTH.X}
+function stopV(){VT++;VCB=null;if(AC&&VE>AC.currentTime)VE=AC.currentTime;if(VS){try{VS.stop()}catch{}VS=null}$('#coach').classList.remove('talk');const g=$('#coach .mouth');if(g)g.innerHTML=MOUTH.X}
 /* read a line, then do what comes after it (at once when there is no voice) */
 async function say(t,cb,ask){stopV();const tk=VT,done=()=>{if(tk!=VT)return;stopV();cb?.()};if(!VO&&!ask)return done();VCB=cb;let b=null;
  try{b=await Promise.race([vClip(vId(),t),new Promise(r=>setTimeout(r,3000,null))])}catch{}
  if(tk!=VT)return;if(!b){if(ask&&TTS)TTS.speak(fill(t)).catch(()=>{});return done()}
  enter(vIndex.j?.[vId()]?.[t]?.[3]||0);const c=ac(),g=c.createGain();g.gain.value=1.15;VS=c.createBufferSource();VS.buffer=b;VS.connect(g).connect(MST);VS.onended=done;
  const d=b.getChannelData(0),sr=b.sampleRate;let i=0,j=d.length-1;while(i<j&&Math.abs(d[i])<.01)i++;while(j>i&&Math.abs(d[j])<.01)j--;const at=Math.max(0,i/sr-.03),len=j/sr+.12-at;/* skip the silence at both ends */
- setTimeout(done,len*1000+1200);VS.start(0,at,len);$('#coach').classList.add('talk');moveLips(tk,b.lips,at)}
+ setTimeout(done,len*1000+1200);VS.start(0,at,len);VE=c.currentTime+len;$('#coach').classList.add('talk');moveLips(tk,b.lips,at)}
 const CAST=[null,{n:"Plonk",morph:"gold",acc:"party"},{n:"Plink",morph:"lav",acc:"bow"}];let WHO=0;
 function enter(w){const c=$("#coach"),old=c.querySelector("svg.lotl");if(w==WHO||!old||!P)return;WHO=w;const k=CAST[w];c.querySelector("em")?.remove();old.outerHTML=lotl(k?{morph:k.morph,stage:4,acc:k.acc,tight:1}:{morph:P.morph,stage:G?.free?Math.max(1,stageOf(P.xp)):stageOf(P.xp),acc:P.acc,tight:1});if(k){const e=document.createElement("em");e.textContent=k.n;c.append(e)}c.classList.remove("enter");void c.offsetWidth;c.classList.add("enter")}
 /* time a line needs, in ms, so the game does not cut it off */
@@ -857,7 +992,7 @@ function teach(){clearT();clearKeys();stage.innerHTML='';ans.innerHTML='';const 
  coach(line[0]);$('#bb').innerHTML='<button class="btn sm alt" id="tread">Say it again</button>'+(line[1]?'<button class="btn sm alt" id="tagain">Show me again</button>':'')+`<button class="btn sm" id="tnext">${last?"Let's play!":'Next'}</button>`+(played&&!last?'<button class="btn sm alt" id="tskip">Skip lesson</button>':'');
  if(line[1]){MUTE=true;try{line[1](D)}finally{MUTE=false}}say(line[0],()=>line[1]?.(D))}
 function play(){G.phase='play';$('#bb').innerHTML='<button class="btn sm alt" id="tread">Say it again</button>';clearKeys();next()}
-function next(){clearT();clearKeys();G.lock=false;G.r++;dots();if(G.r>G.n)return finish();G.first=true;G.tries=0;MODES[G.L.mode].round();markAns()}
+function next(){clearT();clearKeys();G.lock=false;G.r++;dots();if(G.r>G.n)return finish();G.first=true;G.tries=0;MODES[G.L.mode].round();markAns();wantSync()}
 function good(el,msg){if(G.lock)return;stopV();G.lock=true;G.streak++;G.xp+=G.first?10:4;if(G.first)G.right++;sfx.good(G.streak);burst(el);if(G.streak%4==0)gag();coach(msg||R(PRAISE),'yay');dyn();later(next,G.L.mode=='seq'?1500:1100)}
 function bad(msg,keys){if(G.first){G.mis++;G.first=false}G.tries++;G.streak=0;dyn();sfx.oops();coach(msg||'Almost! Try again.','hmm');say(RAW);if(G.tries>=2&&keys)keys.forEach(m=>keyOn(m,'hint'))}
 
@@ -870,7 +1005,7 @@ find:{round(){const q=G.q=G.L.gen(G.r);G.found=new Set();kbEl.classList.toggle('
  if(q.ok(m)){keyOn(m,'good',q.nolab?0:1);q.onGood?.(m);good(keyEl(m))}else{flashK(m,'bad');bad(q.hint,q.hk)}}},
 catch:{round(){const q=G.q=G.L.gen(G.r);stage.innerHTML=`<div class="lane"><div class="cb ${q.wide?'wide':''}" id="cb">${q.face}</div></div>`;coach(G.r==1?'Catch the bubble before it sinks!':R(['Here comes another!','Quick, a bubble!','Catch it!','Splash, a new one!']));ans.innerHTML='';if(G.r==1)say(RAW);
  const base=G.L.fall||7500,dur=Math.max(base-3000,base-G.r*300),lane=stage.querySelector('.lane'),b=$('#cb'),tok=G.q;let el=0,last=performance.now();G.live=true;
- const step=now=>{if(!G||!G.live||G.q!==tok)return;if(!ton('freeze')&&!$('#tp').open)el+=Math.min(100,Math.max(0,now-last));last=now;const p=Math.min(1,el/dur),H=lane.clientHeight-b.offsetHeight;b.style.transform=`translate(-50%,${p*H}px)`;b.style.setProperty('--y',p*H+'px');if(p>=1){G.live=false;this.miss()}else requestAnimationFrame(step)};requestAnimationFrame(step)},
+ const step=now=>{if(!G||!G.live||G.q!==tok)return;if(!ton('freeze')&&!dlg())el+=Math.min(100,Math.max(0,now-last));last=now;const p=Math.min(1,el/dur),H=lane.clientHeight-b.offsetHeight;b.style.transform=`translate(-50%,${p*H}px)`;b.style.setProperty('--y',p*H+'px');if(p>=1){G.live=false;this.miss()}else requestAnimationFrame(step)};requestAnimationFrame(step)},
  miss(){const q=G.q;if(G.first){G.mis++;G.first=false}G.streak=0;dyn();sfx.oops();$('#cb')?.classList.add('gone');coach(`It floated away! That was ${q.nm}. Here is where it lives.`,'hmm');q.hk.forEach(m=>keyOn(m,'hint',1));say(RAW);later(next,Math.max(2200,vMs(RAW)))},
  key(m){if(!G.live)return;const q=G.q;if(q.ok(m)){G.live=false;$('#cb').classList.add('pop');keyOn(m,'good',1);good($('#cb'))}else{flashK(m,'bad');bad(q.hint)}}},
 seq:{round(){const q=G.q=G.L.gen(G.r);G.idx=0;coach(q.say);this.draw();ans.innerHTML='<button class="btn alt" id="listen">Listen</button>';this.cue();say(q.say,()=>{if(q.auto)later(()=>this.listen(),300)})},
@@ -888,9 +1023,12 @@ rhythm:{round(){const q=G.q=G.L.gen(G.r);G.rt=null;coach(G.r==1?'Press Start. I 
   const cur=$('#rcur'),cnt=$('#cnt'),x0=38,bw=96;
   const loop=()=>{if(!G||G.rt!==tok)return;const now=c.currentTime;if(now<start){const b=Math.floor((now-t0)/spb);cnt.textContent=b>=0?b+1:'';cur.setAttribute('opacity',0)}else{cnt.textContent='';const p=(now-start)/spb;cur.setAttribute('opacity',1);cur.setAttribute('x',x0+Math.min(4,p)*bw)}
    if(now>start+4*spb+.3){ans.querySelectorAll('button').forEach(b=>b.disabled=false);if(test)this.judge();else coach('Now you try! Press Start.');G.rt=null;cur.setAttribute('opacity',0);return}requestAnimationFrame(loop)};requestAnimationFrame(loop)},
- tap(){const d=$('#drum');if(d){d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),120)}sfx.drum(0);const t=G.rt;if(t&&t.test)t.taps.push(ac().currentTime)},
+ /* Each tap is kept as the moment it was meant for on the game's clock. What the player hears runs late by the speaker's
+    delay (lat); a piano heard by the microphone is later still by the way back in, which the ear has measured (micLat). */
+ tap(src,x){const d=$('#drum');if(d){d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),120)}if(!src||(src=='midi'&&!x.own))sfx.drum(0);
+  const c=ac(),t=G.rt;if(t&&t.test)t.taps.push(src=='mic'?x.when-micLat(c):(src&&x.when?x.when:c.currentTime)-t.lat)},
  judge(){const t=G.rt,used=new Set(),tol=Math.min(.36,.24+.04*G.tries);let hits=0;const gs=stage.querySelectorAll('.rn');
-  t.ons.forEach((o,i)=>{const j=t.taps.findIndex((x,k)=>!used.has(k)&&Math.abs(x-(o+t.lat))<tol);const g=[...gs].find(e=>e.dataset.i==i);if(j>=0){used.add(j);hits++;g?.classList.add('ok')}else g?.classList.add('miss')});
+  t.ons.forEach((o,i)=>{const j=t.taps.findIndex((x,k)=>!used.has(k)&&Math.abs(x-o)<tol);const g=[...gs].find(e=>e.dataset.i==i);if(j>=0){used.add(j);hits++;g?.classList.add('ok')}else g?.classList.add('miss')});
   const extra=t.taps.filter((x,k)=>!used.has(k)&&x>t.start-.3).length,n=t.ons.length;
   if(hits==n&&extra<=1)good($('#drum'),extra?'Great rhythm!':'Right on the beat!');else if(G.tries>=2){bad('Good try! Rhythm takes practice. Let\'s swim on to the next one.');G.lock=true;ans.querySelectorAll('button').forEach(b=>b.disabled=true);later(next,Math.max(2600,vMs(RAW)))}else bad(hits==n?'Just one tap for each note. Try again!':`You got ${hits} of ${n}. Press Listen to hear it, then Start to try again!`)}}};
 
@@ -925,7 +1063,7 @@ function freeKey(m){const cl=m>=60?'treble':'bass';stage.innerHTML=`<div class="
  if(++G.cnt%4==0)coach(R(['Sounds great!','I love that tune!','Keep jamming!','You are a real musician!','My gills are dancing!']),'yay')}
 
 /* ---------- screens ---------- */
-function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id=='s-'+id));SCREEN=id;if(id!='play')$('#tc')?.remove();document.body.classList.toggle('tester',isT());$('#tblock').hidden=!!G?.free;if($('#tp').open)$('#tp').close();if(id!='play'){clearT();if(G){G.live=false;G.rt=null}G=null}
+function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id=='s-'+id));SCREEN=id;if(id!='play')$('#tc')?.remove();document.body.classList.toggle('tester',isT());$('#tblock').hidden=!!G?.free;if($('#tp').open)$('#tp').close();if($('#ip').open)$('#ip').close();if(id!='play'){clearT();if(G){G.live=false;G.rt=null}G=null}
  if(id=='map')renderMap();if(id=='prof')renderProf();if(id=='clo')renderClo()}
 function totalStars(p){return Object.values(p.lv).reduce((a,b)=>a+(b.stars||0),0)}
 let pick='pink';
@@ -946,7 +1084,7 @@ function renderMap(){if(!P)return show('prof');const st=stageOf(P.xp),nx=STAGES[
   LV.forEach((L,i)=>{if(L.w!=w)return;const s=P.lv[L.id]?.stars||0,lk=!unlocked(i),o=Math.sin(k++*1.15).toFixed(2);
    h+=`<div class="row" style="--o:${o}"><button class="pad ${lk?'lock':''} ${i==cur?'cur':''}" data-l="${i}" aria-label="Level ${i+1}: ${L.t}${lk?' (locked)':''}">${lk?lockSVG:`<span class="num">${i+1}</span>`}${s==3?`<span class="flw">${flowerSVG}</span>`:''}</button>
    <div class="lab">${i==cur?`<span class="me">${lotl({morph:P.morph,stage:st,acc:P.acc})}</span>`:''}<b>${L.t}</b>${P.lv[L.id]?`<span class="stars">${'★'.repeat(s)}<span class="e">${'★'.repeat(3-s)}</span></span>`:`<span>${lk?'Locked':i==cur?'Play next!':''}</span>`}</div></div>`});h+='</section>'});
- $('#mapw').innerHTML=h+'<p class="note" style="color:var(--hd);text-align:center;padding:10px 0 40px">Tip: a computer keyboard works too (A S D F … for white keys, W E T Y U for black keys).'+(MIDI?' Your piano keyboard is connected, so you can play on it too.':'')+'</p>';
+ $('#mapw').innerHTML=h+'<p class="note" id="mtip" style="color:var(--hd);text-align:center;padding:10px 0 40px">'+tipText()+'</p>';
  const c=$('.pad.cur');if(c)c.scrollIntoView({block:'center'})}
 $('#mapw').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b)return;const i=+b.dataset.l;if(!unlocked(i))return toast('Finish the level before this one to unlock it!');ac();startLevel(i)});
 $('#goClo').onclick=$('#mav').onclick=()=>show('clo');$('#goJam').onclick=()=>{ac();startFree()};$('#goProf').onclick=()=>{P=null;show('prof')};
@@ -958,7 +1096,7 @@ function renderClo(){const st=stageOf(P.xp);
  <div class="sec card"><h2>Colors</h2><div class="items">${MORPHS.map(m=>item('m',m,P.owned.includes(m.id),P.morph==m.id,lotl({morph:m.id,stage:Math.max(2,st)}))).join('')}</div></div>
  <div class="sec card"><h2>Outfits</h2><div class="items">${ACCS.map(a=>item('a',a,P.owned.includes(a.id),P.acc==a.id,lotl({morph:P.morph,stage:Math.max(2,st),acc:a.id}))).join('')}</div></div>
  <div class="sec card"><h2>Badges</h2><div class="bdgs">${WORLDS.map((W,w)=>`<span class="${P.badges.includes(w)?'got':''}">${medalSVG}${W.b}</span>`).join('')}</div><p class="note">Finish every level in a world to earn its badge.</p></div>
- <div class="sec card"><h2>For grown-ups</h2><p class="note" style="margin-top:0">Each level opens with a short lesson, then 6 to 10 rounds. Stars count first-try answers, and hints light up after two misses. Already reading music? You can open every level.</p><button class="btn sm alt" id="unl">${P.skip?'All levels are open':'Open all levels'}</button> <button class="btn sm alt" id="mot">Cartoon motion: ${still()?'off':'on'}</button> <button class="btn sm alt" id="del">${armed=='del'?'Tap again to delete '+esc(P.name):'Delete this player'}</button></div></div></div>`;
+ <div class="sec card"><h2>For grown-ups</h2><p class="note" style="margin-top:0">Each level opens with a short lesson, then 6 to 10 rounds. Stars count first-try answers, and hints light up after two misses. Already reading music? You can open every level.</p><button class="btn sm alt" id="unl">${P.skip?'All levels are open':'Open all levels'}</button> <button class="btn sm alt" id="mot">Cartoon motion: ${still()?'off':'on'}</button>${inCloud(P.id)?'':` <button class="btn sm alt" id="del">${armed=='del'?'Tap again to delete '+esc(P.name):'Delete this player'}</button>`}</div></div></div>`;
  $('#cback').onclick=()=>show('map')}
 function item(k,x,own,on,pic){const can=P.shells>=x.cost;return `<button class="it ${on?'on':''} ${!own&&!can?'cant':''}" data-k="${k}" data-id="${x.id}">${pic}${x.n}<span class="c">${on?'Wearing':own?'Tap to wear':armed==x.id?'Tap again to buy':(shellSVG+x.cost)}</span></button>`}
 $('#clow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!P)return;
@@ -987,7 +1125,7 @@ function answer(right){if(!isT()||!G||G.phase!='play'||G.lock)return;const q=G.q
  if(G.L.mode=='rhythm'){stopBeat();if(right)return good($('#drum'),'Right on the beat!');G.rt={start:0,lat:0,taps:[],ons:q.pat.map(()=>0)};M.judge();G.rt=null;return}
  if(G.L.mode=='seq'){if(!right)return M.key(q.notes[G.idx]+(q.notes[G.idx]<KB.hi?1:-1));clearT();while(!G.lock)M.key(q.notes[G.idx]);return}
  const ks=okKeys(q);if(!right)return M.key(rng(m=>!ks.includes(m))[0]);for(const m of ks){if(G.lock)break;M.key(m)}}
-setInterval(()=>{if(!ton('auto')||SCREEN!='play'||!G||G.free||G.lock||$('#tp').open)return;if(G.phase=='teach')play();else answer(true)},1200);
+setInterval(()=>{if(!ton('auto')||SCREEN!='play'||!G||G.free||G.lock||dlg())return;if(G.phase=='teach')play();else answer(true)},1200);
 const setWorld=(w,on)=>{LV.forEach(L=>{if(L.w!=w)return;if(on)P.lv[L.id]={stars:3,plays:P.lv[L.id]?.plays||1};else delete P.lv[L.id]});P.badges=P.badges.filter(b=>b!=w);if(on)P.badges.push(w)};
 function renderTools(){const b=(a,t,c='',v='')=>'<button data-a="'+a+'" data-v="'+v+'" '+c+'>'+t+'</button>',tg=(k,t)=>b('flag',t,'aria-pressed="'+TF[k]+'"',k),inL=SCREEN=='play'&&G&&!G.free,st=stageOf(P.xp);
  $('#tpb').innerHTML=(inL?'<div class="tps"><h3>This block</h3><div class="tpr">'+b('end','Skip block, 3 stars','class="hot"',3)+b('end','End with 2 stars','',2)+b('end','End with 1 star','',1)+'</div><div class="tpr">'
@@ -999,24 +1137,31 @@ function renderTools(){const b=(a,t,c='',v='')=>'<button data-a="'+a+'" data-v="
  +'<div class="tps"><h3>Start over</h3><div class="tpr">'+b('reset',tArm?'Tap again to erase '+esc(P.name)+"'s progress":'Back to a brand new egg')+'</div></div>'}
 function openTools(){if(!isT())return;tArm=false;renderTools();const d=$('#tp');if(!d.open)d.show();d.scrollTop=0}
 $('#tblock').onclick=()=>endBlock(3);$('#tpx').onclick=()=>$('#tp').close();
-document.addEventListener('keydown',e=>{if(e.key=='Escape')$('#tp').close()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){$('#tp').close();$('#ip').close()}});
 document.addEventListener('click',e=>{if(e.target.closest('.ttopen'))openTools()});
 $('#tpb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!isT())return;const a=b.dataset.a,v=+b.dataset.v,d=$('#tp');if(a!='reset')tArm=false;ac();
  if(a=='end')return endBlock(v);
  if(a=='lv')return startLevel(v);
  if(['right','wrong','next','lesson','goto'].includes(a)){d.close();if(!G||G.free)return;if(a=='right'||a=='wrong')return answer(a=='right');if(a=='lesson')return play();G.live=false;G.rt=null;if(a=='goto')G.r=v-1;return play()}
  if(a=='flag'){TF[b.dataset.v]=!TF[b.dataset.v];markAns();return renderTools()}
- if(a=='reset'){if(!tArm){tArm=true;return renderTools()}tArm=false;Object.assign(P,newProf(P.name,'pink'),{id:P.id});save();show('map');return toast(P.name+' is an egg again.')}
+ if(a=='reset'){if(!tArm){tArm=true;return renderTools()}tArm=false;Object.assign(P,newProf(P.name,'pink'),{id:P.id});save(P,true);show('map');return toast(P.name+' is an egg again.')}
  if(a=='stage')P.xp=STAGES[v].xp;if(a=='almost')P.xp=STAGES[stageOf(P.xp)+1].xp-1;
  if(a=='shells')P.shells=v?P.shells+v:0;
  if(a=='own'){P.owned=v?[...MORPHS,...ACCS].map(x=>x.id):[...FREE];if(!P.owned.includes(P.morph))P.morph='pink';if(!P.owned.includes(P.acc))P.acc='none'}
  if(a=='open')P.skip=!P.skip;if(a=='all')WORLDS.forEach((_,w)=>setWorld(w,!!v));if(a=='won')setWorld(v,true);if(a=='wclr')setWorld(v,false);
- save();renderTools();if(SCREEN=='map')renderMap();if(SCREEN=='clo')renderClo()});
+ save(P,true);renderTools();if(SCREEN=='map')renderMap();if(SCREEN=='clo')renderClo()});
+
+/* a newer copy of the game on the server: load it when nobody is in the middle of a level (tools/stamp.mjs sets the two stamps) */
+(()=>{if(!/^https?:$/.test(location.protocol)||!window.PP_BUILD||window.PP_BUILD=='dev')return;let last=0;const idle=()=>(SCREEN=='map'||SCREEN=='prof')&&!dlg();
+ const look=async()=>{if(document.hidden||Date.now()-last<300000||!idle())return;last=Date.now();
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;
+   if(v&&v!==window.PP_BUILD&&new URLSearchParams(location.search).get('b')!==v&&idle())location.replace(location.pathname+'?b='+encodeURIComponent(v))}catch{}};
+ document.addEventListener('visibilitychange',look);setInterval(look,600000);setTimeout(look,5000)})();
 
 /* ---------- boot ---------- */
 function start(data){loadLocal();try{const c=JSON.parse(localStorage.getItem(LS)||'{}').cur;const id=data?.pid||c;if(id&&PROFS[id])P=PROFS[id]}catch{}
  window.claude?.hot?.snapshot?.(()=>({pid:P?.id||null}));
- if(P)show('map');else show('prof');connect();
+ if(P)show('map');else show('prof');connect();inBoot();
  if(window.claude?.use)claude.use('tts').then(t=>{TTS=t}).catch(()=>{})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

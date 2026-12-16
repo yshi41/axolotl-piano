@@ -1,0 +1,16 @@
+{
+  "name": "Axolotl Piano Pond",
+  "short_name": "Piano Pond",
+  "description": "A piano learning game for children. Answer on the screen, on a real piano, or on a USB piano keyboard.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#4fb2bc",
+  "theme_color": "#4fb2bc",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
