@@ -117,7 +117,9 @@ function makeCore() {
       this.lastOnset = -1e9; this.noise = 0; this.eSm = 0; this.minCur = Infinity; this.mins = new Float64Array(60).fill(Infinity); this.minI = 0; this.minN = 0;
       this.med = new Float32Array(32); this.rfE = new Float64Array(96); this.rfH = new Float64Array(96);
       /* the game's own sound */
-      this.RH = 128; this.rhist = []; for (let i = 0; i < this.RH; i++) this.rhist.push(new Float32Array(nb));
+      this.RH = 128; this.rhist = []; this.rhR = []; this.rhI = []; for (let i = 0; i < this.RH; i++) { this.rhist.push(new Float32Array(nb)); this.rhR.push(new Float32Array(nb)); this.rhI.push(new Float32Array(nb)); }
+      this.Xr = new Float32Array(nb); this.Xi = new Float32Array(nb); this.Srr = new Float64Array(nb); this.Sr = []; this.Si = []; for (let l = 0; l < 4; l++) { this.Sr.push(new Float64Array(nb)); this.Si.push(new Float64Array(nb)); }
+      this.cohN = 0; this.h2all = 0; this.noEcho = false; this.hushN = 0; this.hushLoud = 0; this.actRun = 0; this.actRing = new Uint8Array(94);
       this.rAct = new Uint8Array(this.RH);
       this.rsel = new Float32Array(nb); this.echo = new Float32Array(nb); this.mask = new Uint8Array(nb);
       this.MH = 64; this.mhist = []; for (let i = 0; i < this.MH; i++) this.mhist.push(new Uint8Array(nb));
@@ -125,9 +127,11 @@ function makeCore() {
       const NBAND = this.NBAND = 24, df = fs / N1;
       this.band = new Uint8Array(nb);
       for (let k = 0; k < nb; k++) { const f = Math.max(60, k * df); this.band[k] = Math.max(0, Math.min(NBAND - 1, Math.floor(NBAND * Math.log(f / 60) / Math.log(9000 / 60)))); }
-      this.h2q = new Float32Array(NBAND); this.h2n = new Uint32Array(NBAND); this.bx = new Float32Array(NBAND); this.br = new Float32Array(NBAND);
+      this.h2 = new Float64Array(NBAND).fill(-1); this.bx = new Float64Array(NBAND); this.br = new Float64Array(NBAND);
       this.trusted = false; this.lastRef = -1e9; this.refOn = false; this.epMasked = false; this.snapQ = []; this.late = 0;
-      this.envM = new Float32Array(256); this.envR = new Float32Array(256); this.xc = new Float32Array(96); this.delay = -1; this.dStreak = 0; this.dLast = -1;
+      this.delay = -1; this.dStreak = 0; this.dLast = -9; this.dGone = 0; this.NL = 96; this.sel = []; for (let k = Math.ceil(300 / df); k * df < Math.min(5000, fs * 0.45); k += 3) this.sel.push(k); this.nSel = this.sel.length;
+      this.cR = new Float64Array(this.NL * this.nSel); this.cI = new Float64Array(this.NL * this.nSel); this.cN = new Float64Array(this.NL * this.nSel); this.lagM = new Float64Array(this.NL); this.lagS = new Float64Array(this.NL); this.lagN = 0;
+      this.hk = new Float32Array(nb).fill(-1); this.bandN = new Float32Array(NBAND); for (let k = 2; k < nb; k++) this.bandN[this.band[k]]++;
       this.lastNote = -1e9; this.lastKey = -1; this.lastS0 = -1e9; this.rk = new Int16Array(6).fill(-99); this.rs = new Float64Array(6).fill(-1e12); this.rq = 0;
       /* keys */
       this.f1 = new Float32Array(128); this.B = new Float32Array(128);
@@ -169,44 +173,65 @@ function makeCore() {
       for (let i = this.n - N1; i < this.n; i++) { const a = ring[i & rm], b = rring[i & rm]; eM += a * a; eR += b * b; }
       eM /= N1; eR /= N1;
       this.fft[0].mag(ring, rm, this.n - N1, this.X1);
-      const X = this.X1, hist = this.rhist[t % this.RH], refNow = eR > 1e-8;
-      if (refNow) { this.fft[0].mag(rring, rm, this.n - N1, this.R1); for (let k = 0; k < nb; k++) hist[k] = this.R1[k] * this.R1[k]; this.lastRef = t; }
+      const X = this.X1, F0 = this.fft[0], Xr = this.Xr, Xi = this.Xi, hist = this.rhist[t % this.RH], refNow = eR > 1e-8;
+      for (let k = 0; k < nb; k++) { Xr[k] = F0.re[k]; Xi[k] = F0.im[k]; }
+      if (refNow) { const hr = this.rhR[t % this.RH], hi = this.rhI[t % this.RH]; F0.mag(rring, rm, this.n - N1, this.R1); for (let k = 0; k < nb; k++) { hist[k] = this.R1[k] * this.R1[k]; hr[k] = F0.re[k]; hi[k] = F0.im[k]; } this.lastRef = t; }
       else hist.fill(0);
       this.rAct[t % this.RH] = refNow ? 1 : 0;
-      const tail = Math.ceil(0.15 * this.fs / this.H), recent = t - this.lastRef <= Math.ceil(0.4 * this.fs / this.H);
+      const tail = Math.ceil(0.15 * this.fs / this.H) + (this.delay >= 0 ? this.delay : this.noEcho ? 0 : Math.ceil(0.3 * this.fs / this.H)), recent = t - this.lastRef <= tail + Math.ceil(0.25 * this.fs / this.H);
       const on = t - this.lastRef <= tail;
       if (on && !this.refOn) { this.snapQ = [0, 1, 2, 3]; this.snapAt = this.n; this.epMasked = false; }        /* the game starts sounding */
       if (!on && this.refOn && this.epMasked && !this.cur) this.late = this.n;                                    /* it has stopped: look again */
       this.refOn = on;
 
-      /* what the game's sound should look like at the microphone */
-      const mask = this.mask, echo = this.echo, rsel = this.rsel;
+      /* what the game's sound should look like at the microphone.
+         The echo is whatever part of the microphone's spectrum keeps in step with the game's own output (a piano does not),
+         so its strength is learned from the two spectra multiplied together and averaged: the player's notes average away. */
+      const mask = this.mask, echo = this.echo, rsel = this.rsel, RH = this.RH;
+      if (this.delay >= 0 && !this.cur) {
+        const f0 = t - this.delay;
+        if (f0 >= 0 && t - f0 < RH - 4 && this.rAct[f0 % RH]) {
+          const lam = 0.997, sc2 = 16 / (N1 * N1), R0 = this.rhist[f0 % RH], Srr = this.Srr;
+          for (let k = 0; k < nb; k++) Srr[k] = lam * Srr[k] + R0[k];
+          for (let l = 0; l < 4; l++) {
+            const f = f0 + 1 - l, Sr = this.Sr[l], Si = this.Si[l];
+            if (f < 0 || f > t || !this.rAct[f % RH]) { for (let k = 0; k < nb; k++) { Sr[k] *= lam; Si[k] *= lam; } continue; }
+            const Rr = this.rhR[f % RH], Ri = this.rhI[f % RH];
+            for (let k = 0; k < nb; k++) { Sr[k] = lam * Sr[k] + sc2 * (Xr[k] * Rr[k] + Xi[k] * Ri[k]); Si[k] = lam * Si[k] + sc2 * (Xi[k] * Rr[k] - Xr[k] * Ri[k]); }
+          }
+          this.cohN = lam * this.cohN + 1;
+          if ((t & 3) === 0) {
+            const num = this.bx, den = this.br; num.fill(0); den.fill(0); let nT = 0, dT = 0;
+            for (let k = 2; k < nb; k++) { const b = this.band[k], s = Srr[k]; if (s < 1e-16) continue; let p = 0; for (let l = 0; l < 4; l++) p += this.Sr[l][k] * this.Sr[l][k] + this.Si[l][k] * this.Si[l][k]; num[b] += p / s; den[b] += s; }
+            for (let b = 0; b < this.NBAND; b++) { nT += num[b]; dT += den[b]; }
+            for (let b = 0; b < this.NBAND; b++) this.h2[b] = den[b] > 1e-3 * dT ? num[b] / den[b] : -1;
+            for (let k = 2; k < nb; k++) { const b = this.band[k], s = Srr[k]; if (s < 0.05 * den[b] / this.bandN[b] || s < 1e-16) { this.hk[k] = -1; continue; } let p = 0; for (let l = 0; l < 4; l++) p += this.Sr[l][k] * this.Sr[l][k] + this.Si[l][k] * this.Si[l][k]; this.hk[k] = p / (s * s); }
+            this.h2all = dT > 0 ? nT / dT : 0;
+          }
+          if (!this.trusted && this.cohN >= 150) { this.trusted = true; this.noEcho = false; }
+        }
+      }
+      /* nothing comes back at all (headphones): the game sounded for three seconds and the room stayed as quiet as before */
+      this.actRun += (refNow && eR > 1e-5 ? 1 : 0) - this.actRing[t % 94]; this.actRing[t % 94] = refNow && eR > 1e-5 ? 1 : 0;
+      if (this.delay < 0 && !this.noEcho && this.actRun >= 75) {
+        /* the game has been sounding steadily for half a second and the room is as quiet as ever: every such moment is proof */
+        if (eM <= Math.max((this.noise || 0) * Math.pow(10, o.gateDb / 10), o.gateAbs * o.gateAbs)) { if (++this.hushN >= Math.ceil(1.5 * this.fs / this.H)) this.noEcho = true; }
+      }
       if (recent) {
         rsel.fill(0);
         const lo = this.delay >= 0 ? this.delay - 1 : 0, hi = this.delay >= 0 ? this.delay + 2 : 64;
-        for (let l = lo; l <= hi; l++) { const f = t - l; if (f < 0 || !this.rAct[f % this.RH]) continue; const h = this.rhist[f % this.RH]; for (let k = 0; k < nb; k++) if (h[k] > rsel[k]) rsel[k] = h[k]; }
-        const user = this.cur || t - this.lastNote < Math.ceil(1.0 * this.fs / this.H);
-        this.bx.fill(0); this.br.fill(0);
-        for (let k = 2; k < nb; k++) { const b = this.band[k]; this.bx[b] += X[k] * X[k]; this.br[b] += rsel[k]; }
-        if (refNow && !user) for (let b = 0; b < this.NBAND; b++) if (this.br[b] > 1e-9) {
-          const x = Math.log((this.bx[b] + 1e-14) / this.br[b]);
-          if (!this.h2n[b]) this.h2q[b] = x + 0.7; else if (x > this.h2q[b]) this.h2q[b] += 0.15 * 0.9; else this.h2q[b] -= 0.15 * 0.1;
-          this.h2n[b]++;
-        }
-        if (!this.trusted) { let nL = 0, tot = 0; for (let b = 0; b < this.NBAND; b++) { tot += this.h2n[b]; if (this.h2n[b] >= 100) nL++; } if (nL >= 4 && tot >= 600) this.trusted = true; }
-        let hmax = -1e9; for (let b = 0; b < this.NBAND; b++) if (this.h2n[b] >= 100 && this.h2q[b] > hmax) hmax = this.h2q[b];
+        for (let l = lo; l <= hi; l++) { const f = t - l; if (f < 0 || !this.rAct[f % RH]) continue; const h = this.rhist[f % RH]; for (let k = 0; k < nb; k++) if (h[k] > rsel[k]) rsel[k] = h[k]; }
+        const open = this.noEcho && this.delay < 0, sure = this.trusted && this.delay >= 0;
         for (let k = 0; k < nb; k++) {
-          const b = this.band[k], h2 = Math.exp(this.h2n[b] >= 100 ? this.h2q[b] : hmax);
-          const e = h2 * (rsel[k] + 0.01 * (rsel[k >> 1] + rsel[(k / 3) | 0]));
-          echo[k] = Math.max(e, 0.92 * echo[k]);
-          mask[k] = !this.trusted || echo[k] * o.echoMargin > X[k] * X[k] ? 1 : 0;
+          const hb0 = this.h2[this.band[k]], hb = hb0 >= 0 ? Math.max(hb0, 0.25 * this.h2all) : this.h2all, h2 = this.hk[k] >= 0 ? Math.max(this.hk[k], 0.5 * hb) : hb;
+          const e = sure ? h2 * (rsel[k] + 0.01 * (rsel[k >> 1] + rsel[(k / 3) | 0])) : 0;
+          echo[k] = Math.max(e, 0.95 * echo[k]);
+          mask[k] = open ? 0 : !sure || echo[k] * o.echoMargin > X[k] * X[k] ? 1 : 0;
         }
-      } else { for (let k = 0; k < nb; k++) { echo[k] *= 0.92; mask[k] = 0; } }
+      } else { for (let k = 0; k < nb; k++) { echo[k] *= 0.95; mask[k] = 0; } }
       this.mhist[t % this.MH].set(mask);
 
-      /* how long the game's sound takes to come back through the speaker and microphone */
-      this.envM[t & 255] = Math.log(eM + 1e-12); this.envR[t & 255] = Math.log(eR + 1e-12);
-      if ((t & 31) === 31 && t > 256 && !this.cur) this.findDelay(t);
+      if (t - this.lastRef < this.NL) { this.lagStep(t, Xr, Xi); if ((t & 31) === 31) this.findDelay(); }
 
       /* strike detection */
       const L0 = this.L0, L2 = this.L2, df = this.fs / N1, kLo = Math.max(2, Math.round(80 / df)), kHi = Math.min(nb - 2, Math.round(5000 / df));
@@ -224,7 +249,7 @@ function makeCore() {
       if (this.eSm < this.minCur) this.minCur = this.eSm;
       if (++this.minN >= Math.ceil(1.0 * this.fs / this.H)) { this.mins[this.minI++ % 60] = this.minCur; this.minCur = Infinity; this.minN = 0; let mn = this.eSm; for (let i = 0; i < 60; i++) if (this.mins[i] < mn) mn = this.mins[i]; this.noise = mn; }
       this.lvl = eM;
-      if ((t & 7) === 0) this.ev.push({ type: 'level', rms: Math.sqrt(eM), noise: Math.sqrt(this.noise || 0), game: on, trusted: this.trusted, delay: this.delay < 0 ? -1 : this.delay * this.H / this.fs, delta: o.delta });
+      if ((t & 7) === 0) this.ev.push({ type: 'level', rms: Math.sqrt(eM), noise: Math.sqrt(this.noise || 0), game: on, trusted: this.trusted, noEcho: this.noEcho, delay: this.delay < 0 ? -1 : this.delay * this.H / this.fs, delta: o.delta });
 
       if (t < 6) return;
       const c = this.fh[(t - 2) & 63], cA = this.fa[(t - 2) & 63];
@@ -260,19 +285,41 @@ function makeCore() {
       return Math.max(0, r0 + at * b);
     }
 
-    findDelay(t) {
-      let act = 0; for (let i = 0; i < 160; i++) act += this.rAct[(t - i) % this.RH] && i < this.RH ? 1 : 0;
-      if (act < 40) return;
-      const W = 160, eM = this.envM, eR = this.envR; let mM = 0; for (let i = 0; i < W; i++) mM += eM[(t - i) & 255]; mM /= W;
-      let vM = 0; for (let i = 0; i < W; i++) { const d = eM[(t - i) & 255] - mM; vM += d * d; }
-      let best = -1, bv = -2, sum = 0;
-      for (let l = 0; l < 95; l++) {
-        let mR = 0; for (let i = 0; i < W; i++) mR += eR[(t - i - l) & 255]; mR /= W;
-        let c = 0, vR = 0; for (let i = 0; i < W; i++) { const a = eM[(t - i) & 255] - mM, b = eR[(t - i - l) & 255] - mR; c += a * b; vR += b * b; }
-        const r = c / Math.sqrt(vM * vR + 1e-20); this.xc[l] = 0.6 * this.xc[l] + 0.4 * r; sum += this.xc[l];
-        if (this.xc[l] > bv) { bv = this.xc[l]; best = l; }
+    /* how long the game's sound takes to come back: the lag at which the microphone keeps in step with the game's output.
+       Only the timing of each wave is compared (not its loudness), frame by frame, so one loud piano note cannot fake an echo
+       and anything that is not the game simply averages away. */
+    lagStep(t, Xr, Xi) {
+      const NL = this.NL, nS = this.nSel, sel = this.sel, cR = this.cR, cI = this.cI, cN = this.cN, RH = this.RH, lam = 0.998;
+      for (let i = 0; i < NL * nS; i++) { cR[i] *= lam; cI[i] *= lam; cN[i] *= lam; }
+      for (let l = 0; l < NL; l++) {
+        const f = t - l; if (f < 0 || !this.rAct[f % RH]) continue;
+        const Rr = this.rhR[f % RH], Ri = this.rhI[f % RH], P = this.rhist[f % RH], o = l * nS;
+        for (let j = 0; j < nS; j++) {
+          const k = sel[j]; if (P[k] < 1e-9) continue;
+          const a = Xr[k] * Rr[k] + Xi[k] * Ri[k], b = Xi[k] * Rr[k] - Xr[k] * Ri[k], m = Math.sqrt(a * a + b * b);
+          if (m > 0) { cR[o + j] += a / m; cI[o + j] += b / m; cN[o + j] += 1; }
+        }
       }
-      if (bv > 0.45 && bv - sum / 95 > 0.2) { if (Math.abs(best - this.dLast) <= 1) this.dStreak++; else this.dStreak = 0; this.dLast = best; if (this.dStreak >= 2) this.delay = best; }
+      this.lagN = lam * this.lagN + 1;
+    }
+    findDelay() {
+      if (this.lagN < 100) return;
+      const NL = this.NL, nS = this.nSel, M = this.lagM, srt = this.lagS; let best = 0;
+      for (let l = 0; l < NL; l++) { let num = 0, den = 0; const o = l * nS; for (let j = 0; j < nS; j++) { num += this.cR[o + j] * this.cR[o + j] + this.cI[o + j] * this.cI[o + j]; den += this.cN[o + j] * this.cN[o + j]; } M[l] = den > 400 ? num / den : 0; if (M[l] > M[best]) best = l; }
+      for (let a = 0; a < NL; a++) { const v = M[a]; let b = a - 1; while (b >= 0 && srt[b] > v) { srt[b + 1] = srt[b]; b--; } srt[b + 1] = v; }
+      const med = srt[NL >> 1] + 1e-9, clear = M[best] >= 0.08 && M[best] >= 4 * med;
+      this.lagBest = M[best]; this.lagMed = med;
+      if (this.delay < 0) {
+        if (clear && Math.abs(best - this.dLast) <= 1) { if (++this.dStreak >= 2) this.setDelay(best); } else this.dStreak = 0;
+        this.dLast = clear ? best : -9;
+      } else if (Math.abs(best - this.delay) <= 1 && clear) { this.dStreak = 0; this.dGone = 0; }
+      else if (clear && M[best] >= 2 * M[this.delay]) { if (Math.abs(best - this.dLast) <= 1) { if (++this.dStreak >= 3) this.setDelay(best); } else this.dStreak = 0; this.dLast = best; }
+      else if (M[this.delay] < 0.03 && M[this.delay] < 2 * med) { if (++this.dGone >= 12) this.setDelay(-1); }      /* the echo has gone (headphones went in) */
+      else this.dGone = 0;
+    }
+    setDelay(d) {
+      this.delay = d; this.dStreak = 0; this.dGone = 0; this.cohN = 0; this.trusted = false; this.noEcho = false; this.hushN = this.hushLoud = 0;
+      this.Srr.fill(0); this.hk.fill(-1); this.h2.fill(-1); this.h2all = 0; for (let l = 0; l < 4; l++) { this.Sr[l].fill(0); this.Si[l].fill(0); }
     }
 
     /* ---------- one heavy step at a time, so the game's own sound never stutters ---------- */
@@ -323,12 +370,13 @@ function makeCore() {
 
     report(c, res, other) {
       const conf = (res.conf + other.conf) / 2, o = this.o;
-      if (!res.pair && res.key === this.lastKey && c.s0 - this.lastS0 < 0.15 * this.fs) { this.cur = null; return; }      /* the same strike, heard twice */
+      if (!res.pair && res.key === this.lastKey && c.s0 - this.lastS0 < (c.late ? 2.5 : 0.15) * this.fs) { this.cur = null; return; }      /* the same strike, heard twice */
       /* a weak strike that lands on an overtone of a note still ringing is that note's own sound shifting (a damper lifting, two strings beating) */
-      if (c.weak && !res.pair) for (let q = 0; q < 6; q++) { const d = res.key - this.rk[q]; if (c.s0 - this.rs[q] < 2.5 * this.fs && c.s0 - this.rs[q] > 0.15 * this.fs && (d === 0 || d === 12 || d === 19 || d === 24 || d === 28 || d === 31)) { this.cur = null; return; } }
+      if (c.weak && !res.pair) for (let q = 0; q < 6; q++) { const d = res.key - this.rk[q]; if (c.s0 - this.rs[q] < 2.5 * this.fs && c.s0 - this.rs[q] > 0.03 * this.fs && (d === 0 || d === 12 || d === 19 || d === 24 || d === 28 || d === 31)) { this.cur = null; return; } }
+      if ((c.weak || c.late) && this.refOn !== false && (c.late ? conf < 0.55 : this.refOn) && !(this.expected && this.expected.has(res.key))) { this.cur = null; return; }
       if (!res.pair) { this.rk[this.rq % 6] = res.key; this.rs[this.rq++ % 6] = c.s0; }
       this.lastKey = res.pair ? -1 : res.key; this.lastS0 = c.s0;
-      const e = { type: res.pair ? 'pair' : 'note', midi: res.key, conf, cents: res.r, s: c.s0, t: this.time(c.s0), late: c.late, lag: (this.n - c.s0) / this.fs, E: res.E, H: res.H, V: res.V };
+      const e = { type: res.pair ? 'pair' : 'note', midi: res.key, conf, cents: res.r, s: c.s0, t: this.time(c.s0), late: c.late, weak: !!c.weak, game: this.refOn, lag: (this.n - c.s0) / this.fs, E: res.E, H: res.H, V: res.V };
       if (res.pair) e.keys = [res.key, res.key2];
       this.ev.push(e);
       if (!res.pair && o.track && conf >= o.confMin + 0.1 && res.key >= 48 && res.key <= 84 && Math.abs(res.r) < 40) { o.delta = Math.max(-80, Math.min(50, o.delta + 0.1 * res.r)); this.setTuning({}); }
@@ -422,7 +470,7 @@ function makeCore() {
           last = fk;
         }
         const E = Math.min(1, bE / tot), Hh = bFound / bReq, V = Math.min(1, mid / (bOn + 1e-12)), r = d0, g = Math.exp(-Math.pow(Math.max(0, Math.abs(r) - 15) / 45, 2));
-        conf[m] = E * Hh * (1 - V) * (1 - V) * g * (K <= 2 && E < 0.6 ? 0.5 : 1) * Math.sqrt(bReq / (bReq + bExc)) * (pAll ? Math.sqrt(1 - pHid / pAll) : 1); kE[m] = E; kH[m] = Hh; kR[m] = r; kV[m] = V;
+        conf[m] = E * Hh * (1 - V) * (1 - V) * g * (K <= 2 && E < 0.6 ? 0.5 : 1) * Math.sqrt(bReq / (bReq + bExc + bMask)) * (pAll ? Math.sqrt(1 - pHid / pAll) : 1); kE[m] = E; kH[m] = Hh; kR[m] = r; kV[m] = V;
       }
       let m1 = -1, c1 = 0, deferred = false;
       for (let m = o.keyLo; m <= o.keyHi; m++) { if (conf[m] > c1) { c1 = conf[m]; m1 = m; } if (kDef[m]) deferred = true; }

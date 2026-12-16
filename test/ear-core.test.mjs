@@ -40,7 +40,7 @@ export function score(fs, ev, strikes, o = {}) {
     const f = evs[0];
     if (ok(f)) { r.right++; r.lat.push(1000 * (f.at - st.s) / fs); if (f.type === 'pair') r.pairs++; if (f.late) r.late++; }
     else { r.wrong++; r.badS.push(st); r.bad.push(`${nn(st.m)} ${st.tag || ''} heard as ${f.type === 'pair' ? f.keys.map(nn).join('+') : nn(f.midi)} conf ${f.conf.toFixed(2)} E${f.E.toFixed(2)} H${f.H.toFixed(2)}`); }
-    for (const e of evs.slice(1)) { if (ok(e)) r.dup++; else { r.extra++; r.badS.push(st); r.bad.push(`${nn(st.m)} ${st.tag || ''} then also ${nn(e.midi)} conf ${e.conf.toFixed(2)}`); } }
+    for (const e of evs.slice(1)) { if (ok(e)) r.dup++; else { r.extra++; r.badS.push(st); r.bad.push(`${nn(st.m)} ${st.tag || ''} then also ${nn(e.midi)} conf ${e.conf.toFixed(2)} ${((e.s - st.s) / fs).toFixed(2)}s later${e.late ? ' (late look)' : ''}${e.weak ? ' (weak)' : ''}`); } }
   });
   return r;
 }
@@ -144,7 +144,7 @@ function overGame(label, room, o = {}) {
 }
 for (const [label, room] of ROOMS) {
   const name = `playing over the game, ${label}`; if (!want(name)) continue;
-  const r = overGame(label, room); show(name, r); console.log(`${''.padEnd(34)} dips ${r.ducks}`);
+  const r = overGame(label, room, { duck: process.env.NODUCK ? false : undefined }); show(name, r); console.log(`${''.padEnd(34)} dips ${r.ducks}`);
   need(name, r, label === 'loud phone' ? 0.6 : 0.85, 0.02, { false: 1, dup: 3 });
 }
 if (want('headphones')) {
