@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-15 22:16';</script>
+<script>window.PP_BUILD='2026-12-16 07:38';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -928,8 +928,10 @@ function moveLips(tk,code,at){const c=ac(),t0=c.currentTime-at,S=[];let u=0;for(
  const f=()=>{if(tk!=VT)return;const t=c.currentTime-t0-(c.outputLatency||c.baseLatency||0)+LEAD;while(k<S.length&&S[k][0]<=t)k++;const s=S[k]?.[1]||'X';if(s!=was){was=s;const g=$('#coach .mouth');if(g)g.innerHTML=MOUTH[s]}requestAnimationFrame(f)};f()}
 /* the sound sits 50 ms behind its timings (mp3 padding); lips look right 40 ms ahead of it */const LEAD=-.01;
 function stopV(){VT++;VCB=null;if(AC&&VE>AC.currentTime)VE=AC.currentTime;if(VS){try{VS.stop()}catch{}VS=null}$('#coach').classList.remove('talk');const g=$('#coach .mouth');if(g)g.innerHTML=MOUTH.X}
+/* while a level waits for an answer the axolotl stays quiet: the question is on the screen, and "Read it to me" reads it on request */
+const waiting=()=>!!G&&!G.free&&G.phase=='play';
 /* read a line, then do what comes after it (at once when there is no voice) */
-async function say(t,cb,ask){stopV();const tk=VT,done=()=>{if(tk!=VT)return;stopV();cb?.()};if(!VO&&!ask)return done();VCB=cb;let b=null;
+async function say(t,cb,ask){stopV();const tk=VT,done=()=>{if(tk!=VT)return;stopV();cb?.()};if((!VO||waiting())&&!ask)return done();VCB=cb;let b=null;
  try{b=await Promise.race([vClip(vId(),t),new Promise(r=>setTimeout(r,3000,null))])}catch{}
  if(tk!=VT)return;if(!b){if(ask&&TTS)TTS.speak(fill(t)).catch(()=>{});return done()}
  enter(vIndex.j?.[vId()]?.[t]?.[3]||0);const c=ac(),g=c.createGain();g.gain.value=1.15;VS=c.createBufferSource();VS.buffer=b;VS.connect(g).connect(MST);VS.onended=done;
@@ -938,7 +940,7 @@ async function say(t,cb,ask){stopV();const tk=VT,done=()=>{if(tk!=VT)return;stop
 const CAST=[null,{n:"Plonk",morph:"gold",acc:"party"},{n:"Plink",morph:"lav",acc:"bow"}];let WHO=0;
 function enter(w){const c=$("#coach"),old=c.querySelector("svg.lotl");if(w==WHO||!old||!P)return;WHO=w;const k=CAST[w];c.querySelector("em")?.remove();old.outerHTML=lotl(k?{morph:k.morph,stage:4,acc:k.acc,tight:1}:{morph:P.morph,stage:G?.free?Math.max(1,stageOf(P.xp)):stageOf(P.xp),acc:P.acc,tight:1});if(k){const e=document.createElement("em");e.textContent=k.n;c.append(e)}c.classList.remove("enter");void c.offsetWidth;c.classList.add("enter")}
 /* time a line needs, in ms, so the game does not cut it off */
-const vMs=t=>{const e=VO&&vIndex.j?.[vId()]?.[t];return e?e[1]/6+500:0};
+const vMs=t=>{const e=VO&&!waiting()&&vIndex.j?.[vId()]?.[t];return e?e[1]/6+500:0};
 const vBtn=()=>$('#vbtn').setAttribute('aria-pressed',VO);vBtn();
 $('#vbtn').onclick=()=>{VO=!VO;try{localStorage.setItem('apond.voice',VO?'on':'off')}catch{}vBtn();if(VO)return say(RAW,VCB);const c=VCB;stopV();enter(0);c?.()};
 
@@ -991,7 +993,7 @@ function startLevel(i){const L=LV[i];G={i,L,r:0,n:L.rounds||8,mis:0,streak:0,xp:
 function teach(){clearT();clearKeys();stage.innerHTML='';ans.innerHTML='';const t=G.L.teach,line=t[G.ti],last=G.ti==t.length-1,played=P.lv[G.L.id];
  coach(line[0]);$('#bb').innerHTML='<button class="btn sm alt" id="tread">Say it again</button>'+(line[1]?'<button class="btn sm alt" id="tagain">Show me again</button>':'')+`<button class="btn sm" id="tnext">${last?"Let's play!":'Next'}</button>`+(played&&!last?'<button class="btn sm alt" id="tskip">Skip lesson</button>':'');
  if(line[1]){MUTE=true;try{line[1](D)}finally{MUTE=false}}say(line[0],()=>line[1]?.(D))}
-function play(){G.phase='play';$('#bb').innerHTML='<button class="btn sm alt" id="tread">Say it again</button>';clearKeys();next()}
+function play(){G.phase='play';$('#bb').innerHTML='<button class="btn sm alt" id="tread">Read it to me</button>';clearKeys();next()}
 function next(){clearT();clearKeys();G.lock=false;G.r++;dots();if(G.r>G.n)return finish();G.first=true;G.tries=0;MODES[G.L.mode].round();markAns();wantSync()}
 function good(el,msg){if(G.lock)return;stopV();G.lock=true;G.streak++;G.xp+=G.first?10:4;if(G.first)G.right++;sfx.good(G.streak);burst(el);if(G.streak%4==0)gag();coach(msg||R(PRAISE),'yay');dyn();later(next,G.L.mode=='seq'?1500:1100)}
 function bad(msg,keys){if(G.first){G.mis++;G.first=false}G.tries++;G.streak=0;dyn();sfx.oops();coach(msg||'Almost! Try again.','hmm');say(RAW);if(G.tries>=2&&keys)keys.forEach(m=>keyOn(m,'hint'))}

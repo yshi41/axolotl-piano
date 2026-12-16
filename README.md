@@ -29,7 +29,8 @@ Tap **Real piano** on the map (or the small piano button while playing), then **
 
 - One key at a time. Chords played together are not sorted out.
 - The **Sound check** asks for Middle C three times. It checks that the piano is heard, learns how far the piano is from standard pitch, and offers to shift by a key if the whole piano is tuned low or high.
-- The game talks and plays notes through the same device. The ear knows that sound (it is fed a copy) and tells it apart from the piano. On a loud phone speaker right next to its own microphone this is the hard case: turn the volume down a little, or use headphones.
+- The axolotl reads the lessons aloud, but is quiet while a level waits for an answer: the question and any hint are on the screen, and **Read it to me** reads them on request.
+- The game plays notes (and talks, when asked) through the same device. The ear knows that sound (it is fed a copy) and tells it apart from the piano. On a loud phone speaker right next to its own microphone this is the hard case: turn the volume down a little, or use headphones.
 - A wrong note is only marked wrong when the ear is sure: a clear piano tone, heard in a quiet moment. Anything doubtful is let go without a word. Grown-ups can switch on "Never mark a note I hear as wrong".
 - A right letter in the wrong octave gets "Right letter! Try the one higher up", not a miss: a real piano has more keys than the picture.
 - **Record 30 seconds to send** saves a sound file (microphone on the left, the game's own sound on the right). If notes are being missed on your piano, that file is what is needed to fix it.

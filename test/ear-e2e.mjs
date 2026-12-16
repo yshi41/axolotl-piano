@@ -186,6 +186,25 @@ async function main(browser, url) {
   ok = await T.until(() => __t.G.lock || __t.G.r === 5, 4000);
   check('a right key while the axolotl talks is taken', ok && stillTalking, `${Date.now() - t0} ms, still talking ${stillTalking}`);
 
+  /* with the voice on, the axolotl reads the lesson, then stays quiet while the level waits for an answer */
+  await T.until(() => !__t.G.lock); await T.quiet(0.2);
+  await page.click('#vbtn'); await sleep(1200);
+  check('switching the voice on mid-level does not read the question', await page.evaluate(() => document.querySelector('#vbtn').getAttribute('aria-pressed') === 'true' && !(__t.VE > __t.AC.currentTime)));
+  await page.evaluate(() => document.querySelector('#back')?.click()); await T.until(() => __t.SCREEN === 'map');
+  await page.click(`.pad[data-l="${await page.evaluate(() => __t.LV.findIndex(L => L.id === 'de'))}"]`, { force: true });
+  check('the lesson is read aloud', await T.until(() => __t.G?.phase === 'teach' && __t.VE > __t.AC.currentTime + 0.2, 6000));
+  for (let k = 0; k < 12 && (await T.S()).phase === 'teach'; k++) { await page.click('#tnext'); await sleep(150); }
+  await T.until(() => __t.G.phase === 'play' && __t.G.r === 1);
+  const v0 = await page.evaluate(() => __t.VE); await sleep(2500);
+  s = await T.S();
+  check('the question is shown but not read while the game waits for an answer', await page.evaluate(v0 => __t.VE === v0 && !(__t.VE > __t.AC.currentTime), v0) && !!s.bub, s.bub);
+  await T.quiet(); await T.strike(60); ok = await T.until(() => __t.G.tries === 1, 3000); await sleep(800);
+  check('a wrong answer\'s hint is shown, not spoken', ok && await page.evaluate(v0 => __t.VE === v0, v0), (await T.S()).bub);
+  check('the button under the bubble says "Read it to me"', (await page.textContent('#tread')) === 'Read it to me');
+  await page.click('#tread');
+  check('and reads it when tapped', await T.until(() => __t.VE > __t.AC.currentTime + 0.2, 4000));
+  await page.click('#vbtn'); await T.until(() => document.querySelector('#vbtn').getAttribute('aria-pressed') === 'false');
+
   /* a scale: Listen must not answer for the player, then the player plays it */
   await T.level('cmaj'); await T.quiet(0.3);
   const h0 = await page.evaluate(() => __t.GT.length);
