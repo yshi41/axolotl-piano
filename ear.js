@@ -90,6 +90,13 @@ function makeCore() {
     decMax: 0.7,                /* the fastest fade credited to what was ringing (log power per quarter window); 0 = assume it rings on */
     preK: 1.4,                  /* how much of what was ringing before the strike is taken away (as power) */
     newMin: 0.04,               /* new sound must be at least this share of what was already ringing */
+    heldGap: 0.07,              /* seconds between the look that named a note and the second look that checks it held still */
+    talkNo: 2, talkPair: 3,     /* this many sounds that were no piano within talkPair seconds: somebody is talking */
+    babble: 3, babbleSpan: 1,   /* or this many sudden sounds that were no note at all within babbleSpan seconds (0 = off) */
+    talkHold: 6,                /* then for this many seconds only notes the second look is sure of count */
+    driftSure: 6, driftMax: 18, /* cents the pitch may move between the two looks: under driftSure it held still; up to driftMax is what a piano's own strings can do */
+    growMax: 2.5, goneMin: 0.02, /* the sound may not swell by more than this (power); under goneMin it had already gone */
+    stiffSpan: 6, stiffLo: 0.3, stiffHi: 2.6,      /* stiffness is judged when the overtones heard should spread at least stiffSpan cents; a string shows between stiffLo and stiffHi of its key's usual stiffness */
     relMin: 0.1,                /* a weak strike on an overtone key of a note still ringing must be at least this strong next to that note */
     after: 0.1,                 /* the same key again within a second and a half must be at least this strong (as power) next to the first */
     thin: 0.25,                 /* how much an overtone counts when it is missing above the highest one heard (soft notes have few) */
@@ -143,7 +150,7 @@ function makeCore() {
       this.conf = new Float32Array(128); this.kE = new Float32Array(128); this.kH = new Float32Array(128); this.kR = new Float32Array(128); this.kV = new Float32Array(128); this.kDef = new Uint8Array(128);
       this.pf = new Float32Array(200); this.pa = new Float32Array(200); this.pe = new Float32Array(200); this.stamp = new Int32Array(200); this.sortBuf = new Float32Array(160); this.stampId = 0;
       this.tmpF = new Float32Array(12); this.tmpA = new Float32Array(12); this.tmpP = new Int32Array(12); this.tmpK = new Int32Array(12); this.misW = new Float32Array(12); this.misK = new Int32Array(12);
-      this.expected = null; this.cur = null; this.lvl = 0; this.blockTime = 0; this.blockStart = 0;
+      this.expected = null; this.cur = null; this.hold = null; this.talkUntil = -1; this.talkOn = false; this.lastNo = -1e12; this.gu = new Float64Array(8).fill(-1e12); this.gq = 0; this.preTot = 0; this.hP = new Int32Array(16); this.hA = new Float32Array(16); this.hD = new Float32Array(16); this.hF = new Float64Array(16); this.hPh = new Float64Array(16); this.hPh2 = new Float64Array(16); this.hX = new Float64Array(16); this.hY = new Float64Array(16); this.hS = new Float64Array(80); this.lvl = 0; this.blockTime = 0; this.blockStart = 0;
       this.setTuning(this.o);
     }
 
@@ -151,7 +158,8 @@ function makeCore() {
       if (t.a4 != null) this.o.a4 = t.a4; if (t.delta != null) this.o.delta = t.delta; if (t.transpose != null) this.o.transpose = t.transpose;
       this.tune = (this.o.a4 / 440) * Math.pow(2, this.o.transpose / 12 + this.o.delta / 1200);
     }
-    /* keys that would be a right answer just now (or null): only used to settle a tie between octaves */
+    /* keys that would be a right answer just now (or null). Used to settle a tie between octaves, and these keys are told
+       at once while any other key waits for the second look. */
     setExpected(list) { this.expected = list && list.length ? new Set(list) : null; }
     time(s) { return this.blockTime + (s - this.blockStart) / this.fs; }
 
@@ -236,6 +244,8 @@ function makeCore() {
 
       if (t - this.lastRef < this.NL) { this.lagStep(t, Xr, Xi); if ((t & 31) === 31) this.findDelay(); }
 
+      if (this.talkOn && this.n >= this.talkUntil) { this.talkOn = false; this.ev.push({ type: 'talk', on: false, t: this.time(this.n) }); }
+
       /* strike detection */
       const L0 = this.L0, L2 = this.L2, df = this.fs / N1, kLo = Math.max(2, Math.round(80 / df)), kHi = Math.min(nb - 2, Math.round(5000 / df));
       let flux = 0, fluxAll = 0, nUp = 0;
@@ -252,7 +262,7 @@ function makeCore() {
       if (this.eSm < this.minCur) this.minCur = this.eSm;
       if (++this.minN >= Math.ceil(1.0 * this.fs / this.H)) { this.mins[this.minI++ % 60] = this.minCur; this.minCur = Infinity; this.minN = 0; let mn = this.eSm; for (let i = 0; i < 60; i++) if (this.mins[i] < mn) mn = this.mins[i]; this.noise = mn; }
       this.lvl = eM;
-      if ((t & 7) === 0) this.ev.push({ type: 'level', rms: Math.sqrt(eM), noise: Math.sqrt(this.noise || 0), game: on, trusted: this.trusted, noEcho: this.noEcho, delay: this.delay < 0 ? -1 : this.delay * this.H / this.fs, delta: o.delta });
+      if ((t & 7) === 0) this.ev.push({ type: 'level', rms: Math.sqrt(eM), noise: Math.sqrt(this.noise || 0), game: on, trusted: this.trusted, noEcho: this.noEcho, talk: this.talkOn, delay: this.delay < 0 ? -1 : this.delay * this.H / this.fs, delta: o.delta });
 
       if (t < 6) return;
       const c = this.fh[(t - 2) & 63], cA = this.fa[(t - 2) & 63];
@@ -266,6 +276,7 @@ function makeCore() {
         if (this.cur && !this.cur.late && this.fe[(t - 2) & 63] - this.cur.s0 < 0.09 * this.fs && c < 2 * this.cur.flux) return;      /* the same strike, still arriving */
         const s0 = this.refine(this.fe[(t - 2) & 63]);
         this.lastOnset = t - 2;
+        if (this.hold && s0 < this.hold.st2 + 1.25 * this.sizes[this.hold.i]) { this.heldOut(this.hold, null, 0, 0); this.hold = null; }      /* the next note came first */
         if (this.cur) this.giveUp(this.cur);
         this.cur = this.newStrike(s0, c, false); this.cur.weak = !(c >= o.fluxSure && up >= o.upMin * (kHi - kLo + 1));
         this.ev.push({ type: 'onset', s: s0, t: this.time(s0), game: on, flux: c, thr: thr(this.fh), up, rise });
@@ -330,9 +341,12 @@ function makeCore() {
       if (this.snapQ.length) { const i = this.snapQ.shift(), N = this.sizes[i]; this.fft[i].mag(this.ring, this.rm, this.snapAt - N, this.preEp[i]); return; }
       if (this.late && !this.cur) {
         const gate = Math.max((this.noise || 0) * Math.pow(10, this.o.gateDb / 10), this.o.gateAbs * this.o.gateAbs);
+        if (this.hold) { this.heldOut(this.hold, null, 0, 0); this.hold = null; }
         if (this.lvl >= gate) { const c = this.cur = this.newStrike(this.n, 1e9, true); c.a = this.n; for (let i = 0; i < 4; i++) { this.pre[i].set(this.preEp[i]); this.dec[i].fill(0); c.preOK[i] = 1; } }
         this.late = 0; return;
       }
+      const h = this.hold;
+      if (h) { const N = this.sizes[h.i], end = N + (N >> 2); if (!h.stage && this.n >= h.st1 + end) { this.heldA(h); return; } if (h.stage && this.n >= h.st2 + end) { this.hold = null; this.heldB(h); return; } }
       const c = this.cur; if (!c) return;
       const N1 = this.N1; let pick = -1, when = Infinity;
       for (let i = 0; i < 4; i++) {
@@ -340,8 +354,27 @@ function makeCore() {
         if (end <= this.n && end < when && st <= c.deadline) { when = end; pick = i; }
       }
       if (pick < 0) { if (this.n >= c.deadline + this.sizes[0]) this.giveUp(c); return; }
-      const i = pick, N = this.sizes[i], st = c.a + c.j[i] * (i < 2 ? N1 / 2 : N1), j = c.j[i]++;
-      const post = this.post[i], pre = this.pre[i], dec = this.dec[i], old = this.old[i], half = N >> 1;
+      const i = pick, st = c.a + c.j[i] * (i < 2 ? N1 / 2 : N1), j = c.j[i]++;
+      const anyMask = this.newSound(c, i, st), post = this.post[i];
+      const res = this.classify(post, i, anyMask ? this.pool : null, c.late ? 0 : this.preTot);
+      if (this.dbg) this.dbg(i, j, st, res);
+      if (res && res.deferred) { c.deferred = true; this.epMasked = true; }
+      if (res && res.key >= 0) {
+        if (res.conf > c.best) c.best = res.conf;
+        res.i = i; res.st = st;
+        const prev = c.last[i], near = (i > 0 && c.last[i - 1] && c.last[i - 1].key === res.key) || (i < 3 && c.last[i + 1] && c.last[i + 1].key === res.key);
+        if ((prev && prev.key === res.key && prev.j === j - 1 && sameSet(prev, res)) || (near && !res.pair)) {
+          const other = prev && prev.key === res.key ? prev : (i > 0 && c.last[i - 1] && c.last[i - 1].key === res.key ? c.last[i - 1] : c.last[i + 1]);
+          return this.report(c, res, other);
+        }
+        res.j = j; c.last[i] = res;
+      } else c.last[i] = null;
+    }
+
+    /* the sound that is new since the strike, in a window of size i starting at st: what was ringing before is taken away.
+       Leaves it in post[i]; returns whether the game's own sound covered part of it. */
+    newSound(c, i, st) {
+      const N = this.sizes[i], N1 = this.N1, post = this.post[i], pre = this.pre[i], dec = this.dec[i], old = this.old[i], half = N >> 1;
       if (!c.preOK[i]) {
         const e0 = c.s0 - Math.round(0.005 * this.fs) - N;
         this.fft[i].mag(this.ring, this.rm, e0 - (N >> 2), post); this.fft[i].mag(this.ring, this.rm, e0, pre);
@@ -357,18 +390,82 @@ function makeCore() {
       const sh = Math.round(Math.log2(N / N1));
       let preTot = 0; const kTop = Math.min(half, Math.ceil(this.o.peakHi * N / this.fs));
       for (let k = 0; k <= half; k++) { const pp = pre[k] * pre[k] * (dec[k] < 0 ? Math.exp(steps * dec[k]) : 1), d = post[k] * post[k] - this.o.preK * pp; old[k] = Math.sqrt(pp); if (k <= kTop) preTot += pp; post[k] = d > 0 && !(anyMask && this.pool[(k + (1 << sh >> 1)) >> sh]) ? Math.sqrt(d) : 0; }
-      const res = this.classify(post, i, anyMask ? this.pool : null, c.late ? 0 : preTot);
-      if (this.dbg) this.dbg(i, j, st, res);
-      if (res && res.deferred) { c.deferred = true; this.epMasked = true; }
-      if (res && res.key >= 0) {
-        if (res.conf > c.best) c.best = res.conf;
-        const prev = c.last[i], near = (i > 0 && c.last[i - 1] && c.last[i - 1].key === res.key) || (i < 3 && c.last[i + 1] && c.last[i + 1].key === res.key);
-        if ((prev && prev.key === res.key && prev.j === j - 1 && sameSet(prev, res)) || (near && !res.pair)) {
-          const other = prev && prev.key === res.key ? prev : (i > 0 && c.last[i - 1] && c.last[i - 1].key === res.key ? c.last[i - 1] : c.last[i + 1]);
-          return this.report(c, res, other);
-        }
-        res.j = j; c.last[i] = res;
-      } else c.last[i] = null;
+      this.preTot = preTot; return anyMask;
+    }
+
+    /* the first overtones of key m in this spectrum: which bin each peaks in and how strong it is */
+    measure(D, i, m, r, P, A, KM) {
+      const N = this.sizes[i], df = this.fs / N, half = N >> 1, o = this.o, f1 = this.f1[m] * this.tune * Math.pow(2, r / 1200), B = this.B[m], top = Math.min(o.peakHi, this.fs * 0.45);
+      for (let k = 1; k <= KM; k++) { P[k] = 0; A[k] = 0; }
+      for (let k = 1; k <= KM; k++) {
+        const fk = k * f1 * Math.sqrt((1 + B * k * k) / (1 + B)); if (fk > top) break; if (fk < o.fLo) continue;
+        const kc = fk / df, w = Math.max(1.5, 0.02 * kc); let b = -1, v = 0;
+        for (let q = Math.max(2, Math.ceil(kc - w)); q <= Math.min(half - 2, Math.floor(kc + w)); q++) if (D[q] > v && D[q] >= D[q - 1] && D[q] >= D[q + 1]) { v = D[q]; b = q; }
+        if (b >= 0) { P[k] = b; A[k] = v; }
+      }
+    }
+    /* the phase of those bins in the window last transformed at size i */
+    phases(i, P, out, KM) { const F = this.fft[i]; for (let k = 1; k <= KM; k++) out[k] = P[k] ? Math.atan2(F.im[P[k]], F.re[P[k]]) : 0; }
+    /* the exact frequency in each of those bins, from how far its phase moved over a quarter window */
+    freqs(i, P, ph0, ph1, out, KM) {
+      const N = this.sizes[i], Hs = N >> 2;
+      for (let k = 1; k <= KM; k++) {
+        if (!P[k]) { out[k] = 0; continue; }
+        let d = ph1[k] - ph0[k] - 2 * Math.PI * P[k] * Hs / N; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
+        out[k] = (P[k] + d * N / (2 * Math.PI * Hs)) * this.fs / N;
+      }
+    }
+
+    /* A piano string, once struck, keeps its pitch and only fades. A voice slides and swells. So a little after each note
+       the ear looks again, twice a quarter window apart at each end: has the pitch moved, has the sound grown?
+       The answer goes out as its own event ("held"). */
+    heldA(h) {
+      const i = h.i, N = this.sizes[i];
+      this.fft[i].mag(this.ring, this.rm, h.st1 + (N >> 2), this.post[i]); this.phases(i, h.P, this.hPh, 6);
+      this.freqs(i, h.P, h.ph, this.hPh, h.F, 6); h.stage = 1;
+    }
+    heldB(h) {
+      const i = h.i, N = this.sizes[i], o = this.o, P2 = this.hP, A2 = this.hA, d = this.hD, F2 = this.hF;
+      if (this.newSound(h.c, i, h.st2)) return this.heldOut(h, null, 0, 0);            /* the game was sounding: cannot tell */
+      this.measure(this.post[i], i, h.key, h.r, P2, A2, 12); this.phases(i, P2, this.hPh, 12);
+      this.fft[i].mag(this.ring, this.rm, h.st2 + (N >> 2), this.post[i]); this.phases(i, P2, this.hPh2, 12);
+      this.freqs(i, P2, this.hPh, this.hPh2, F2, 12);
+      let a1 = 0, a2 = 0, e1 = 0, e2 = 0, n = 0;
+      for (let k = 1; k <= 6; k++) { if (h.A[k] > a1) a1 = h.A[k]; if (A2[k] > a2) a2 = A2[k]; e1 += h.A[k] * h.A[k]; e2 += A2[k] * A2[k]; }
+      for (let k = 1; k <= 6; k++) if (h.F[k] > 0 && F2[k] > 0 && h.A[k] >= 0.2 * a1 && A2[k] >= 0.2 * a2) d[n++] = 1200 * Math.log2(F2[k] / h.F[k]);
+      const grow = e2 / (e1 + 1e-30);
+      if (!n || grow < o.goneMin) return this.heldOut(h, null, 0, grow);              /* already gone: a very short tap, cannot tell */
+      /* stiffness: a string's overtones run sharp of exact multiples, more and more the higher they go; a voice's do not.
+         Fit how fast they run sharp (cents per overtone number squared, the middle of all pairs) and compare with what this key should show. */
+      let stiff = null, rough = null;
+      { const xs = this.hX, ys = this.hY, sl = this.hS; let m = 0, a12 = 0; for (let k = 1; k <= 12; k++) if (A2[k] > a12) a12 = A2[k];
+        for (let k = 1; k <= 12; k++) if (F2[k] > 0 && A2[k] >= 0.1 * a12) { xs[m] = k * k; ys[m] = 1200 * Math.log2(F2[k] / k); m++; }
+        const bn = 865.6 * this.B[h.key];
+        if (m >= 3) {
+          const med = q => { for (let a = 1; a < q; a++) { const v = sl[a]; let b = a - 1; while (b >= 0 && sl[b] > v) { sl[b + 1] = sl[b]; b--; } sl[b + 1] = v; } return q & 1 ? sl[q >> 1] : 0.5 * (sl[q / 2 - 1] + sl[q / 2]); };
+          let q = 0; for (let a = 0; a < m; a++) for (let b = a + 1; b < m; b++) sl[q++] = (ys[b] - ys[a]) / (xs[b] - xs[a]);
+          const beta = med(q); for (let a = 0; a < m; a++) sl[a] = ys[a] - beta * xs[a]; const c0 = med(m);
+          for (let a = 0; a < m; a++) sl[a] = Math.abs(ys[a] - beta * xs[a] - c0); rough = med(m);          /* how far the overtones stray from one tidy line */
+          if (bn * (xs[m - 1] - xs[0]) >= o.stiffSpan) stiff = beta / bn;
+        } }
+      for (let a = 1; a < n; a++) { const v = d[a]; let b = a - 1; while (b >= 0 && d[b] > v) { d[b + 1] = d[b]; b--; } d[b + 1] = v; }
+      const drift = n & 1 ? d[n >> 1] : 0.5 * (d[n / 2 - 1] + d[n / 2]);
+      /* yes: the pitch stayed put and nothing speaks against a string, or it moved only as far as a piano's own strings disagree and the stiffness is a string's.
+         no: it slid, it swelled, or its overtones are not a string's. Otherwise the ear cannot tell. */
+      const ad = Math.abs(drift), inR = stiff !== null && stiff >= o.stiffLo && stiff <= o.stiffHi, out = stiff !== null && !inR;
+      const ok = grow > o.growMax || ad > o.driftMax || (out && ad > o.driftSure) ? false : (ad <= o.driftSure && !out) || inR ? true : null;
+      this.heldOut(h, ok, drift, grow, stiff, rough);
+    }
+    /* somebody is talking (or clapping, or rustling): for a few seconds only notes the second look is sure of count */
+    talking() {
+      this.talkUntil = this.n + Math.round(this.o.talkHold * this.fs);
+      if (!this.talkOn) { this.talkOn = true; this.ev.push({ type: 'talk', on: true, t: this.time(this.n) }); }
+    }
+    heldOut(h, ok, drift, grow, stiff, rough) {
+      const talk = this.n < this.talkUntil, o = this.o;
+      if (h.e && (ok === true || (ok === null && !talk))) { h.e.sure = ok === true; h.e.lag = (this.n - h.s0) / this.fs; this.ev.push(h.e); }      /* a note that was waiting for this */
+      if (ok === false) { if (o.talkNo <= 1 || this.n - this.lastNo < o.talkPair * this.fs) this.talking(); this.lastNo = this.n; }      /* a sound that was no piano: somebody is talking */
+      this.ev.push({ type: 'held', midi: h.key, s: h.s0, t: this.time(h.s0), ok, drift, grow, stiff: stiff == null ? null : stiff, rough: rough == null ? null : rough });
     }
 
     report(c, res, other) {
@@ -383,14 +480,23 @@ function makeCore() {
       if ((c.weak || c.late) && this.refOn !== false && (c.late ? conf < 0.55 : this.refOn) && !(this.expected && this.expected.has(res.key))) { this.cur = null; return; }
       if (!res.pair) { this.rk[this.rq % 6] = res.key; this.rp[this.rq % 6] = res.pw; this.rs[this.rq++ % 6] = c.s0; }
       this.lastKey = res.pair ? -1 : res.key; this.lastS0 = c.s0; this.lastPw = res.pw;
-      const e = { type: res.pair ? 'pair' : 'note', midi: res.key, conf, cents: res.r, s: c.s0, t: this.time(c.s0), late: c.late, weak: !!c.weak, game: this.refOn, lag: (this.n - c.s0) / this.fs, E: res.E, H: res.H, V: res.V, rel };
+      const e = { type: res.pair ? 'pair' : 'note', midi: res.key, conf, cents: res.r, s: c.s0, t: this.time(c.s0), late: c.late, weak: !!c.weak, game: this.refOn, lag: (this.n - c.s0) / this.fs, E: res.E, H: res.H, V: res.V, rel, sure: false };
       if (res.pair) e.keys = [res.key, res.key2];
-      this.ev.push(e);
+      if (this.hold) { this.heldOut(this.hold, null, 0, 0); this.hold = null; }
+      /* A key the game is waiting for is told at once. Any other key could only be a wrong answer, and that can wait a
+         moment for the second look. While somebody is talking nothing is told until the second look says "piano". */
+      const talk = this.n < this.talkUntil, check = !res.pair && !c.late && res.i != null, fast = !talk && (!check || !this.expected || this.expected.has(res.key));
+      if (fast) this.ev.push(e);
+      if (check) { const N = this.sizes[res.i], h = this.hold = { c, e: fast ? null : e, key: res.key, i: res.i, r: res.r, s0: c.s0, stage: 0, st1: res.st, st2: res.st + Math.max(Math.round(o.heldGap * this.fs), N >> 1), P: new Int32Array(8), A: new Float32Array(8), ph: new Float64Array(8), F: new Float64Array(8) }; this.measure(this.post[res.i], res.i, res.key, res.r, h.P, h.A, 6); this.phases(res.i, h.P, h.ph, 6); }
       if (!res.pair && o.track && conf >= o.confMin + 0.1 && res.key >= 48 && res.key <= 84 && Math.abs(res.r) < 40) { o.delta = Math.max(-80, Math.min(50, o.delta + 0.1 * res.r)); this.setTuning({}); }
       this.lastNote = this.frame; this.cur = null; this.epMasked = false;
     }
     giveUp(c) {
-      if (!c.late) this.ev.push({ type: 'strike', s: c.s0, t: this.time(c.s0), best: c.best, deferred: c.deferred });
+      if (!c.late) {
+        this.ev.push({ type: 'strike', s: c.s0, t: this.time(c.s0), best: c.best, deferred: c.deferred });
+        /* several sudden sounds in a row that were no note at all: the same */
+        if (this.o.babble > 0 && !c.deferred && !this.refOn) { const g = this.gu, k = this.o.babble; g[this.gq++ % 8] = c.s0; if (this.gq >= k && c.s0 - g[(this.gq - k) % 8] < this.o.babbleSpan * this.fs) this.talking(); }
+      }
       if (this.cur === c) this.cur = null;
     }
 

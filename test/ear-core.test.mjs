@@ -13,6 +13,7 @@ const checks = [], want = name => !only || name.toLowerCase().includes(only);
 const pct = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : '-';
 const q = (a, p) => a.length ? a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(p * a.length))] : NaN;
 
+const HELD = {}; let TAG = 'piano';
 export function run(fs, mic, ref, o = {}) {
   const core = new EarCore(fs, Object.assign({}, process.env.OPTS ? JSON.parse(process.env.OPTS) : {}, o.core)), ev = [];
   if (o.setup) o.setup(core);
@@ -20,6 +21,7 @@ export function run(fs, mic, ref, o = {}) {
     if (o.tick) o.tick(core, i);
     for (const e of core.push(mic.subarray(i, i + 128), ref ? ref.subarray(i, i + 128) : null, i / fs)) if (e.type !== 'level') ev.push(Object.assign({ at: i + 128 }, e));
   }
+  (HELD[TAG] = HELD[TAG] || []).push(...ev.filter(e => e.type === 'held'));
   return { ev, core };
 }
 
@@ -39,14 +41,14 @@ export function score(fs, ev, strikes, o = {}) {
     if (!evs.length) { r.refused++; if (!process.env.WRONG) r.badS.push(st); r.bad.push(`${nn(st.m)} ${st.tag || ''} refused (best ${best[i].toFixed(2)})` + (i ? `   after ${nn(strikes[i - 1].m)} ${strikes[i - 1].tag} ${((st.s - strikes[i - 1].s) / fs).toFixed(2)}s before` + (i > 1 ? `, ${nn(strikes[i - 2].m)}` : '') : '')); return; }
     const f = evs[0];
     if (process.env.REL && f.rel >= 0) console.log(`      rel ${ok(f) ? 'TRUE ' : 'WRONG'} ${f.rel.toExponential(1)} ${nn(f.midi)} flux ${0}`);
-    if (ok(f)) { r.right++; r.lat.push(1000 * (f.at - st.s) / fs); if (f.type === 'pair') r.pairs++; if (f.late) r.late++; }
+    if (ok(f)) { r.right++; if (f.sure) r.sure = (r.sure || 0) + 1; r.lat.push(1000 * (f.at - st.s) / fs); if (f.type === 'pair') r.pairs++; if (f.late) r.late++; }
     else { r.wrong++; r.badS.push(st); r.bad.push(`${nn(st.m)} ${st.tag || ''} heard as ${f.type === 'pair' ? f.keys.map(nn).join('+') : nn(f.midi)} conf ${f.conf.toFixed(2)} E${f.E.toFixed(2)} H${f.H.toFixed(2)}`); }
     for (const e of evs.slice(1)) { if (process.env.REL && e.rel >= 0) console.log(`      rel ${ok(e) ? 'TWICE' : 'PHANTOM'} ${e.rel.toExponential(1)} ${nn(e.midi)}`); if (ok(e)) r.dup++; else { r.extra++; r.badS.push(st); r.bad.push(`${nn(st.m)} ${st.tag || ''} then also ${nn(e.midi)} conf ${e.conf.toFixed(2)} ${((e.s - st.s) / fs).toFixed(2)}s later${e.late ? ' (late look)' : ''}${e.weak ? ' (weak)' : ''}`); } }
   });
   return r;
 }
 function show(name, r) {
-  console.log(`${name.padEnd(34)} n=${String(r.n).padStart(4)}  right ${pct(r.right, r.n).padStart(6)}  wrong ${pct(r.wrong + r.extra, r.n).padStart(5)}  refused ${pct(r.refused, r.n).padStart(5)}  twice ${r.dup}  false ${r.false}` + (r.pairs ? `  pairs ${r.pairs}` : '') + (r.late ? `  late ${r.late}` : '') + (r.lat.length ? `  | ${q(r.lat, 0.5).toFixed(0)} / ${q(r.lat, 0.9).toFixed(0)} ms` : ''));
+  console.log(`${name.padEnd(34)} n=${String(r.n).padStart(4)}  right ${pct(r.right, r.n).padStart(6)}  wrong ${pct(r.wrong + r.extra, r.n).padStart(5)}  refused ${pct(r.refused, r.n).padStart(5)}  twice ${r.dup}  false ${r.false}` + (r.pairs ? `  pairs ${r.pairs}` : '') + (r.late ? `  late ${r.late}` : '') + (r.sure ? `  sure ${pct(r.sure, r.n)}` : '') + (r.lat.length ? `  | ${q(r.lat, 0.5).toFixed(0)} / ${q(r.lat, 0.9).toFixed(0)} ms` : ''));
   if (V) for (const b of r.bad.slice(0, 40)) console.log('      ' + b);
 }
 function need(name, r, right, wrong, extra = {}) {
@@ -156,18 +158,44 @@ if (want('headphones')) {
 
 /* ---------- D. things that are not a piano ---------- */
 if (want('claps and knocks')) {
+  TAG = 'claps';
   const rnd = S.rng(71), mic = new Float32Array(FS * 50); for (let i = 0; i < 30; i++) { S.add(mic, S.clap(FS, rnd, 0.2 + rnd() * 0.5), (1 + i * 1.5) * FS); S.add(mic, S.knock(FS, rnd, 0.2 + rnd() * 0.5), (1.7 + i * 1.5) * FS); }
   S.noise(mic, 3e-4, rnd); const { ev } = run(FS, mic, null), n = ev.filter(e => e.type === 'note' || e.type === 'pair');
   console.log(`${'claps and knocks'.padEnd(34)} 60 of them  answers ${n.length}  heard as strikes ${ev.filter(e => e.type === 'onset').length}` + (V ? ' ' + n.map(e => nn(e.midi) + ' c' + e.conf.toFixed(2)).join(' ') : ''));
   checks.push({ name: 'claps and knocks', ok: n.length === 0, got: `${n.length} answers` });
 }
 if (want('someone talking')) {
+  TAG = 'voice';
+  /* worst case: the game is waiting for the very key this voice lands on most often */
   const rnd = S.rng(72), mic = new Float32Array(FS * 120); for (let t = 1; t < 115; t += 4) S.add(mic, S.voice(FS, 2.5, rnd, 180 + rnd() * 160), t * FS, 0.6);
-  S.noise(mic, 3e-4, rnd); const { ev } = run(FS, mic, null), n = ev.filter(e => e.type === 'note' || e.type === 'pair'), sure = n.filter(e => e.conf >= 0.8);
-  console.log(`${'someone talking (2 minutes)'.padEnd(34)} answers ${n.length}  of which sure enough to mark wrong ${sure.length}` + (V ? ' ' + n.map(e => nn(e.midi) + ' c' + e.conf.toFixed(2)).join(' ') : ''));
-  checks.push({ name: 'someone talking', ok: n.length <= 6 && sure.length <= 1, got: `${n.length} answers, ${sure.length} sure, in 2 minutes of talk` });
+  S.noise(mic, 3e-4, rnd);
+  const free = run(FS, mic, null).ev.filter(e => e.type === 'note'), count = {}; for (const e of free) count[e.midi] = (count[e.midi] || 0) + 1;
+  const top = +Object.keys(count).sort((x, y) => count[y] - count[x])[0] || 60;
+  const { ev } = run(FS, mic, null, { setup: core => core.setExpected([top]) }), n = ev.filter(e => e.type === 'note' || e.type === 'pair'), right = n.filter(e => e.midi === top), wrong = n.filter(e => e.midi !== top && e.sure && e.conf >= 0.8);
+  console.log(`${'someone talking (2 minutes)'.padEnd(34)} heard with no question asked ${free.length}; waiting for ${nn(top)}: taken as right ${right.length}, sure enough to mark wrong ${wrong.length}, said "somebody is talking" ${ev.filter(e => e.type === 'talk' && e.on).length} times` + (V ? ' ' + n.map(e => nn(e.midi) + ' c' + e.conf.toFixed(2) + (e.sure ? '!' : '')).join(' ') : ''));
+  checks.push({ name: 'someone talking', ok: right.length <= 3 && wrong.length <= 1, got: `${right.length} taken as right (max 3), ${wrong.length} sure wrong (max 1), in 2 minutes with 75 s of talk` });
+}
+TAG = 'piano';
+/* ---------- E. the game says which key it is waiting for ---------- */
+if (want('waiting for')) {
+  const rnd = S.rng(81), list = []; let tt = 0.8; for (let i = 0; i < 150; i++) { list.push({ t: tt, m: 48 + Math.floor(rnd() * 37), amp: 0.05 + rnd() * 0.25, vel: 0.4 + rnd() * 0.5, hold: 0.25 + rnd() * 0.5 }); tt += 0.45 + rnd() * 0.5; }
+  const sc = scene(FS, list), want2 = off => (core, i) => { let k = 0; while (k + 1 < sc.strikes.length && sc.strikes[k + 1].s <= i + 0.1 * FS) k++; core.setExpected([sc.strikes[k].m + off]); };
+  let r = tune(FS, sc, { tick: want2(0) }); show('the key the game is waiting for', r); need('the key the game is waiting for', r, 0.95, 0.015);
+  checks.push({ name: 'the key the game is waiting for is told fast', ok: q(r.lat, 0.5) <= 75, got: `${q(r.lat, 0.5).toFixed(0)} ms typical (max 75)` });
+  r = tune(FS, sc, { tick: want2(5) }); show('another key than the game wants', r); need('another key than the game wants', r, 0.93, 0.015);
+  checks.push({ name: 'another key is told once the ear is sure', ok: (r.sure || 0) / r.n >= 0.85 && q(r.lat, 0.9) <= 330, got: `sure ${pct(r.sure || 0, r.n)} (need 85%), ${q(r.lat, 0.5).toFixed(0)} ms typical, ${q(r.lat, 0.9).toFixed(0)} ms at most for 9 in 10 (max 330)` });
 }
 
+/* HELD=1: how the second look ("did it hold still?") came out, by kind of sound */
+function heldSummary(H) {
+  for (const tag of Object.keys(H)) {
+    const a = H[tag], v = a.filter(e => e.drift || e.stiff != null), nul = a.filter(e => e.ok === null).length, dr = v.map(e => Math.abs(e.drift)).sort((x, y) => x - y), gr = v.map(e => e.grow).sort((x, y) => x - y), p = (s, q) => s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))] : NaN;
+    console.log(`held ${tag.padEnd(8)} n=${a.length} yes ${a.filter(e => e.ok === true).length} no ${a.filter(e => e.ok === false).length} cannot tell ${nul} | drift cents 10/25/50/75/90/95/99%: ${[0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99].map(q => p(dr, q).toFixed(1)).join(' ')} | grow 5/25/50/75/90/95/99%: ${[0.05, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99].map(q => p(gr, q).toFixed(2)).join(' ')}`);
+    const rv = v.filter(e => e.rough !== null).map(e => e.rough).sort((x, y) => x - y); console.log(`     roughness cents n=${rv.length} of ${v.length} | 1/5/10/25/50/75/90/95/99%: ${[0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99].map(q => p(rv, q).toFixed(1)).join(' ')}`);
+    const sv = v.filter(e => e.stiff !== null).map(e => e.stiff).sort((x, y) => x - y); console.log(`     stiffness (share of the key's usual) n=${sv.length} of ${v.length} | 1/5/10/25/50/75/90/95/99%: ${[0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99].map(q => p(sv, q).toFixed(2)).join(' ')}`);
+  }
+}
+if (process.env.HELD) heldSummary(HELD);
 if (checks.length) {
   console.log('\n' + checks.map(c => `${c.ok ? 'PASS' : 'FAIL'}  ${c.name}: ${c.got}`).join('\n'));
   const bad = checks.filter(c => !c.ok).length; console.log(bad ? `\n${bad} of ${checks.length} failed` : `\nall ${checks.length} passed`); process.exitCode = bad ? 1 : 0;
