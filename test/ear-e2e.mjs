@@ -42,7 +42,7 @@ function serve() {
 /* runs in the page before the game: the room the "microphone" stands in, and the USB port */
 function setup(cfg) {
   window.PP_CLOUD = cfg.cloud;
-  try { if (!localStorage.getItem('apond.voice')) localStorage.setItem('apond.voice', 'off'); } catch (e) { /* first load only */ }
+  try { if (!localStorage.getItem('apond.voice')) { localStorage.setItem('apond.voice', 'off'); if (cfg.local) localStorage.setItem('apond.v1', JSON.stringify({ p: cfg.local })); } } catch (e) { /* first load only */ }
   const R = window.__room = { ctx: null, bus: null, dest: null, bufs: {}, echoGain: null };
   /* The room lives in the game's own AudioContext, so the "speaker to microphone" path keeps one steady delay, as air
      does. (Two contexts joined by a stream drift and stutter against each other, which no real room does.) */
@@ -84,14 +84,15 @@ let lastT = null;
 function check(name, ok, detail = '') { if (!ok) { failed++; if (lastT) notes.push(lastT.evs(14).then(v => console.log('     ear: ' + v)).catch(() => {})); } console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? '  (' + detail + ')' : ''}`); }
 const blank = (id, name, more = {}) => ({ id, name, morph: 'pink', acc: 'none', owned: ['pink', 'none'], xp: 0, shells: 0, lv: {}, badges: [], skip: false, t: 1000, ...more });
 
-async function open(browser, url, { real = false, saves, viewport = { width: 1180, height: 760 } } = {}) {
+async function open(browser, url, { real = false, saves, local = null, down = false, viewport = { width: 1180, height: 760 } } = {}) {
   const ctx = await browser.newContext({ viewport, permissions: real ? ['microphone'] : [] });
   const cloud = await mockCloud(ctx, { base: CLOUD, saves });
-  await ctx.addInitScript(setup, { cloud: CLOUD, real });
+  await ctx.addInitScript(setup, { cloud: CLOUD, real, local });
+  cloud.ctl.down = down;
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push('page error: ' + e.message));
-  page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
-  await page.goto(url); await page.waitForFunction(() => window.__t && document.querySelectorAll('#plist .pc').length >= 1, null, { timeout: 15000 });
+  page.on('console', m => { if (m.type() === 'error' && !(down && /Failed to load resource|ERR_INTERNET_DISCONNECTED/.test(m.text()))) errs.push('console: ' + m.text()); });
+  await page.goto(url); await page.waitForFunction(n => window.__t && document.querySelectorAll('#plist .pc').length >= n, down && !local ? 0 : 1, { timeout: 15000 });
   /* keep what the ear reports, to say why when a check fails */
   await page.evaluate(() => { const E = __t.EAR; if (!E) return; const st = E.start; window.__ev = []; E.start = o => { if (o && o.onEvent && !o.onEvent.kept) { const f = o.onEvent; o.onEvent = e => { if (e.type !== 'level') __ev.push(e); else if (e.game) window.__gOn = performance.now(); f(e); }; o.onEvent.kept = true; } return st(o); }; });
   const T = {
@@ -115,7 +116,7 @@ async function open(browser, url, { real = false, saves, viewport = { width: 118
     async level(id) {
       if ((await T.S()).scr !== 'map') { await page.evaluate(() => document.querySelector('#back')?.click()); await T.until(() => __t.SCREEN === 'map'); }
       const i = await page.evaluate(id => __t.LV.findIndex(L => L.id === id), id);
-      await page.click(`.pad[data-l="${i}"]`); await T.until(() => __t.G && __t.G.phase === 'teach');
+      await page.click(`.pad[data-l="${i}"]`, { force: true }); await T.until(() => __t.G && __t.G.phase === 'teach');      /* the next level's pad bobs up and down */
       for (let k = 0; k < 12 && (await T.S()).phase === 'teach'; k++) { await page.click('#tnext'); await sleep(60); }
       await T.until(() => __t.G.phase === 'play' && __t.G.r === 1);
     },
@@ -209,6 +210,31 @@ async function main(browser, url) {
   ok = await T.until(() => __t.G.r === 2, 12000);
   s = await T.S(); check('a rhythm is tapped by playing the piano', ok && s.mis === 0, `${s.bub} | mis ${s.mis}`);
 
+  /* bubbles: the key must be played before the bubble sinks */
+  await T.level('catch1'); await T.quiet();
+  const L = await page.evaluate(() => __t.G.q.nm); await T.strike(60 + [0, 2, 4, 5, 7, 9, 11]['CDEFGAB'.indexOf(L)]);
+  check('a bubble is caught by playing its letter', await T.until(() => __t.G.r === 2, 4000), L);
+
+  /* free play: the note that was played is named */
+  await page.click('#back'); await T.until(() => __t.SCREEN === 'map'); await page.click('#goJam'); await T.until(() => __t.G && __t.G.free); await T.quiet(1.5);
+  await T.strike(64); ok = await T.until(() => document.querySelector('#stage .big')?.textContent === 'E', 3000);
+  check('free play names the note played on the piano', ok, await page.textContent('#stage'));
+
+  /* the sound check: Middle C three times; then a piano that is a key low */
+  await page.click('#inb'); await T.until(() => document.querySelector('#ip').open);
+  const soundCheck = async m => { await page.click('#ipb [data-a="chk"]'); await T.until(() => /Your turn/.test(document.querySelector('#ipc')?.textContent || ''), 8000); for (let i = 0; i < 3; i++) { await T.strike(m); await sleep(1000); } await T.until(() => !/Your turn|I heard \d of 3\. Again/.test(document.querySelector('#ipc').textContent), 6000); return page.textContent('#ipc'); };
+  let said = await soundCheck(60);
+  check('sound check: Middle C three times is heard', /I hear your Middle C/.test(said), said);
+  check('the level behind the panel was not answered meanwhile', (await T.S()).scr === 'play');
+  said = await soundCheck(59);
+  check('sound check: a piano a key low is noticed', /sounds like B3/.test(said) && await page.isVisible('#ipb [data-a="fix"]'), said);
+  await page.click('#ipb [data-a="fix"]');
+  check('a grown-up can set the piano as tuned low', await page.evaluate(() => __t.IN.tr) === -1 && JSON.parse(await page.evaluate(() => localStorage.getItem('apond.in'))).tr === -1);
+  said = await soundCheck(59);
+  check('then its Middle C is heard as Middle C', /I hear your Middle C/.test(said), said);
+  await page.click('#ipb [data-a="untr"]'); check('and that can be undone', await page.evaluate(() => __t.IN.tr) === 0);
+  await page.click('#ipx');
+
   /* a USB keyboard */
   await T.level('c'); await T.quiet();
   await page.click('#inb'); await T.until(() => document.querySelector('#ip').open);
@@ -227,18 +253,30 @@ async function main(browser, url) {
   await T.until(() => __t.G.r === 2 && !__t.G.lock);
   await T.strike(60); await sleep(1200);
   check('the microphone is ignored while a USB keyboard is being played', (await T.S()).r === 2);
+  /* its OCTAVE buttons were pressed: "find its first key" sets it straight */
+  await page.click('#inb'); await T.until(() => document.querySelector('#ip').open); await page.click('#ipb [data-a="line"]'); await T.until(() => __t.USB[0].learning);
+  const r0 = (await T.S()).r; await page.evaluate(id => __midi.send(id, [0x90, 29, 90]), k1); await T.until(() => __t.USB[0].low === 29);
+  const d2 = await page.evaluate(() => __t.USB[0]); await page.evaluate(id => __midi.send(id, [0x90, 36, 90]), k1);      /* its first C, now two octaves lower */
+  check('"find its first key" lines the Keystation up after its OCTAVE buttons moved it', d2.low === 29 && d2.shift === 12 && await T.until(() => __t.HEARD.m === 48, 2000), `low ${d2.low} shift ${d2.shift} heard ${await page.evaluate(() => __t.HEARD.m)}`);
+  check('keys pressed while the panel is open are shown, not taken as answers', (await T.S()).r === r0 && /first key on the left is F1/.test(await page.textContent('#ipb')));
+  await page.click('#ipx');
   await page.evaluate(id => __midi.unplug(id), k1); await T.until(() => __t.USB.length === 0);
+  const k3 = await page.evaluate(() => __midi.plug('Casio USB-MIDI')); await T.until(() => __t.USB.length === 1);
+  await page.click('#inb'); await T.until(() => document.querySelector('#ip').open);
+  check('an unknown keyboard is asked about once: does it make its own sound?', /Do you hear the keyboard itself/.test(await page.textContent('#ipb')) && await page.evaluate(() => __t.USB[0].asked) === false);
+  await page.click('#ipb [data-a="own1"]'); check('and the answer is kept', await page.evaluate(() => __t.USB[0].asked && __t.USB[0].own) === true && /Casio/i.test(await page.evaluate(() => localStorage.getItem('apond.midi'))));
+  await page.click('#ipx'); await page.evaluate(id => __midi.unplug(id), k3); await T.until(() => __t.USB.length === 0);
   const k2 = await page.evaluate(() => __midi.plug('Digital Piano'));
   ok = await T.until(() => __t.USB.length === 1 && __t.USB[0].kind === 'p71');
   check('the Yamaha is found when plugged in, with its own sound', ok && await page.evaluate(() => __t.USB[0].own) === true);
   g0 = await page.evaluate(() => __t.GT.length);
   await page.evaluate(id => { __midi.send(id, [0xFE]); __midi.send(id, [0x90, 72, 80]); __midi.send(id, [0x90, 72, 0]); }, k2);
-  ok = await T.until(() => __t.G.r === 3, 3000);
+  ok = await T.until(r => __t.G.r === r + 1, 3000, r0);
   check('a key on the Yamaha answers and the game stays silent', ok && await page.evaluate(() => __t.GT.length) === g0);
   await page.evaluate(id => __midi.unplug(id), k2); await T.until(() => __t.USB.length === 0);
   await sleep(3200); await T.until(() => !__t.G.lock); await T.quiet();
-  await T.strike(60); await T.until(() => (__t.G.found && __t.G.found.size === 1) || __t.G.r === 4, 3000);
-  check('after the USB keyboard goes quiet the microphone counts again', (await T.S()).found === 1, JSON.stringify(await T.S()));
+  const r1 = (await T.S()).r; await T.strike(60); ok = await T.until(r => __t.G.r === r + 1 || (__t.G.found && __t.G.found.size === 1), 3000, r1);
+  check('after the USB keyboard goes quiet the microphone counts again', ok, JSON.stringify(await T.S()));
 
   /* saving */
   const before = cloud.calls.length;
@@ -258,6 +296,27 @@ async function main(browser, url) {
   check('nothing reached the real save service', cloud.ctl.realHits === 0);
   check('no script errors', T.errs.length === 0, T.errs.slice(0, 4).join(' | '));
   await Promise.all(notes); lastT = null; await T.ctx.close();
+}
+
+/* another device's progress, an old copy on this one, and the service being down */
+async function sync(browser, url) {
+  const now = Date.now();
+  const saves = { charlie: blank('charlie', 'Charlie', { t: 5000, morph: 'pink' }), yan: blank('yan', 'Yan', { xp: 40, lv: { hilo: { stars: 2, plays: 1 } }, t: 2000 }) };
+  const local = { charlie: blank('charlie', 'Charlie', { xp: 30, lv: { de: { stars: 1, plays: 2 } }, t: 900 }), yan: blank('yan', 'Yan', { xp: 200, lv: { c: { stars: 3, plays: 1 } }, t: now }), pabc123: blank('pabc123', 'Bubbles', { xp: 10 }) };
+  let T = await open(browser, url, { saves, local }), { page, cloud } = T;
+  await T.until(() => document.querySelectorAll('#plist .pc').length === 3); await sleep(900);
+  const c = cloud.store.get('charlie').data, y = cloud.store.get('yan').data;
+  check('progress made on this device while it was offline is added, never lost', c.xp === 30 && c.lv.de?.stars === 1 && y.xp === 200 && y.lv.c?.stars === 3 && y.lv.hilo?.stars === 2, JSON.stringify([c.xp, c.lv, y.xp, y.lv]));
+  check('and this device takes the two laid together', await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('apond.v1')).p; return p.yan.lv.hilo?.stars === 2 && p.yan.lv.c?.stars === 3 && p.charlie.xp === 30; }));
+  check('the axolotl hatched here was not sent anywhere', !cloud.calls.some(c => /pabc123/.test(c.path)) && cloud.ctl.realHits === 0);
+  check('two devices: no script errors', T.errs.length === 0, T.errs.slice(0, 4).join(' | '));
+  await T.ctx.close();
+  T = await open(browser, url, { saves, local: { yan: blank('yan', 'Yan', { xp: 200, skip: true, t: now }) }, down: true }); page = T.page;
+  await page.click('#plist .pc[data-id="yan"]'); await T.until(() => __t.SCREEN === 'map');
+  await T.level('hilo'); await page.click('#tblock'); await T.until(() => __t.SCREEN === 'res'); await sleep(1600);
+  check('with the save service unreachable the game still plays and keeps progress on the device', await page.evaluate(() => JSON.parse(localStorage.getItem('apond.v1')).p.yan.lv.hilo?.stars === 3) && T.cloud.calls.some(c => c.method === 'POST'));
+  check('service down: no script errors', T.errs.length === 0, T.errs.slice(0, 4).join(' | '));
+  await T.ctx.close();
 }
 
 /* a phone held sideways: do the new buttons fit? */
@@ -297,9 +356,9 @@ async function smoke(url) {
 const { srv, url } = await serve();
 const only = process.argv[2] || '';
 try {
-  if (!only || only === 'main' || only === 'phone') {
+  if (only !== 'smoke') {
     const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-    try { if (only !== 'phone') await main(browser, url); if (only !== 'main') await phone(browser, url); } finally { await browser.close(); }
+    try { for (const [k, f] of [['main', main], ['sync', sync], ['phone', phone]]) if (!only || only === k) await f(browser, url); } finally { await browser.close(); }
   }
   if (!only || only === 'smoke') await smoke(url);
 } catch (e) { failed++; console.log('FAIL the run stopped:', e && e.stack || e); }
