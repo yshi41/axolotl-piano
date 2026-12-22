@@ -50,14 +50,21 @@ While a USB keyboard is being played the microphone is ignored, so a digital pia
 
 ## Free play
 
-**Free play** on the map is a plain piano: no questions.
+**Free play** on the map is a plain piano: no questions, no axolotl, no spoken intro, and no letters on the keys. Short messages (recording saved, song finished) show in a line above the staff.
 
 - The keyboard in the picture has 32 keys, C3 to G5, like the Keystation. With the Keystation plugged in it shows the keys where they really are and moves when its OCTAVE buttons are pressed (as soon as a key outside the old range is played).
 - A note rings for as long as its key is held (on the screen, the computer keyboard or a USB keyboard) and dies away like a piano string.
 - Sustain: the **Sustain** button, the space bar, or a sustain pedal on the USB keyboard keep notes ringing after the keys are let go.
 - Chords: keys pressed together sound together, sit in one column on the staff, and are named when they are a common chord (major, minor, diminished, augmented, sus, sevenths).
-- Everything played runs along a grand staff, newest on the right; notes from middle C up are on the treble staff.
-- It is lit in neon: the pond goes dark and each note rises out of its key as a glowing bar in the letter's own colour (C red, round the colour wheel to B). The bar grows while the key is held and floats away when it is let go. Every key throws sparks and a ring of light, harder when played harder on a USB keyboard. A named chord flares and chimes softly two octaves up. The notes ring in a small hall. A combo counter runs while the notes keep coming, and every 50 notes brings a sparkle run and fireworks. With "reduce motion" switched on in the device, the sparks and fireworks stay off.
+- Everything played runs along a large grand staff, newest on the right; notes from middle C up are on the treble staff. Each note head is big enough to carry its letter inside it ("Hide letters" takes the letters off the staff and the rising bars).
+- Each note rises out of its key as a glowing bar in the letter's own colour (C red, round the colour wheel to B), with the note's name inside (hidden with "Hide letters"). The bar grows while the key is held and floats away when it is let go. Notes on the staff are drawn solid and crisp, without glow. Every key throws sparks and a ring of light, harder when played harder on a USB keyboard. A named chord flares and chimes softly two octaves up. The notes ring in a small hall. A combo counter runs while the notes keep coming, and every 50 notes brings a sparkle run and fireworks. With "reduce motion" switched on in the device, the sparks and fireworks stay off.
+
+- **Record**: press Record, play, press Stop recording. The song is kept on this device for that player (up to 24 songs; they do not go to the save service). **Songs → My songs** plays them back or deletes them.
+- **Songs** is also a shelf of 26 songs, each with **Listen** (it plays itself on the keys) and **Play along** (the next key glows and waits; the right letter in any octave counts). Fun songs: traditional and folk tunes (Twinkle Twinkle, Jingle Bells, When the Saints, Old MacDonald...) and three tunes written for Piano Pond (Axolotl Boogie, Bubble Pop, Neon Pond Parade). Classical: Beethoven, Mozart, Petzold, Brahms, Grieg, Offenbach, Vivaldi, Haydn. Every tune is in the public domain, and all fit the 32 keys C3 to G5. They are written as text in `TUNE_SRC` in `index.html`; the format is explained above it.
+
+## The neon look
+
+The whole game is neon: a night-time backlot with glowing outlines, dark keys that light up in colour, and glowing cards and buttons. Music on a staff stays solid and crisp. In the levels each key press gives a ring of light and a few sparks; in free play the full show runs (stars, rising bars, sparks, chord flares).
 
 ## How the ear works
 

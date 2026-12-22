@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- the page, served from this folder with a small window into the game for the test ---------- */
 const ANCHOR = 'window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});';
-const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE};';
+const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,tuneEv};';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -318,10 +318,59 @@ async function main(browser, url) {
   await page.click('#fped'); await page.keyboard.down('s'); await sleep(100); await page.keyboard.up('s'); await sleep(200);      /* s is the second key (D3) */
   check('the Sustain button keeps a note ringing after it is let go', await page.evaluate(() => __t.FP.v.has(50)));
   await page.click('#fped'); await sleep(100); check('and turning it off stops it', await page.evaluate(() => __t.FP.v.size === 0));
+  /* note names in the bars; crisp notes on the staff */
+  await send([0x90, 61, 80]); await sleep(250); await send([0x80, 61, 0]);
+  check('each rising bar carries its note name', await page.evaluate(() => { const b = __t.NE.bars.filter(b => b.m === 61).at(-1); return !!b && b.lab === 'C' && b.sh; }));
+  check('free play has no axolotl and no letters on the keys', await page.evaluate(() => getComputedStyle(document.querySelector('.crow')).display === 'none' && !document.querySelector('#kb').classList.contains('labels') && getComputedStyle(document.querySelector('#kb .wk span')).opacity === '0'));
+  check('each note on the staff has its letter inside the note head', await page.evaluate(() => { const h = [...document.querySelectorAll('#fpn .nh')], l = [...document.querySelectorAll('#fpn .nl')]; return h.length > 5 && h.length === l.length && h.every((e, i) => Math.abs(+e.getAttribute('cx') - +l[i].getAttribute('x')) < .01 && +e.getAttribute('rx') >= 10); }));
+  check('notes on the staff are crisp: solid, no glow', await page.evaluate(() => { const h = [...document.querySelectorAll('#fpn .nh')]; return h.length > 5 && h.every(e => getComputedStyle(e).filter === 'none'); }));
+  /* record, keep, play back */
+  await page.click('#frec');
+  check('Record starts recording', await page.evaluate(() => __t.RC.on && document.querySelector('#frec').getAttribute('aria-pressed') === 'true'));
+  for (const m of [60, 64, 67]) { await send([0x90, m, 90]); await sleep(150); await send([0x80, m, 0]); await sleep(80); }
+  await page.click('#frec');
+  const recs = () => page.evaluate(() => JSON.parse(localStorage.getItem('apond.rec.' + __t.P.id) || '[]'));
+  let rec = await recs();
+  check('Stop recording keeps the song on this device, for this player', rec.length === 1 && rec[0].n === 'My song 1' && rec[0].ev.filter(e => e[1] === 'd').map(e => e[2]).join() === '60,64,67' && rec[0].ev.filter(e => e[1] === 'u').length === 3 && !(await page.evaluate(() => __t.RC.on)), JSON.stringify(rec).slice(0, 300));
+  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  const shelf = await page.evaluate(() => ({ mine: document.querySelectorAll('#spb [data-a="mine"]').length, along: document.querySelectorAll('#spb [data-a="along"]').length, n: __t.TUNES.length, fit: __t.TUNES.every(o => o.min >= 48 && o.max <= 79), fun: __t.TUNES.filter(o => o.k === 'fun').length, cl: __t.TUNES.filter(o => o.k === 'classic').length }));
+  check('Songs shows my song, and a shelf of fun and classical songs that fit the 32 keys', shelf.mine === 1 && shelf.along === shelf.n && shelf.n >= 20 && shelf.fun >= 8 && shelf.cl >= 8 && shelf.fit, JSON.stringify(shelf));
+  const n0 = await page.evaluate(() => ({ cols: __t.FP.n, total: __t.NE.total }));
+  await page.click('#spb [data-a="mine"]');
+  check('my song plays back by itself', await T.until(() => __t.FP.n >= 3 && !!__t.PB.ev, 3000) || await page.evaluate(n => __t.FP.n > n, n0.cols));
+  await T.until(() => !__t.PB.ev, 5000);
+  const pb = await page.evaluate(() => ({ cols: __t.FP.n, total: __t.NE.total, held: __t.FP.held.size, btn: document.querySelector('#fsong').textContent }));
+  check('all three notes, lit and heard, without counting as notes played, and every key let go at the end', pb.cols === n0.cols + 3 && pb.total === n0.total && pb.held === 0 && /Songs/.test(pb.btn), JSON.stringify([n0, pb]));
+  /* listen to a song from the shelf; the Songs button stops it */
+  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await page.click('#spb [data-a="listen"][data-id="ode"]'); await sleep(1200);
+  check('Listen plays a song from the shelf', await page.evaluate(() => !!__t.PB.ev && __t.FP.n > 0 && /Stop song/.test(document.querySelector('#fsong').textContent) && /Ode to Joy/.test(__t.RAW)));
+  await page.click('#fsong'); await sleep(150);
+  check('and Stop song lets every key go', await page.evaluate(() => !__t.PB.ev && __t.FP.held.size === 0 && !document.querySelector('#kb .on') && /Songs/.test(document.querySelector('#fsong').textContent)));
+  /* play along */
+  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await page.click('#spb [data-a="along"][data-id="buns"]');
+  check('Play along makes the first key of the song glow', await page.evaluate(() => __t.FW.o?.id === 'buns' && document.querySelector('#kb [data-m="64"]').classList.contains('next') && /1 of 17/.test(document.querySelector('#fwp').textContent)));
+  await send([0x90, 65, 80]); await sleep(60); await send([0x80, 65, 0]);
+  check('a different key just plays, and the song waits', await page.evaluate(() => __t.FW.i === 0 && document.querySelector('#kb [data-m="64"]').classList.contains('next')));
+  await send([0x90, 76, 80]); await sleep(60); await send([0x80, 76, 0]);
+  check('the right letter in another octave counts', await page.evaluate(() => __t.FW.i === 1 && document.querySelector('#kb [data-m="62"]').classList.contains('next')));
+  for (const m of [62, 60, 64, 62, 60, 60, 60, 60, 60, 62, 62, 62, 62, 64, 62, 60]) { await send([0x90, m, 80]); await sleep(50); await send([0x80, m, 0]); await sleep(50); }
+  check('playing every glowing key finishes the song, with a cheer', await page.evaluate(() => !__t.FW.o && !document.querySelector('#kb .next') && /Hot Cross Buns/.test(__t.RAW) && document.querySelector('#fwp').textContent === ''), await page.evaluate(() => __t.RAW));
+  await T.shot('free-play-songs');
+  /* delete a song: asks once */
+  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await page.click('#spb [data-a="del"]');
+  check('Delete asks once', (await page.textContent('#spb [data-a="del2"]')) === 'Delete it?' && (await recs()).length === 1);
+  await page.click('#spb [data-a="del2"]');
+  check('and then the song is gone', (await recs()).length === 0 && await page.evaluate(() => document.querySelectorAll('#spb [data-a="mine"]').length === 0));
+  await page.click('#spx');
   await send([0x90, 60, 80]); await page.click('#back'); await T.until(() => __t.SCREEN === 'map');
   check('leaving free play silences it', await page.evaluate(() => __t.FP.v.size === 0));
   check('and the neon goes with it', await page.evaluate(() => !document.body.classList.contains('fp') && !document.querySelector('#neon')));
+  check('the whole game is neon: a dark map with glowing lily pads', await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme === 'dark' && /gradient/.test(getComputedStyle(document.body).backgroundImage) && [...document.querySelectorAll('.pad')].some(p => /61, 255, 154/.test(getComputedStyle(p).boxShadow))));
   await T.level('c'); await T.quiet(); r0 = (await T.S()).r;
+  check('levels are neon too: the glow layer is there, the staff and keys are dark', await page.evaluate(() => !!document.querySelector('#s-play > canvas#neon') && !document.body.classList.contains('fp') && getComputedStyle(document.querySelector('.kbc')).backgroundColor === 'rgb(11, 7, 31)'));
   await page.evaluate(id => __midi.unplug(id), k1); await T.until(() => __t.USB.length === 0);
   const k3 = await page.evaluate(() => __midi.plug('Casio USB-MIDI')); await T.until(() => __t.USB.length === 1);
   await page.click('#inb'); await T.until(() => document.querySelector('#ip').open);
