@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-22 16:42';</script>
+<script>window.PP_BUILD='2026-12-22 17:27';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -425,7 +425,7 @@ svg .cur{color:#ff6fe0}svg .done{color:#3dff9a}
 .lane{background:rgba(46,242,255,.05);border:3px dashed rgba(46,242,255,.5)}
 .cb{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.4) 0 9%,rgba(46,242,255,.16) 10% 62%,rgba(46,242,255,.34));border:3px solid var(--cy);box-shadow:0 0 18px rgba(46,242,255,.6);color:#fff}
 .cb.wide{background:var(--card)}.cb svg{color:var(--ink)}
-.cnt{color:var(--sun);text-shadow:0 0 10px #ffb800,0 0 24px #ff7a00}.cnt.sm{font-size:clamp(22px,5cqw,34px)}.cnt.pop{animation:nepop .45s ease-out}.rh .rn.nx{color:#ff4fd8}.drum.beat{box-shadow:0 0 40px #ffe14d,0 0 70px #ff7a1a;transform:scale(1.05)}
+.cnt{color:var(--sun);text-shadow:0 0 10px #ffb800,0 0 24px #ff7a00}.cnt.sm{font-size:clamp(22px,5cqw,34px)}.cnt.pop{animation:nepop .45s ease-out}.rh .rn.nx{color:#ff4fd8}.cb.wait{animation:cbwait 1s ease-in-out infinite}@keyframes cbwait{50%{box-shadow:0 0 36px var(--cy),0 0 70px rgba(46,242,255,.5)}}.drum.beat{box-shadow:0 0 40px #ffe14d,0 0 70px #ff7a1a;transform:scale(1.05)}
 .drum{background:radial-gradient(circle at 50% 35%,#ffd36e,#ff7a1a);border:3px solid #ffe14d;box-shadow:0 0 22px rgba(255,160,40,.8);color:#2a1200}.drum.hit{box-shadow:0 0 34px #ffb02e}
 /* results, closet, scene change */
 .res .big-stars span{color:#3d3189}.res .big-stars span.on{color:var(--sun);text-shadow:0 0 14px #ffb800}
@@ -476,7 +476,7 @@ body.fp .crow{display:none}
 .sg button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:2px solid var(--cy);background:transparent;color:var(--ink);font-weight:800;font-size:15px}
 .sg button.pl{background:var(--pink);border-color:#ff9de9;color:#fff}
 :root.calm .wk.next,:root.calm .bk.next,:root.calm #frec{animation:none}
-@media (prefers-reduced-motion:reduce){.fpch.pop,.fpmsg.pop,.cnt.pop{animation:none}.drum.beat{transform:none}}
+@media (prefers-reduced-motion:reduce){.fpch.pop,.fpmsg.pop,.cnt.pop,.cb.wait{animation:none}.drum.beat{transform:none}}
 </style>
 </head>
 <body>
@@ -1122,7 +1122,9 @@ function next(){clearT();clearKeys();G.lock=false;G.r++;dots();if(G.r>G.n)return
 function good(el,msg){if(G.lock)return;stopV();G.lock=true;G.streak++;G.xp+=G.first?10:4;if(G.first)G.right++;sfx.good(G.streak);burst(el);if(G.streak%4==0)gag();coach(msg||R(PRAISE),'yay');dyn();later(next,G.L.mode=='seq'?1500:1100)}
 function bad(msg,keys){if(G.first){G.mis++;G.first=false}G.tries++;G.streak=0;dyn();sfx.oops();coach(msg||'Almost! Try again.','hmm');say(RAW);if(G.tries>=2&&keys)keys.forEach(m=>keyOn(m,'hint'))}
 
-const RDY=1.2,CIN=8;
+/* RDY: seconds of "Get ready" before the count; CIN: beats of count-in (two bars); SPB: seconds a beat;
+   LATE: how late the first tap may come, the rest then judged from it */
+const RDY=2.5,CIN=8,SPB=.85,LATE=.7,CATCH_WAIT=[2200,1400];
 const MODES={
 quiz:{round(){const q=G.q=G.L.gen(G.r);stage.innerHTML=q.html||'';if(q.lit)q.lit.forEach(m=>keyOn(m,'lit',q.lab));coach(q.say);
  ans.innerHTML=(q.play?'<button class="btn alt" id="again">Hear it again</button>':'')+q.ch.map((c,i)=>`<button class="btn ch" data-i="${i}">${c.l}</button>`).join('');const go=()=>{if(q.play)later(q.play,300)};if(G.said==q.say)go();else{G.said=q.say;say(q.say,go)}},
@@ -1131,8 +1133,8 @@ find:{round(){const q=G.q=G.L.gen(G.r);G.found=new Set();kbEl.classList.toggle('
  key(m){const q=G.q;if(q.all){if(q.all.includes(m)){if(!G.found.has(m)){G.found.add(m);keyOn(m,'good',1);sfx.ping();burst(keyEl(m),4);if(G.found.size==q.all.length)good(keyEl(m),`You found all ${q.all.length}!`);else coach(`${G.found.size} found! Keep looking.`)}}else{flashK(m,'bad');bad(q.hint,q.hk)}return}
  if(q.ok(m)){keyOn(m,'good',q.nolab?0:1);q.onGood?.(m);good(keyEl(m))}else{flashK(m,'bad');bad(q.hint,q.hk)}}},
 catch:{round(){const q=G.q=G.L.gen(G.r);stage.innerHTML=`<div class="lane"><div class="cb ${q.wide?'wide':''}" id="cb">${q.face}</div></div>`;coach(G.r==1?'Catch the bubble before it sinks!':R(['Here comes another!','Quick, a bubble!','Catch it!','Splash, a new one!']));ans.innerHTML='';if(G.r==1)say(RAW);
- const base=G.L.fall||7500,dur=Math.max(base-3000,base-G.r*300),lane=stage.querySelector('.lane'),b=$('#cb'),tok=G.q;let el=0,last=performance.now();G.live=true;
- const step=now=>{if(!G||!G.live||G.q!==tok)return;if(!ton('freeze')&&!dlg())el+=Math.min(100,Math.max(0,now-last));last=now;const p=Math.min(1,el/dur),H=lane.clientHeight-b.offsetHeight;b.style.transform=`translate(-50%,${p*H}px)`;b.style.setProperty('--y',p*H+'px');if(p>=1){G.live=false;this.miss()}else requestAnimationFrame(step)};requestAnimationFrame(step)},
+ const base=G.L.fall||7500,dur=Math.max(base-3000,base-G.r*300),lane=stage.querySelector('.lane'),b=$('#cb'),tok=G.q;let el=-CATCH_WAIT[G.r==1?0:1],last=performance.now();G.live=true;b.classList.add('wait');
+ const step=now=>{if(!G||!G.live||G.q!==tok)return;if(!ton('freeze')&&!dlg())el+=Math.min(100,Math.max(0,now-last));last=now;if(el>=0)b.classList.remove('wait');const p=Math.min(1,Math.max(0,el/dur)),H=lane.clientHeight-b.offsetHeight;b.style.transform=`translate(-50%,${p*H}px)`;b.style.setProperty('--y',p*H+'px');if(p>=1){G.live=false;this.miss()}else requestAnimationFrame(step)};requestAnimationFrame(step)},
  miss(){const q=G.q;if(G.first){G.mis++;G.first=false}G.streak=0;dyn();sfx.oops();$('#cb')?.classList.add('gone');coach(`It floated away! That was ${q.nm}. Here is where it lives.`,'hmm');q.hk.forEach(m=>keyOn(m,'hint',1));say(RAW);later(next,Math.max(2200,vMs(RAW)))},
  key(m){if(!G.live)return;const q=G.q;if(q.ok(m)){G.live=false;$('#cb').classList.add('pop');keyOn(m,'good',1);good($('#cb'))}else{flashK(m,'bad');bad(q.hint)}}},
 seq:{round(){const q=G.q=G.L.gen(G.r);G.idx=0;coach(q.say);this.draw();ans.innerHTML='<button class="btn alt" id="listen">Listen</button>';this.cue();say(q.say,()=>{if(q.auto)later(()=>this.listen(),300)})},
@@ -1145,21 +1147,22 @@ seq:{round(){const q=G.q=G.L.gen(G.r);G.idx=0;coach(q.say);this.draw();ans.inner
 /* RDY: seconds of "Get ready" before the count; CIN: beats of count-in (two bars) */
 rhythm:{round(){const q=G.q=G.L.gen(G.r);G.rt=null;coach(G.r==1?'Press Start. I count 1, 2, 3, 4, then you tap each note!':'Ready for the next rhythm?');if(G.r==1)say(RAW);
  stage.innerHTML=`<div class="rh">${rhSVG(q.pat)}<div class="cnt" id="cnt"></div></div><button class="drum" id="drum">Tap!</button>`;ans.innerHTML='<button class="btn alt" id="rlisten">Listen</button><button class="btn" id="rgo">Start</button>'},
- run(test){if(G.lock||G.rt)return;stopV();document.activeElement?.blur?.();const c=ac(),spb=.75,t0=c.currentTime+RDY,q=G.q,lat=(c.outputLatency||c.baseLatency||0);[0,2,4,5,6,7,8,9,10,11].forEach(b=>sfx.tick(t0+b*spb-c.currentTime,b%4==0));
+ run(test){if(G.lock||G.rt)return;stopV();document.activeElement?.blur?.();const c=ac(),spb=SPB,t0=c.currentTime+RDY,q=G.q,lat=(c.outputLatency||c.baseLatency||0);[0,2,4,5,6,7,8,9,10,11].forEach(b=>sfx.tick(t0+b*spb-c.currentTime,b%4==0));
   const start=t0+CIN*spb,ons=[];let a=0;q.pat.forEach(d=>{ons.push(start+a*spb);a+=d});if(!test)ons.forEach(t=>sfx.drum(t-c.currentTime));
   stage.querySelectorAll('.rn').forEach(g=>g.classList.remove('ok','miss'));const tok={start,spb,ons,taps:[],test,lat};G.rt=tok;ans.querySelectorAll('button').forEach(b=>b.disabled=true);coach(test?'Wait for the count: 1, 2, then 1, 2, 3, 4. Then tap!':'Listen and watch the line.');
   const cur=$('#rcur'),cnt=$('#cnt'),drum=$('#drum'),first=stage.querySelector('.rn[data-i="0"]'),x0=38,bw=96;let shown=null;
   const show=(t,sm)=>{if(t===shown)return;shown=t;cnt.textContent=t;cnt.classList.toggle('sm',!!sm);cnt.classList.remove('pop');if(t){void cnt.offsetWidth;cnt.classList.add('pop')}};
-  const loop=()=>{if(!G||G.rt!==tok)return;const now=c.currentTime;if(now<start){const b=Math.floor((now-t0)/spb);show(b<0?'Get ready…':b<4?(b<2?'1':'2'):String(b-3),b<0);first?.classList.toggle('nx',b>=4);drum?.classList.toggle('beat',b>=4&&(now-t0)/spb-b<.25);cur.setAttribute('opacity',0)}else{show('');first?.classList.remove('nx');drum?.classList.remove('beat');const p=(now-start)/spb;cur.setAttribute('opacity',1);cur.setAttribute('x',x0+Math.min(4,p)*bw)}
-   if(now>start+4*spb+.3){ans.querySelectorAll('button').forEach(b=>b.disabled=false);if(test)this.judge();else coach('Now you try! Press Start.');G.rt=null;cur.setAttribute('opacity',0);return}requestAnimationFrame(loop)};requestAnimationFrame(loop)},
+  const loop=()=>{if(!G||G.rt!==tok)return;const now=c.currentTime;if(now<start){const b=Math.floor((now-t0)/spb);show(b<0?(now<t0-RDY/2?'Get ready…':'Watch the numbers…'):b<4?(b<2?'1':'2'):String(b-3),b<0);first?.classList.toggle('nx',b>=4);drum?.classList.toggle('beat',b>=4&&(now-t0)/spb-b<.25);cur.setAttribute('opacity',0)}else{const go=now<start+.6;show(go?'Tap!':'',go);first?.classList.remove('nx');drum?.classList.toggle('beat',go);const p=(now-start)/spb;cur.setAttribute('opacity',1);cur.setAttribute('x',x0+Math.min(4,p)*bw)}
+   if(now>start+4*spb+.3+(test?LATE:0)){show('');drum?.classList.remove('beat');ans.querySelectorAll('button').forEach(b=>b.disabled=false);if(test)this.judge();else coach('Now you try! Press Start.');G.rt=null;cur.setAttribute('opacity',0);return}requestAnimationFrame(loop)};requestAnimationFrame(loop)},
  /* Each tap is kept as the moment it was meant for on the game's clock. What the player hears runs late by the speaker's
     delay (lat); a piano heard by the microphone is later still by the way back in, which the ear has measured (micLat). */
  tap(src,x){const d=$('#drum');if(d){d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),120)}if(!src||(src=='midi'&&!x.own))sfx.drum(0);
   const c=ac(),t=G.rt;if(t&&t.test)t.taps.push(src=='mic'?x.when-micLat(c):(src&&x.when?x.when:c.currentTime)-t.lat)},
  judge(){const t=G.rt,used=new Set(),tol=Math.min(.36,.24+.04*G.tries);let hits=0;const gs=stage.querySelectorAll('.rn');
-  t.ons.forEach((o,i)=>{const j=t.taps.findIndex((x,k)=>!used.has(k)&&Math.abs(x-o)<tol);const g=[...gs].find(e=>e.dataset.i==i);if(j>=0){used.add(j);hits++;g?.classList.add('ok')}else g?.classList.add('miss')});
+  const f=Math.min(...t.taps.filter(x=>x>t.start-.3)),sh=f-t.ons[0],late=sh>tol&&sh<=LATE,ons=late?t.ons.map(o=>o+sh):t.ons;
+  ons.forEach((o,i)=>{const j=t.taps.findIndex((x,k)=>!used.has(k)&&Math.abs(x-o)<tol);const g=[...gs].find(e=>e.dataset.i==i);if(j>=0){used.add(j);hits++;g?.classList.add('ok')}else g?.classList.add('miss')});
   const extra=t.taps.filter((x,k)=>!used.has(k)&&x>t.start-.3).length,n=t.ons.length;
-  if(hits==n&&extra<=1)good($('#drum'),extra?'Great rhythm!':'Right on the beat!');else if(G.tries>=2){bad('Good try! Rhythm takes practice. Let\'s swim on to the next one.');G.lock=true;ans.querySelectorAll('button').forEach(b=>b.disabled=true);later(next,Math.max(2600,vMs(RAW)))}else bad(hits==n?'Just one tap for each note. Try again!':`You got ${hits} of ${n}. Press Listen to hear it, then Start to try again!`)}}};
+  if(hits==n&&extra<=1)good($('#drum'),extra||late?'Great rhythm!':'Right on the beat!');else if(G.tries>=2){bad('Good try! Rhythm takes practice. Let\'s swim on to the next one.');G.lock=true;ans.querySelectorAll('button').forEach(b=>b.disabled=true);later(next,Math.max(2600,vMs(RAW)))}else bad(hits==n?'Just one tap for each note. Try again!':`You got ${hits} of ${n}. Press Listen to hear it, then Start to try again!`)}}};
 
 ans.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;if(b.id=='again'){if(G.lock)return;clearT();return G.q.play()}if(b.classList.contains('ch'))return MODES.quiz.pick(+b.dataset.i,b);
  if(b.id=='listen')return MODES.seq.listen();if(b.id=='rlisten')return MODES.rhythm.run(false);if(b.id=='rgo')return MODES.rhythm.run(true);if(b.id=='flab'){FP.lab=!FP.lab;b.textContent=FP.lab?'Hide letters':'Show letters';fpStaff()}if(b.id=='fped')fpPedal('tog',!FP.ped.tog);if(b.id=='frec')recToggle();if(b.id=='fsong')songsBtn()});
@@ -1368,7 +1371,7 @@ function recStop(){if(!RC.on)return;RC.on=false;recBtn();const ev=RC.ev;RC.ev=[]
 
 /* playing a recording or a tune: the keys go down by themselves, with the same light and sound */
 const PB={ev:null,i:0,t0:0,iv:0,name:'',mine:new Set()};
-function pbPlay(ev,name){pbStop();fwStop();recStop();ac();Object.assign(PB,{ev,i:0,t0:performance.now()+250,name});PB.iv=setInterval(pbStep,12);songBtn();coach(`Playing ${name}…`)}
+function pbPlay(ev,name){pbStop();fwStop();recStop();ac();Object.assign(PB,{ev,i:0,t0:performance.now()+700,name});PB.iv=setInterval(pbStep,12);songBtn();coach(`Playing ${name}…`)}
 function pbStep(){const t=performance.now()-PB.t0;while(PB.ev&&PB.i<PB.ev.length&&PB.ev[PB.i][0]<=t){const [,ty,m,v]=PB.ev[PB.i++];
   if(ty=='d'){PB.mine.add(m);fpDown(m,'play',{v})}else if(ty=='u'){if(PB.mine.delete(m))fpUp(m,'play')}else fpPedal('pb',!!v)}
  if(PB.ev&&PB.i>=PB.ev.length){const nm=PB.name;pbStop();coach(R([`That was ${nm}!`,`${nm}. Bravo!`,`What a song! Want to play one?`]),'yay')}}

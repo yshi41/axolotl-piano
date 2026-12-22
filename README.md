@@ -66,6 +66,15 @@ While a USB keyboard is being played the microphone is ignored, so a digital pia
 
 The whole game is neon: a night-time backlot with glowing outlines, dark keys that light up in colour, and glowing cards and buttons. Music on a staff stays solid and crisp. In the levels each key press gives a ring of light and a few sparks; in free play the full show runs (stars, rising bars, sparks, chord flares).
 
+## Time to get ready
+
+Only two kinds of level run against the clock, and both give a child time before the first note:
+
+- **Tap the rhythm**: after Start (or Listen), "Get ready…" for 2.5 seconds, then two bars of count-in in big numbers ("1 · 2 ·", then "1 2 3 4") with the drum pulsing and the first note glowing, then "Tap!". The first note comes about 9 seconds after Start, at about 70 beats a minute. A first tap up to 0.7 s late is forgiven: the rest of the rhythm is judged from where the child came in. The numbers are `RDY`, `CIN`, `SPB` and `LATE` in `index.html`.
+- **Bubble levels**: each bubble waits at the top, glowing, before it starts to sink (2.2 s for the first bubble of a level, 1.4 s after that; `CATCH_WAIT`). A key played while it waits already counts.
+
+Everything else waits for the child: quizzes, finding keys, scales and songs, and Play along on the Songs shelf (the next key glows until it is played). Listen on the Songs shelf starts after a short pause.
+
 ## How the ear works
 
 All of it is in `ear.js`, written by hand, no libraries and nothing to download. The same file runs as the page's script, as the audio worklet, and in Node for the tests.

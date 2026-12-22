@@ -228,15 +228,24 @@ async function main(browser, url) {
   const rc0 = await page.evaluate(() => ({ lead: __t.G.rt.start - __t.AC.currentTime, cnt: document.querySelector('#cnt').textContent }));
   for (const m of [60, 64, 67, 72]) await T.strike(m, { gain: 0 });      /* only loads the four notes */
   await page.evaluate(() => { const t = __t.G.rt, ks = [60, 64, 67, 72]; t.ons.forEach((o, i) => __room.play('n' + ks[i], Math.max(0, o + 0.07 - __t.AC.currentTime), 1)); });
-  { const bar2 = await T.until(() => document.querySelector('#cnt').textContent === '1' && __t.AC.currentTime > __t.G.rt.start - 4 * __t.G.rt.spb, 8000);
+  { const bar2 = await T.until(() => document.querySelector('#cnt').textContent === '1' && __t.AC.currentTime > __t.G.rt.start - 4 * __t.G.rt.spb, 12000);
     const glow = await page.evaluate(() => !!document.querySelector('.rn[data-i="0"].nx'));
     const four = await T.until(() => document.querySelector('#cnt').textContent === '4', 4000);
-    check('Tap the rhythm: "Get ready", then a two-bar count-in, the first note glowing', rc0.lead > 6.5 && /Get ready/.test(rc0.cnt) && bar2 && glow && four, `lead ${rc0.lead.toFixed(2)}s, "${rc0.cnt}", bar 2 ${bar2}, glow ${glow}, 4 ${four}`); }
-  ok = await T.until(() => __t.G.r === 2, 20000);
+    check('Tap the rhythm: "Get ready", then a two-bar count-in, the first note glowing', rc0.lead > 8.5 && /Get ready/.test(rc0.cnt) && bar2 && glow && four, `lead ${rc0.lead.toFixed(2)}s, "${rc0.cnt}", bar 2 ${bar2}, glow ${glow}, 4 ${four}`); }
+  ok = await T.until(() => __t.G.r === 2, 25000);
   s = await T.S(); check('a rhythm is tapped by playing the piano', ok && s.mis === 0, `${s.bub} | mis ${s.mis}`);
 
+  /* tapping late: a first tap up to LATE behind is forgiven, the rest judged from it */
+  { const late = await page.evaluate(() => { const G = __t.G, t = { start: 10, spb: .85, ons: [10, 10.85, 11.7, 12.55], taps: [10.5, 11.35, 12.2, 13.05], test: true }; G.rt = t; G.tries = 0; const r0 = G.r; __t.MODES.rhythm.judge(); G.rt = null; return { moved: G.lock || G.r !== r0, msg: document.querySelector('#bt').textContent }; });
+    check('a rhythm started half a second late still counts', /Great rhythm/.test(late.msg), late.msg); }
   /* bubbles: the key must be played before the bubble sinks */
-  await T.level('catch1'); await T.quiet();
+  await T.level('catch1');
+  { const y0 = await page.evaluate(() => ({ w: document.querySelector('#cb').classList.contains('wait'), t: document.querySelector('#cb').style.transform }));
+    await sleep(1200); const y1 = await page.evaluate(() => ({ w: document.querySelector('#cb').classList.contains('wait'), t: document.querySelector('#cb').style.transform, live: __t.G.live }));
+    const sank = await T.until(() => !document.querySelector('#cb').classList.contains('wait') && /translate\(-50%, ?[1-9]/.test(document.querySelector('#cb').style.transform), 4000);
+    check('a bubble waits at the top, glowing, before it sinks', y0.w && y1.w && y1.live && !/translate\(-50%, ?[1-9]/.test(y1.t) && sank, JSON.stringify(y1)); }
+  /* a bubble that has started sinking can still be caught */
+  await T.quiet();
   const L = await page.evaluate(() => __t.G.q.nm); await T.strike(60 + [0, 2, 4, 5, 7, 9, 11]['CDEFGAB'.indexOf(L)]);
   check('a bubble is caught by playing its letter', await T.until(() => __t.G.r === 2, 4000), L);
 
