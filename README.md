@@ -57,6 +57,7 @@ While a USB keyboard is being played the microphone is ignored, so a digital pia
 - Sustain: the **Sustain** button, the space bar, or a sustain pedal on the USB keyboard keep notes ringing after the keys are let go.
 - Chords: keys pressed together sound together, sit in one column on the staff, and are named when they are a common chord (major, minor, diminished, augmented, sus, sevenths).
 - Everything played runs along a grand staff, newest on the right; notes from middle C up are on the treble staff.
+- It is lit in neon: the pond goes dark and each note rises out of its key as a glowing bar in the letter's own colour (C red, round the colour wheel to B). The bar grows while the key is held and floats away when it is let go. Every key throws sparks and a ring of light, harder when played harder on a USB keyboard. A named chord flares and chimes softly two octaves up. The notes ring in a small hall. A combo counter runs while the notes keep coming, and every 50 notes brings a sparkle run and fireworks. With "reduce motion" switched on in the device, the sparks and fireworks stay off.
 
 ## How the ear works
 

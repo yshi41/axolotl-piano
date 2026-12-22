@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- the page, served from this folder with a small window into the game for the test ---------- */
 const ANCHOR = 'window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});';
-const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP};';
+const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE};';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -287,15 +287,21 @@ async function main(browser, url) {
   const send = (b) => page.evaluate(([id, b]) => __midi.send(id, b), [k1, b]);
   await send([0x90, 79, 90]); await sleep(150); await send([0x80, 79, 0]);      /* OCTAVE + twice: its top G sends 79 again */
   fk = await kb(); check('and follows its OCTAVE buttons back up (C3 to G5)', fk.lo === 48 && fk.hi === 79 && await page.textContent('#fpname') === 'G', JSON.stringify(fk));
+  await sleep(700); check('free play is neon: dark, with the glow layer on', await page.evaluate(() => document.body.classList.contains('fp') && !!document.querySelector('#s-play > canvas#neon') && getComputedStyle(document.querySelector('#sea')).opacity === '0'));
   await send([0x90, 48, 90]); await sleep(900);
   let fs1 = await page.evaluate(() => ({ ring: __t.FP.v.has(48) && __t.FP.v.get(48).end > __t.AC.currentTime, lit: document.querySelector('#kb [data-m="48"]').classList.contains('on') }));
   check('a key held down keeps ringing', fs1.ring && fs1.lit, JSON.stringify(fs1));
+  const bar = () => page.evaluate(() => { const b = __t.NE.bars.filter(b => b.m === 48).at(-1), top = document.querySelector('#kb').getBoundingClientRect().top - document.querySelector('#neon').getBoundingClientRect().top; return b && { held: b.held, len: Math.round(b.bot - b.top), gap: Math.round(top - b.bot) }; });
+  let b1 = await bar(); check('a bar of light grows up out of the key while it is held', b1 && b1.held && b1.len > 80 && b1.gap === 0, JSON.stringify(b1));
   await send([0x80, 48, 0]); await sleep(150);
   check('and stops when it is let go', await page.evaluate(() => !__t.FP.v.has(48) && !document.querySelector('#kb [data-m="48"]').classList.contains('on')));
+  await sleep(400); b1 = await bar(); check('and its bar floats away upward', b1 && !b1.held && b1.gap > 40, JSON.stringify(b1));
+  const ch0 = await page.evaluate(() => __t.NE.chords);
   const c0 = await page.evaluate(() => __t.FP.n);
   await send([0x90, 48, 80]); await send([0x90, 52, 80]); await send([0x90, 55, 80]); await sleep(300);
   fs1 = await page.evaluate(() => ({ v: [...__t.FP.v.keys()].sort(), cols: __t.FP.n, last: __t.FP.cols.at(-1).ms.length, name: document.querySelector('#fpname').textContent, ch: document.querySelector('#fpch').textContent, heads: document.querySelectorAll('#fpn .nh').length }));
   check('three keys together ring together, as one chord on the staff, named', fs1.v.join() === '48,52,55' && fs1.cols === c0 + 1 && fs1.last === 3 && fs1.name === 'C E G' && fs1.ch === 'C major chord', JSON.stringify(fs1));
+  check('a named chord flares and chimes once', await page.evaluate(c => __t.NE.chords === c + 1 && __t.NE.sp.length > 20, ch0));
   await send([0xB0, 64, 127]); await send([0x80, 48, 0]); await send([0x80, 52, 0]); await send([0x80, 55, 0]); await sleep(300);
   check('the sustain pedal keeps them ringing after the keys are let go', await page.evaluate(() => __t.FP.v.size === 3 && document.querySelector('#fped').getAttribute('aria-pressed') === 'true'));
   await send([0xB0, 64, 0]); await sleep(150);
@@ -314,6 +320,7 @@ async function main(browser, url) {
   await page.click('#fped'); await sleep(100); check('and turning it off stops it', await page.evaluate(() => __t.FP.v.size === 0));
   await send([0x90, 60, 80]); await page.click('#back'); await T.until(() => __t.SCREEN === 'map');
   check('leaving free play silences it', await page.evaluate(() => __t.FP.v.size === 0));
+  check('and the neon goes with it', await page.evaluate(() => !document.body.classList.contains('fp') && !document.querySelector('#neon')));
   await T.level('c'); await T.quiet(); r0 = (await T.S()).r;
   await page.evaluate(id => __midi.unplug(id), k1); await T.until(() => __t.USB.length === 0);
   const k3 = await page.evaluate(() => __midi.plug('Casio USB-MIDI')); await T.until(() => __t.USB.length === 1);
