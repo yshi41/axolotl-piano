@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-21 23:33';</script>
+<script>window.PP_BUILD='2026-12-22 16:42';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -425,7 +425,7 @@ svg .cur{color:#ff6fe0}svg .done{color:#3dff9a}
 .lane{background:rgba(46,242,255,.05);border:3px dashed rgba(46,242,255,.5)}
 .cb{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.4) 0 9%,rgba(46,242,255,.16) 10% 62%,rgba(46,242,255,.34));border:3px solid var(--cy);box-shadow:0 0 18px rgba(46,242,255,.6);color:#fff}
 .cb.wide{background:var(--card)}.cb svg{color:var(--ink)}
-.cnt{color:var(--sun);text-shadow:0 0 10px #ffb800,0 0 24px #ff7a00}
+.cnt{color:var(--sun);text-shadow:0 0 10px #ffb800,0 0 24px #ff7a00}.cnt.sm{font-size:clamp(22px,5cqw,34px)}.cnt.pop{animation:nepop .45s ease-out}.rh .rn.nx{color:#ff4fd8}.drum.beat{box-shadow:0 0 40px #ffe14d,0 0 70px #ff7a1a;transform:scale(1.05)}
 .drum{background:radial-gradient(circle at 50% 35%,#ffd36e,#ff7a1a);border:3px solid #ffe14d;box-shadow:0 0 22px rgba(255,160,40,.8);color:#2a1200}.drum.hit{box-shadow:0 0 34px #ffb02e}
 /* results, closet, scene change */
 .res .big-stars span{color:#3d3189}.res .big-stars span.on{color:var(--sun);text-shadow:0 0 14px #ffb800}
@@ -476,7 +476,7 @@ body.fp .crow{display:none}
 .sg button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:2px solid var(--cy);background:transparent;color:var(--ink);font-weight:800;font-size:15px}
 .sg button.pl{background:var(--pink);border-color:#ff9de9;color:#fff}
 :root.calm .wk.next,:root.calm .bk.next,:root.calm #frec{animation:none}
-@media (prefers-reduced-motion:reduce){.fpch.pop,.fpmsg.pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.fpch.pop,.fpmsg.pop,.cnt.pop{animation:none}.drum.beat{transform:none}}
 </style>
 </head>
 <body>
@@ -1122,6 +1122,7 @@ function next(){clearT();clearKeys();G.lock=false;G.r++;dots();if(G.r>G.n)return
 function good(el,msg){if(G.lock)return;stopV();G.lock=true;G.streak++;G.xp+=G.first?10:4;if(G.first)G.right++;sfx.good(G.streak);burst(el);if(G.streak%4==0)gag();coach(msg||R(PRAISE),'yay');dyn();later(next,G.L.mode=='seq'?1500:1100)}
 function bad(msg,keys){if(G.first){G.mis++;G.first=false}G.tries++;G.streak=0;dyn();sfx.oops();coach(msg||'Almost! Try again.','hmm');say(RAW);if(G.tries>=2&&keys)keys.forEach(m=>keyOn(m,'hint'))}
 
+const RDY=1.2,CIN=8;
 const MODES={
 quiz:{round(){const q=G.q=G.L.gen(G.r);stage.innerHTML=q.html||'';if(q.lit)q.lit.forEach(m=>keyOn(m,'lit',q.lab));coach(q.say);
  ans.innerHTML=(q.play?'<button class="btn alt" id="again">Hear it again</button>':'')+q.ch.map((c,i)=>`<button class="btn ch" data-i="${i}">${c.l}</button>`).join('');const go=()=>{if(q.play)later(q.play,300)};if(G.said==q.say)go();else{G.said=q.say;say(q.say,go)}},
@@ -1141,13 +1142,15 @@ seq:{round(){const q=G.q=G.L.gen(G.r);G.idx=0;coach(q.say);this.draw();ans.inner
  key(m){const q=G.q,e=q.notes[G.idx];if(m===e){keyOn(m,'good');setTimeout(()=>keyOff(m,'good'),320);G.idx++;G.tries=0;this.draw();if(G.idx>=q.notes.length){clearKeys('hint');q.done?.();good(stage.firstElementChild,q.staff?'You played it!':null)}else this.cue()}
   else{flashK(m,'bad');bad(q.wrong?q.wrong(G.idx,m):`Look for ${q.names[G.idx]}!`);this.cue()}},
  listen(){if(G.lock)return;clearT();const q=G.q;let t=0;q.notes.forEach((m,i)=>{const d=q.durs?q.durs[i]:1,tt=t;later(()=>{tone(m,0,d*.5+.25,.55);flashK(m,'lit',d*420)},tt*500+100);t+=d})}},
+/* RDY: seconds of "Get ready" before the count; CIN: beats of count-in (two bars) */
 rhythm:{round(){const q=G.q=G.L.gen(G.r);G.rt=null;coach(G.r==1?'Press Start. I count 1, 2, 3, 4, then you tap each note!':'Ready for the next rhythm?');if(G.r==1)say(RAW);
  stage.innerHTML=`<div class="rh">${rhSVG(q.pat)}<div class="cnt" id="cnt"></div></div><button class="drum" id="drum">Tap!</button>`;ans.innerHTML='<button class="btn alt" id="rlisten">Listen</button><button class="btn" id="rgo">Start</button>'},
- run(test){if(G.lock||G.rt)return;stopV();document.activeElement?.blur?.();const c=ac(),spb=.75,t0=c.currentTime+.35,q=G.q,lat=(c.outputLatency||c.baseLatency||0);for(let b=0;b<8;b++)sfx.tick(t0+b*spb-c.currentTime,b%4==0);
-  const start=t0+4*spb,ons=[];let a=0;q.pat.forEach(d=>{ons.push(start+a*spb);a+=d});if(!test)ons.forEach(t=>sfx.drum(t-c.currentTime));
-  stage.querySelectorAll('.rn').forEach(g=>g.classList.remove('ok','miss'));const tok={start,spb,ons,taps:[],test,lat};G.rt=tok;ans.querySelectorAll('button').forEach(b=>b.disabled=true);coach(test?'Count with me... then tap!':'Listen and watch the line.');
-  const cur=$('#rcur'),cnt=$('#cnt'),x0=38,bw=96;
-  const loop=()=>{if(!G||G.rt!==tok)return;const now=c.currentTime;if(now<start){const b=Math.floor((now-t0)/spb);cnt.textContent=b>=0?b+1:'';cur.setAttribute('opacity',0)}else{cnt.textContent='';const p=(now-start)/spb;cur.setAttribute('opacity',1);cur.setAttribute('x',x0+Math.min(4,p)*bw)}
+ run(test){if(G.lock||G.rt)return;stopV();document.activeElement?.blur?.();const c=ac(),spb=.75,t0=c.currentTime+RDY,q=G.q,lat=(c.outputLatency||c.baseLatency||0);[0,2,4,5,6,7,8,9,10,11].forEach(b=>sfx.tick(t0+b*spb-c.currentTime,b%4==0));
+  const start=t0+CIN*spb,ons=[];let a=0;q.pat.forEach(d=>{ons.push(start+a*spb);a+=d});if(!test)ons.forEach(t=>sfx.drum(t-c.currentTime));
+  stage.querySelectorAll('.rn').forEach(g=>g.classList.remove('ok','miss'));const tok={start,spb,ons,taps:[],test,lat};G.rt=tok;ans.querySelectorAll('button').forEach(b=>b.disabled=true);coach(test?'Wait for the count: 1, 2, then 1, 2, 3, 4. Then tap!':'Listen and watch the line.');
+  const cur=$('#rcur'),cnt=$('#cnt'),drum=$('#drum'),first=stage.querySelector('.rn[data-i="0"]'),x0=38,bw=96;let shown=null;
+  const show=(t,sm)=>{if(t===shown)return;shown=t;cnt.textContent=t;cnt.classList.toggle('sm',!!sm);cnt.classList.remove('pop');if(t){void cnt.offsetWidth;cnt.classList.add('pop')}};
+  const loop=()=>{if(!G||G.rt!==tok)return;const now=c.currentTime;if(now<start){const b=Math.floor((now-t0)/spb);show(b<0?'Get ready…':b<4?(b<2?'1':'2'):String(b-3),b<0);first?.classList.toggle('nx',b>=4);drum?.classList.toggle('beat',b>=4&&(now-t0)/spb-b<.25);cur.setAttribute('opacity',0)}else{show('');first?.classList.remove('nx');drum?.classList.remove('beat');const p=(now-start)/spb;cur.setAttribute('opacity',1);cur.setAttribute('x',x0+Math.min(4,p)*bw)}
    if(now>start+4*spb+.3){ans.querySelectorAll('button').forEach(b=>b.disabled=false);if(test)this.judge();else coach('Now you try! Press Start.');G.rt=null;cur.setAttribute('opacity',0);return}requestAnimationFrame(loop)};requestAnimationFrame(loop)},
  /* Each tap is kept as the moment it was meant for on the game's clock. What the player hears runs late by the speaker's
     delay (lat); a piano heard by the microphone is later still by the way back in, which the ear has measured (micLat). */
@@ -1453,7 +1456,7 @@ function markAns(){$$('.tans').forEach(e=>e.classList.remove('tans'));if(!isT()|
  if(md=='find'||md=='catch')okKeys(q).forEach(m=>keyOn(m,'tans'))}
 /* end the whole block now, with the stars asked for */
 function endBlock(stars=3){if(!isT()||!G||G.free)return;G.live=false;G.rt=null;G.mis=[0,4,2,0][stars];G.right=G.n-G.mis;G.xp=G.right*10+G.mis*4;finish()}
-function stopBeat(){G.rt=null;hush();$('#cnt').textContent='';$('#rcur').setAttribute('opacity',0);ans.querySelectorAll('button').forEach(b=>b.disabled=false)}
+function stopBeat(){G.rt=null;hush();$('#cnt').textContent='';stage.querySelector('.rn.nx')?.classList.remove('nx');$('#drum')?.classList.remove('beat');$('#rcur').setAttribute('opacity',0);ans.querySelectorAll('button').forEach(b=>b.disabled=false)}
 function answer(right){if(!isT()||!G||G.phase!='play'||G.lock)return;const q=G.q,M=MODES[G.L.mode];
  if(G.L.mode=='quiz'){const i=q.ch.findIndex(c=>(c.v===q.a)==right);return M.pick(i,ans.querySelector('.ch[data-i="'+i+'"]'))}
  if(G.L.mode=='rhythm'){stopBeat();if(right)return good($('#drum'),'Right on the beat!');G.rt={start:0,lat:0,taps:[],ons:q.pat.map(()=>0)};M.judge();G.rt=null;return}

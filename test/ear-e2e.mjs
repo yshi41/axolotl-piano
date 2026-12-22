@@ -224,9 +224,15 @@ async function main(browser, url) {
   /* rhythm: the strikes are the taps */
   await T.level('tap'); await T.quiet();
   await page.click('#rgo'); await T.until(() => __t.G.rt && __t.G.rt.test);
+  await T.until(() => /Get ready/.test(document.querySelector('#cnt').textContent), 1500);
+  const rc0 = await page.evaluate(() => ({ lead: __t.G.rt.start - __t.AC.currentTime, cnt: document.querySelector('#cnt').textContent }));
   for (const m of [60, 64, 67, 72]) await T.strike(m, { gain: 0 });      /* only loads the four notes */
   await page.evaluate(() => { const t = __t.G.rt, ks = [60, 64, 67, 72]; t.ons.forEach((o, i) => __room.play('n' + ks[i], Math.max(0, o + 0.07 - __t.AC.currentTime), 1)); });
-  ok = await T.until(() => __t.G.r === 2, 12000);
+  { const bar2 = await T.until(() => document.querySelector('#cnt').textContent === '1' && __t.AC.currentTime > __t.G.rt.start - 4 * __t.G.rt.spb, 8000);
+    const glow = await page.evaluate(() => !!document.querySelector('.rn[data-i="0"].nx'));
+    const four = await T.until(() => document.querySelector('#cnt').textContent === '4', 4000);
+    check('Tap the rhythm: "Get ready", then a two-bar count-in, the first note glowing', rc0.lead > 6.5 && /Get ready/.test(rc0.cnt) && bar2 && glow && four, `lead ${rc0.lead.toFixed(2)}s, "${rc0.cnt}", bar 2 ${bar2}, glow ${glow}, 4 ${four}`); }
+  ok = await T.until(() => __t.G.r === 2, 20000);
   s = await T.S(); check('a rhythm is tapped by playing the piano', ok && s.mis === 0, `${s.bub} | mis ${s.mis}`);
 
   /* bubbles: the key must be played before the bubble sinks */
