@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-16 07:38';</script>
+<script>window.PP_BUILD='2026-12-21 21:42';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -181,6 +181,10 @@ svg .lb{font:800 15px 'Baloo 2',sans-serif;fill:currentColor;text-anchor:middle}
 .wk.lit{background:#bfefff}.bk.lit{background:#22a7c2}
 .wk.good{background:#b8f2cf}.bk.good{background:var(--good)}
 .wk.bad{background:#ffcdc6}.bk.bad{background:var(--bad)}
+.wk.on{background:#ffd3e2;box-shadow:inset 0 -2px 0 #f2aec7}.bk.on{background:var(--pink)}
+.fptop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;justify-content:center}.fpch{font:800 clamp(18px,3cqw,26px) 'Baloo 2',sans-serif;color:var(--hd)}
+.stf.fpst{width:min(100%,760px)}#fpsvg .sl{stroke:currentColor;stroke-width:1.6;opacity:.75}#fpsvg .lg{stroke:currentColor;stroke-width:1.8}#fpsvg .nh{fill:currentColor}#fpsvg .nh.on{fill:var(--pink)}#fpsvg .acc{font-size:20px;fill:currentColor}#fpsvg .nl{font:800 15px 'Baloo 2',sans-serif;fill:#3d6672}#fpn{transition:transform .25s ease-out}
+#fped[aria-pressed=true]{background:var(--pink);color:#fff}.fpr{align-self:center;font:700 14px 'Baloo 2',sans-serif;color:var(--hd);opacity:.85}
 @keyframes glow{50%{box-shadow:inset 0 -6px 0 var(--pink),0 0 0 4px rgba(255,79,139,.5)}}
 /* fx */
 .nt{position:fixed;left:0;top:0;z-index:60;pointer-events:none;font:30px 'Noto Music','Segoe UI Symbol',serif;animation:fly 1s ease-out forwards;text-shadow:0 2px 0 rgba(0,0,0,.15)}
@@ -809,18 +813,21 @@ function keyOn(m,c,lab){const e=keyEl(m);if(!e)return;e.classList.add(c);if(lab)
 function keyOff(m,c){keyEl(m)?.classList.remove(c)}
 function clearKeys(only){kbEl.querySelectorAll('[data-m]').forEach(e=>{if(only){e.classList.remove(only);return}e.classList.remove(...KC);e.querySelector('span').textContent=kname(+e.dataset.m)});if(!only&&G?.L?.show)G.L.show.forEach(m=>keyOn(m,'showlab'))}
 function flashK(m,c,ms=500){keyOn(m,c);setTimeout(()=>keyOff(m,c),ms)}
-kbEl.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();press(+k.dataset.m)});
+const PTR=new Map();kbEl.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();PTR.set(e.pointerId,+k.dataset.m);press(+k.dataset.m)});
+for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{const m=PTR.get(e.pointerId);if(m==null)return;PTR.delete(e.pointerId);fpUp(m)});
 document.addEventListener('keydown',e=>{if(e.repeat||dlg()||e.target.tagName=='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;if(SCREEN!='play')return;
- if(e.key==' '&&G?.L?.mode=='rhythm'){e.preventDefault();MODES.rhythm.tap();return}const m=KB.map[e.key.toLowerCase()];if(m!=null){e.preventDefault();press(m)}});
+ if(e.key==' '&&G?.L?.mode=='rhythm'){e.preventDefault();MODES.rhythm.tap();return}if(e.key==' '&&G?.free){e.preventDefault();fpPedal('sp',true);return}const m=KB.map[e.key.toLowerCase()];if(m!=null){e.preventDefault();press(m)}});
+document.addEventListener('keyup',e=>{if(!G?.free)return;if(e.key==' ')return fpPedal('sp',false);const m=KB.map[e.key.toLowerCase()];if(m!=null)fpUp(m)});
+addEventListener('blur',()=>{if(!G?.free)return;[...FP.held].forEach(fpUp);fpPedal('sp',false)});
 /* m: the key. src: nothing for the picture and the computer keyboard, 'midi' for a USB keyboard, 'mic' for a piano the
    microphone heard. x: {when: on the sound clock, own: the instrument sounds by itself, conf, sure, game, pair} */
-function press(m,src,x){if(SCREEN!='play'||!G)return;if(G.L?.mode=='rhythm'&&G.phase=='play'){MODES.rhythm.tap(src,x);return}
+function press(m,src,x){if(SCREEN!='play'||!G)return;if(G.free)return fpDown(m,src,x||{});if(G.L?.mode=='rhythm'&&G.phase=='play'){MODES.rhythm.tap(src,x);return}
  const live=!G.free&&G.phase=='play'&&!G.lock&&!!MODES[G.L.mode].key;let near=0;
  if(src&&live&&!wants(m)){if(x.pair!=null&&wants(x.pair))m=x.pair;      /* two neighbours struck together: either may be the answer */
   else{if(src=='mic'&&(IN.soft||!x.sure||x.conf<.8||x.game||gameSnd(x.when)))return;      /* not sure enough to call it wrong */
    for(const d of[12,-12,24,-24,36,-36])if(wants(m+d)){near=d;break}}}
  if(!src||(src=='midi'&&!x.own))tone(m,0,1.3,.7,true);const e=keyEl(m);if(e){e.classList.add('dn');setTimeout(()=>e.classList.remove('dn'),170)}
- if(G.free)return freeKey(m);if(src=='mic'&&!live)return;
+ if(src=='mic'&&!live)return;
  /* a real piano has more keys than the picture: the right letter in another octave gets a nudge, not a miss */
  if(near){stopV();return coach(`Right letter! Try the ${SH[pc(m)]} ${near>0?'higher up':'lower down'}.`,'hmm')}
  if(G.phase=='play'&&G.L.mode!='quiz')stopV();if(G.phase=='play'&&!G.lock)MODES[G.L.mode].key?.(m);wantSync()}
@@ -910,7 +917,7 @@ $('#ipb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 /* at start: a USB keyboard the browser already allows connects by itself; the microphone, if it was on last time, comes
    back with the first tap (a browser gives a page no sound before that) */
 function inBoot(){if(!EAR&&!KEYS){$('#goIn').hidden=$('#inb').hidden=true;return}
- KEYS?.start({onNote:usbEv,onState(s,l){USB=l||[];MIDI=USB.length>0;inPaint()},onLearn(d,raw){toast(`Got it! Its first key is ${nn(raw)}.`)},ctx:()=>AC||null,range:()=>[KB.lo,KB.hi]});
+ KEYS?.start({onNote:usbEv,onOff:m=>fpUp(m),onPedal:on=>{if(G?.free)fpPedal('cc',on)},onState(s,l){USB=l||[];MIDI=USB.length>0;inPaint();if(G?.free&&SCREEN=='play')fpRefit()},onLearn(d,raw){toast(`Got it! Its first key is ${nn(raw)}.`)},ctx:()=>AC||null,range:()=>G?.free?null:[KB.lo,KB.hi]});
  const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(IN.mic&&EAR?.supported&&EAR.state=='off')earOn()};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
  setInterval(wantSync,250);inPaint()}
 
@@ -1035,7 +1042,7 @@ rhythm:{round(){const q=G.q=G.L.gen(G.r);G.rt=null;coach(G.r==1?'Press Start. I 
   if(hits==n&&extra<=1)good($('#drum'),extra?'Great rhythm!':'Right on the beat!');else if(G.tries>=2){bad('Good try! Rhythm takes practice. Let\'s swim on to the next one.');G.lock=true;ans.querySelectorAll('button').forEach(b=>b.disabled=true);later(next,Math.max(2600,vMs(RAW)))}else bad(hits==n?'Just one tap for each note. Try again!':`You got ${hits} of ${n}. Press Listen to hear it, then Start to try again!`)}}};
 
 ans.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;if(b.id=='again'){if(G.lock)return;clearT();return G.q.play()}if(b.classList.contains('ch'))return MODES.quiz.pick(+b.dataset.i,b);
- if(b.id=='listen')return MODES.seq.listen();if(b.id=='rlisten')return MODES.rhythm.run(false);if(b.id=='rgo')return MODES.rhythm.run(true);if(b.id=='flab'){kbEl.classList.toggle('labels');b.textContent=kbEl.classList.contains('labels')?'Hide letters':'Show letters'}});
+ if(b.id=='listen')return MODES.seq.listen();if(b.id=='rlisten')return MODES.rhythm.run(false);if(b.id=='rgo')return MODES.rhythm.run(true);if(b.id=='flab'){kbEl.classList.toggle('labels');FP.lab=kbEl.classList.contains('labels');b.textContent=FP.lab?'Hide letters':'Show letters';fpStaff()}if(b.id=='fped')fpPedal('tog',!FP.ped.tog)});
 stage.addEventListener('pointerdown',e=>{if(e.target.id=='drum'&&G?.phase=='play'){e.preventDefault();MODES.rhythm.tap()}});
 $('#bb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;
  if(b.id=='tnext'){if(G.ti<G.L.teach.length-1){G.ti++;teach()}else play()}
@@ -1057,15 +1064,67 @@ function finish(){const L=G.L,prev=P.lv[L.id]?.stars||0,stars=G.mis<=1?3:G.mis<=
  show('res');sfx.fan();const ss=$$('.big-stars span');for(let k=0;k<stars;k++)setTimeout(()=>{ss[k]?.classList.add('on');if(SCREEN=='res')sfx.star(k)},900+k*420);if(after>before)setTimeout(()=>{if(SCREEN=='res')sfx.grow()},2300);
  $('#ragain').onclick=()=>startLevel(i);$('#rmap').onclick=()=>show('map');if($('#rnext'))$('#rnext').onclick=()=>startLevel(i+1);if($('#rsong'))$('#rsong').onclick=()=>{hush();const ph=SONGS[L.song].flat();let t=0;ph.forEach(x=>{tone(x.m,t,x.d*.45+.3,.55);t+=x.d*.45})}}
 
-/* free play */
-function startFree(){G={free:true,L:{mode:'free',teach:[]},streak:0,cnt:0,phase:'free'};clearT();WHO=0;show('play');$('#ptitle').textContent='Free play';$('#coach').innerHTML=lotl({morph:P.morph,stage:Math.max(1,stageOf(P.xp)),acc:P.acc,tight:1});
- kbBuild(48,72,true);$('#dots').innerHTML='';$('#dynb').textContent='mf';$('#dyns').textContent='jam';coach("Play anything! I'll show you each note's name and where it lives on the staff.");$('#bb').innerHTML='';say(RAW);
- stage.innerHTML='<div class="big">Press a key</div>';ans.innerHTML=`<button class="btn alt" id="flab">Hide letters</button>`}
-function freeKey(m){const cl=m>=60?'treble':'bass';stage.innerHTML=`<div class="big">${isB(m)?SH[pc(m)]+' or '+FL[pc(m)]:SH[pc(m)]}</div><div class="stf sm">${staffSVG([{m,cls:'cur'}],{clef:cl,x0:60,gap:70})}</div>`;
- if(++G.cnt%4==0)coach(R(['Sounds great!','I love that tune!','Keep jamming!','You are a real musician!','My gills are dancing!']),'yay')}
+/* free play. Keys ring for as long as they are held, and longer with the sustain pedal (the Sustain button, the space
+   bar, or a pedal on the USB keyboard). Several keys at once make a chord, named when it is a common one. Everything
+   played runs along a grand staff, newest on the right. The keyboard in the picture has 32 keys, C3 to G5 like the
+   Keystation Mini 32, and moves with it when its OCTAVE buttons are pressed. */
+const FP={v:new Map(),held:new Set(),ped:{tog:false,cc:false,sp:false},cols:[],n:0,last:new Map(),lo:48,lab:true},FPW=600,FPG=46,FPX=556;
+const pedOn=()=>FP.ped.tog||FP.ped.cc||FP.ped.sp;
+/* a piano-like note that rings until it is let go (or dies away by itself, sooner for higher notes) */
+function voice(m,vel=.7){const c=ac(),t0=c.currentTime,f=440*2**((m-69)/12),life=Math.max(2.5,9-Math.max(0,m-48)*.15),g=c.createGain(),lp=c.createBiquadFilter(),os=[];
+ snd(t0,.7);GT.push([m,t0]);if(GT.length>300)GT.splice(0,100);
+ g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vel*.42,t0+.006);g.gain.exponentialRampToValueAtTime(vel*.16,t0+.35);g.gain.exponentialRampToValueAtTime(.0001,t0+life);
+ lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(f*9,16000),t0);lp.frequency.exponentialRampToValueAtTime(Math.min(f*2.2,9000),t0+1.5);
+ [[1,'triangle',1],[2,'sine',.38],[3,'sine',.12],[4.02,'sine',.05]].forEach(([h,ty,a])=>{const o=c.createOscillator();o.type=ty;o.frequency.value=f*h;const og=c.createGain();og.gain.value=a;o.connect(og).connect(lp);o.start(t0);o.stop(t0+life+.05);os.push(o)});
+ lp.connect(g).connect(MST);
+ return{end:t0+life,stop(){const t=c.currentTime;if(t>=this.end)return;try{if(g.gain.cancelAndHoldAtTime)g.gain.cancelAndHoldAtTime(t);else{const v=g.gain.value;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(Math.max(v,.0001),t)}g.gain.exponentialRampToValueAtTime(.0001,t+.25);os.forEach(o=>o.stop(t+.3))}catch{}this.end=t+.25}}}
+function fpDown(m,src,x){const now=AC?AC.currentTime:0;FP.v.forEach((v,k)=>{if(v.end<=now)FP.v.delete(k)});fpFit(m,src,x);
+ if(!src||(src=='midi'&&!x.own)){FP.v.get(m)?.stop();FP.v.delete(m);FP.v.set(m,voice(m,src=='midi'&&x.vel?.3+.7*Math.min(127,x.vel)/127:.7));
+  if(FP.v.size>24){const k=FP.v.keys().next().value;FP.v.get(k).stop();FP.v.delete(k)}}
+ if(src=='mic')flashK(m,'on',450);else{FP.held.add(m);keyOn(m,'on')}
+ fpCol(m);fpShow()}
+function fpUp(m){if(!G?.free||!FP.held.has(m))return;FP.held.delete(m);keyOff(m,'on');if(!pedOn()){FP.v.get(m)?.stop();FP.v.delete(m)}fpStaff();fpShow()}
+function fpPedal(k,on){FP.ped[k]=on;if(!pedOn())FP.v.forEach((v,m)=>{if(!FP.held.has(m)){v.stop();FP.v.delete(m)}});const b=$('#fped');if(b){b.setAttribute('aria-pressed',pedOn());b.textContent=pedOn()?'Sustain on':'Sustain'}fpStaff()}
+function fpAll(){FP.v.forEach(v=>v.stop());FP.v.clear();FP.held.clear();FP.ped.cc=FP.ped.sp=false;PTR.clear()}
+/* the 32 keys in the picture: where the Keystation is, or moved by octaves to take in the key just played */
+function fpFit(m,src,x){let lo=FP.lo;const d=src=='midi'?USB.find(k=>k.id==x.id):null;if(d?.kind=='mini32'&&d.first!=null)lo=d.first;
+ if(m<lo)lo-=12*Math.ceil((lo-m)/12);else if(m>lo+31)lo+=12*Math.ceil((m-lo-31)/12);lo=Math.max(21,Math.min(lo,77));if(lo!=FP.lo){FP.lo=lo;fpKeys()}}
+function fpRefit(){const d=USB.find(k=>k.kind=='mini32');if(d?.first!=null&&d.first!=FP.lo){FP.lo=Math.max(21,Math.min(d.first,77));fpKeys()}}
+function fpKeys(){kbBuild(FP.lo,FP.lo+31,FP.lab);FP.held.forEach(m=>keyOn(m,'on'));const t=$('#fprange');if(t)t.textContent=`Keys ${nn(FP.lo)} to ${nn(FP.lo+31)}`}
+/* keys struck within a moment of each other are one chord: one column on the staff */
+function fpCol(m){const now=performance.now(),c=FP.cols[FP.cols.length-1];
+ if(c&&now-c.t<120){if(!c.ms.includes(m))c.ms.push(m)}else{FP.cols.push({i:FP.n++,t:now,ms:[m]});if(FP.cols.length>40)FP.cols.shift();
+  if(FP.n%10==0)coach(R(['Sounds great!','I love that tune!','Keep jamming!','You are a real musician!','My gills are dancing!']),'yay')}
+ FP.last.set(m,FP.cols[FP.cols.length-1].i);fpStaff()}
+const CHORDS={'0,4,7':' major chord','0,3,7':' minor chord','0,3,6':' diminished chord','0,4,8':' augmented chord','0,2,7':'sus2','0,5,7':'sus4','0,4,7,10':'7','0,4,7,11':'maj7','0,3,7,10':'m7','0,3,6,9':'dim7','0,3,6,10':'m7♭5'};
+function chordName(ms){const s=[...ms].sort((a,b)=>a-b),pcs=[...new Set(s.map(pc))];if(pcs.length<3)return'';
+ for(const r of[pc(s[0]),...pcs]){const k=pcs.map(p=>(p-r+12)%12).sort((a,b)=>a-b).join();if(CHORDS[k])return SH[r]+CHORDS[k]}return''}
+function fpShow(){const e=$('#fpname');if(!e)return;const ms=[...new Set(FP.held.size?[...FP.held]:FP.cols[FP.cols.length-1]?.ms||[])].sort((a,b)=>a-b);
+ e.textContent=!ms.length?'Press a key':ms.length==1?(isB(ms[0])?SH[pc(ms[0])]+' or '+FL[pc(ms[0])]:SH[pc(ms[0])]):ms.map(m=>SH[pc(m)]).join(' ');$('#fpch').textContent=chordName(ms)}
+/* the grand staff: treble above, bass below; notes from middle C up go on the treble staff */
+function fpFrame(){let s='';for(const by of[108,196])for(let i=0;i<5;i++)s+=`<line class="sl" x1="4" x2="${FPW}" y1="${by-i*12}" y2="${by-i*12}"/>`;
+ s+=`<line class="sl" x1="4" x2="4" y1="60" y2="196"/><text class="clef" x="10" y="121" font-size="64">𝄞</text><text class="clef" x="12" y="190" font-size="48">𝄢</text>`;
+ return `<svg id="fpsvg" viewBox="0 44 ${FPW} 168" role="img" aria-label="the notes you played, on the staff">${s}<clipPath id="fpclip"><rect x="64" y="-400" width="${FPW}" height="1200"/></clipPath><g clip-path="url(#fpclip)"><g id="fpn"></g></g></svg>`}
+function fpStaff(){const g=$('#fpn');if(!g)return;let s='',y0=44,y1=212;const now=AC?AC.currentTime:0;
+ FP.cols.forEach(c=>{const x=c.i*FPG;let pm=null,pu=false;[...c.ms].sort((a,b)=>a-b).forEach(m=>{const top=m>=60,by=top?108:196,off=dia(m)-(top?30:18),y=by-off*6;
+  y0=Math.min(y0,y-16);y1=Math.max(y1,y+12);
+  const up=pm!=null&&dia(m)-dia(pm)==1&&!pu&&(m>=60)==(pm>=60);pu=up;pm=m;const xx=x+(up?13:0);      /* the upper of two keys next to each other sits to the side */
+  for(let e=-2;e>=off;e-=2)s+=`<line class="lg" x1="${xx-12}" x2="${xx+12}" y1="${by-e*6}" y2="${by-e*6}"/>`;
+  for(let e=10;e<=off;e+=2)s+=`<line class="lg" x1="${xx-12}" x2="${xx+12}" y1="${by-e*6}" y2="${by-e*6}"/>`;
+  if(isB(m))s+=`<text class="clef acc" x="${xx-23}" y="${y+7}">♯</text>`;
+  const on=FP.last.get(m)==c.i&&(FP.held.has(m)||(FP.v.has(m)&&FP.v.get(m).end>now));
+  s+=`<ellipse class="nh${on?' on':''}" cx="${xx}" cy="${y}" rx="7.6" ry="5.6" transform="rotate(-20 ${xx} ${y})"/>`;
+  if(FP.lab)s+=`<text class="nl" x="${xx+9}" y="${y-8}">${letter(m)}</text>`})});
+ g.innerHTML=s;const last=FP.cols.length?FP.cols[FP.cols.length-1].i:0;g.style.transform=`translateX(${Math.min(90,FPX-last*FPG)}px)`;
+ $('#fpsvg').setAttribute('viewBox',`0 ${y0} ${FPW} ${y1-y0}`)}
+function startFree(){fpAll();G={free:true,L:{mode:'free',teach:[]},streak:0,cnt:0,phase:'free'};clearT();WHO=0;show('play');$('#ptitle').textContent='Free play';$('#coach').innerHTML=lotl({morph:P.morph,stage:Math.max(1,stageOf(P.xp)),acc:P.acc,tight:1});
+ Object.assign(FP,{cols:[],n:0,last:new Map(),lab:true});FP.ped.tog=false;const k=USB.find(d=>d.kind=='mini32');FP.lo=k?.first!=null?Math.max(21,Math.min(k.first,77)):48;
+ $('#dots').innerHTML='';$('#dynb').textContent='mf';$('#dyns').textContent='jam';coach("Play anything! I'll show you each note's name and where it lives on the staff.");$('#bb').innerHTML='';say(RAW);
+ stage.innerHTML=`<div class="fptop"><div class="big" id="fpname">Press a key</div><div class="fpch" id="fpch"></div></div><div class="stf fpst">${fpFrame()}</div>`;
+ ans.innerHTML=`<button class="btn alt" id="flab">Hide letters</button><button class="btn alt" id="fped" aria-pressed="false">Sustain</button><span class="fpr" id="fprange"></span>`;fpKeys()}
 
 /* ---------- screens ---------- */
-function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id=='s-'+id));SCREEN=id;if(id!='play')$('#tc')?.remove();document.body.classList.toggle('tester',isT());$('#tblock').hidden=!!G?.free;if($('#tp').open)$('#tp').close();if($('#ip').open)$('#ip').close();if(id!='play'){clearT();if(G){G.live=false;G.rt=null}G=null}
+function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id=='s-'+id));SCREEN=id;if(id!='play')$('#tc')?.remove();document.body.classList.toggle('tester',isT());$('#tblock').hidden=!!G?.free;if($('#tp').open)$('#tp').close();if($('#ip').open)$('#ip').close();if(id!='play'){clearT();fpAll();if(G){G.live=false;G.rt=null}G=null}
  if(id=='map')renderMap();if(id=='prof')renderProf();if(id=='clo')renderClo()}
 function totalStars(p){return Object.values(p.lv).reduce((a,b)=>a+(b.stars||0),0)}
 let pick='pink';

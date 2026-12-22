@@ -17,9 +17,10 @@
 
    M-Audio Keystation Mini 32 MK3, 32 keys.
      - Plugs in with its USB cable; no driver to install.
-     - Its keys run from an F up to a C. The two upper octaves, C to C, are exactly as wide as the keyboard drawn on
-       screen, so the game lines those 25 keys up with the picture, whatever octave the picture shows. The seven keys to
-       the left (F to B) sit just below the picture.
+     - Its keys run from a C up to a G: C3 (the C below middle C, key 48) to G5 (key 79) at its usual octave. In a
+       level its first 25 keys, C to C, are exactly as wide as the keyboard drawn on screen, so the game lines them up
+       with the picture, whatever octave the picture shows; the seven keys to the right (C# to G) sit just above it.
+       In free play the picture shows all 32 keys where they really are.
      - Its OCTAVE buttons move every key by an octave without telling the computer. The page works out where the
        keyboard is from the keys it sees, and follows it when it moves. "Press the first key on the left" (lineUp)
        makes that exact at once.
@@ -39,7 +40,7 @@
   const STORE = 'apond.midi';
 
   const PROFILES = [
-    { kind: 'mini32', test: /keystation\s*mini\s*32/i, label: 'M-Audio Keystation Mini 32', keys: 32, lowPc: 5, lowGuess: 53, own: false, fit: true },
+    { kind: 'mini32', test: /keystation\s*mini\s*32/i, label: 'M-Audio Keystation Mini 32', keys: 32, lowPc: 0, lowGuess: 48, own: false, fit: true },
     { kind: 'p71', test: /p-?71|p-?45|digital piano|yamaha/i, label: 'Digital piano', keys: 88, own: true, fit: false }
   ];
   /* ports that are not keyboards: the system's own loop-back and software synth */
@@ -66,8 +67,8 @@
       own: kept.own != null ? kept.own : p ? p.own : false,          /* does it make its own sound? */
       asked: p ? true : !!kept.asked,                                /* has the player been asked that? (only for keyboards not known here) */
       fit: kept.fit != null ? kept.fit : p ? p.fit : false,          /* line its keys up with the picture */
-      low: kept.low != null ? kept.low : null,                       /* the number its first key on the left sends, once known for sure */
-      guess: kept.guess != null ? kept.guess : p && p.lowGuess != null ? p.lowGuess : null,
+      low: kept.low != null && (!p || p.lowPc == null || ((kept.low - p.lowPc) % 12 + 12) % 12 === 0) ? kept.low : null,                       /* the number its first key on the left sends, once known for sure */
+      guess: kept.guess != null && (!p || p.lowPc == null || ((kept.guess - p.lowPc) % 12 + 12) % 12 === 0) ? kept.guess : p && p.lowGuess != null ? p.lowGuess : null,   /* a guess that is not on the right letter was kept by an older version: dropped */
       min: null, max: null, learn: false, moved: false, ports: 0
     };
     devices.set(id, d); return d;
@@ -146,12 +147,13 @@
       if (got < need) { if (i >= n) break; continue; }                           /* cut short */
       if (hi === 0x90 && a1 > 0) noteOn(port, a0, a1, t);
       else if (hi === 0x80 || hi === 0x90) noteOff(port, a0, t);                 /* key up; Yamaha sends it as key-down with strength 0 */
+      else if (hi === 0xB0 && a0 === 64 && cb.onPedal) cb.onPedal(a1 >= 64, { src: 'midi', id: port.dev.id });   /* the sustain pedal */
     }
     port.rs = status;
   }
 
   /* ---------- keyboards coming and going ---------- */
-  function info(d) { return { id: d.id, kind: d.kind, name: d.label, own: !!d.own, asked: d.asked, fit: d.fit, keys: d.keys, low: d.low != null ? d.low : null, sure: d.low != null, learning: d.learn, moved: d.moved, shift: shiftFor(d) }; }
+  function info(d) { return { id: d.id, kind: d.kind, name: d.label, own: !!d.own, asked: d.asked, fit: d.fit, keys: d.keys, low: d.low != null ? d.low : null, first: lowOf(d), sure: d.low != null, learning: d.learn, moved: d.moved, shift: shiftFor(d) }; }
   function list() { const out = []; devices.forEach(d => { if (d.ports > 0) out.push(info(d)); }); return out; }
   function setState(s, w) { state = s; why = w || ''; tell(); }
   function tell() { if (cb.onState) cb.onState(state, list(), why); }
@@ -191,8 +193,8 @@
       setState(n === 'SecurityError' || n === 'NotAllowedError' ? 'denied' : 'error', (err && err.message) || ''); return state;
     });
   }
-  /* opts: onNote(key, info), onOff(key, info), onState(state, keyboards, why), onLearn(keyboard, raw), ctx() -> AudioContext,
-     range() -> [lowest, highest] key in the picture. Connects by itself only when the browser has already been allowed to. */
+  /* opts: onNote(key, info), onOff(key, info), onPedal(down, info), onState(state, keyboards, why), onLearn(keyboard, raw),
+     ctx() -> AudioContext, range() -> [lowest, highest] key in the picture, or null to leave every key where it is. Connects by itself only when the browser has already been allowed to. */
   function start(opts) {
     cb = opts || {};
     if (!supported) { setState('unsupported'); return Promise.resolve(state); }

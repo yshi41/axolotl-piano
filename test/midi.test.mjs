@@ -128,58 +128,75 @@ test('the system loop-back port is not a keyboard', async () => {
   assert.equal(w.midi.state, 'waiting');
 });
 
-test('Keystation Mini 32: no sound of its own; its upper two octaves line up with the picture', async () => {
+test('Keystation Mini 32: no sound of its own; its first two octaves line up with the picture', async () => {
   const w = world(); await w.midi.start(w.opts); w.plug('k', 'Keystation Mini 32 MK3'); await w.midi.connect();
   const d = w.midi.list()[0]; assert.equal(d.kind, 'mini32'); assert.equal(d.own, false); assert.equal(d.fit, true);
-  /* say its first key sends 53 (an F): its first C is 60. The picture shows C4-C6 (60-84): nothing to move. */
-  w.range = [60, 84]; w.send('k', [0x90, 60, 70]); w.send('k', [0x90, 84, 70]);
-  /* the picture changes to C3-C5 (48-72): the same keys now mean an octave lower */
-  w.range = [48, 72]; w.send('k', [0x90, 60, 70]); w.send('k', [0x90, 84, 70]);
-  /* and to the bass keys C2-C4 (36-60) */
-  w.range = [36, 60]; w.send('k', [0x90, 60, 70]); w.send('k', [0x90, 53, 70]);
-  assert.deepEqual(keys(w), [60, 84, 48, 72, 36, 29]);
+  assert.equal(d.first, 48);                 /* its keys run C3-G5 (48-79) at its usual octave */
+  /* the picture shows C4-C6 (60-84): its first C (48) is the first key of the picture */
+  w.range = [60, 84]; w.send('k', [0x90, 48, 70]); w.send('k', [0x90, 72, 70]);
+  /* the picture shows C3-C5 (48-72): nothing to move */
+  w.range = [48, 72]; w.send('k', [0x90, 48, 70]); w.send('k', [0x90, 72, 70]);
+  /* the bass keys C2-C4 (36-60); its top G lands just above the picture */
+  w.range = [36, 60]; w.send('k', [0x90, 48, 70]); w.send('k', [0x90, 79, 70]);
+  /* no picture to line up with (free play): every key stays where it is */
+  w.range = null; w.send('k', [0x90, 48, 70]); w.send('k', [0x90, 79, 70]);
+  assert.deepEqual(keys(w), [60, 84, 48, 72, 36, 67, 48, 79]);
   assert.equal(w.notes[0].own, false);
 });
 
-test('Keystation Mini 32 starting an octave lower than guessed: found from the keys played', async () => {
+test('Keystation Mini 32 an octave lower than guessed: found from the keys played', async () => {
   const w = world(); await w.midi.start(w.opts); w.plug('k', 'Keystation Mini 32 MK3'); await w.midi.connect();
   w.range = [60, 84];
-  /* its first key really sends 41: its first C is 48 and its last key 72 */
-  w.send('k', [0x90, 60, 70]);               /* could be either: taken with the guess (first key 53), so shown as 60 */
-  w.send('k', [0x90, 45, 70]);               /* below 53: the first key must be 41. From now on 48 is the first key of the picture */
-  w.send('k', [0x90, 60, 70]); w.send('k', [0x90, 72, 70]);
-  assert.deepEqual(keys(w), [60, 57, 72, 84]);
-  assert.equal(JSON.parse(w.store.get('apond.midi')).mini32.guess, 41);      /* remembered for next time */
+  /* OCTAVE - was pressed: its keys really send 36-67 */
+  w.send('k', [0x90, 60, 70]);               /* could be either: taken with the guess (first key 48), so shown as 72 */
+  w.send('k', [0x90, 40, 70]);               /* below 48: the first key must be 36. From now on 36 is the first key of the picture */
+  w.send('k', [0x90, 36, 70]); w.send('k', [0x90, 60, 70]);
+  assert.deepEqual(keys(w), [72, 64, 60, 84]);
+  assert.equal(w.midi.list()[0].first, 36);
+  assert.equal(JSON.parse(w.store.get('apond.midi')).mini32.guess, 36);      /* remembered for next time */
+});
+
+test('a guess kept by the older version (keys from an F) is dropped', async () => {
+  const w = world({ kept: { 'apond.midi': JSON.stringify({ mini32: { guess: 53, low: null, own: false, fit: true, asked: true } }) } });
+  await w.midi.start(w.opts); w.plug('k', 'Keystation Mini 32 MK3'); await w.midi.connect();
+  assert.equal(w.midi.list()[0].first, 48);
 });
 
 test('"press the first key on the left" makes it exact, is not an answer, and is remembered', async () => {
   const w = world(); await w.midi.start(w.opts); w.plug('k', 'Keystation Mini 32 MK3'); await w.midi.connect();
   w.range = [48, 72]; w.midi.lineUp('mini32'); assert.equal(w.midi.list()[0].learning, true);
-  w.send('k', [0x90, 41, 70]);
-  assert.deepEqual(keys(w), []); assert.equal(w.learned[0].raw, 41);
-  assert.equal(w.midi.list()[0].low, 41); assert.equal(w.midi.list()[0].sure, true);
-  w.send('k', [0x90, 48, 70]); w.send('k', [0x90, 72, 70]);
+  w.send('k', [0x90, 36, 70]);
+  assert.deepEqual(keys(w), []); assert.equal(w.learned[0].raw, 36);
+  assert.equal(w.midi.list()[0].low, 36); assert.equal(w.midi.list()[0].sure, true); assert.equal(w.midi.list()[0].first, 36);
+  w.send('k', [0x90, 36, 70]); w.send('k', [0x90, 60, 70]);
   assert.deepEqual(keys(w), [48, 72]);
   /* a new visit: still lined up */
   const w2 = world({ kept: { 'apond.midi': w.store.get('apond.midi') } }); await w2.midi.start(w2.opts); w2.plug('k', 'Keystation Mini 32 MK3'); await w2.midi.connect();
-  w2.range = [60, 84]; w2.send('k', [0x90, 48, 70]);
+  w2.range = [60, 84]; w2.send('k', [0x90, 36, 70]);
   assert.deepEqual(keys(w2), [60]);
 });
 
 test('the OCTAVE buttons were pressed: a key outside the keyboard gives it away and the page follows', async () => {
   const w = world(); await w.midi.start(w.opts); w.plug('k', 'Keystation Mini 32 MK3'); await w.midi.connect();
-  w.range = [60, 84]; w.midi.lineUp('mini32'); w.send('k', [0x90, 53, 70]);  /* first key = 53, keys run 53-84 */
-  w.send('k', [0x90, 60, 70]);               /* 60 */
-  /* OCTAVE + once: every key now sends 12 more (65-96). The top C sends 96. */
-  w.send('k', [0x90, 96, 70]);               /* outside 53-84: the keyboard moved up an octave; this is still the top C of the picture */
-  w.send('k', [0x90, 72, 70]);               /* its first C now sends 72 */
+  w.range = [60, 84]; w.midi.lineUp('mini32'); w.send('k', [0x90, 48, 70]);  /* first key = 48, keys run 48-79 */
+  w.send('k', [0x90, 48, 70]);               /* 60 */
+  /* OCTAVE + once: every key now sends 12 more (60-91). Its 25th key, the top C of the picture, sends 84. */
+  w.send('k', [0x90, 84, 70]);               /* outside 48-79: the keyboard moved up an octave */
+  w.send('k', [0x90, 60, 70]);               /* its first key now sends 60 */
   assert.deepEqual(keys(w), [60, 84, 60]);
-  assert.equal(w.midi.list()[0].moved, true); assert.equal(w.midi.list()[0].low, 65);
+  assert.equal(w.midi.list()[0].moved, true); assert.equal(w.midi.list()[0].low, 60); assert.equal(w.midi.list()[0].first, 60);
   /* OCTAVE - twice */
-  w.send('k', [0x90, 41, 70]);               /* its first key, now sending 41 */
+  w.send('k', [0x90, 36, 70]);               /* its first key, now sending 36 */
   w.send('k', [0x90, 48, 70]);
-  assert.deepEqual(keys(w).slice(3), [53, 60]);
+  assert.deepEqual(keys(w).slice(3), [60, 72]);
+  assert.equal(w.midi.list()[0].first, 36);
   w.midi.forget('mini32'); assert.equal(w.midi.list()[0].sure, false);
+});
+
+test('the sustain pedal is passed on, down and up', async () => {
+  const w = world(); const ped = []; await w.midi.start({ ...w.opts, onPedal: (on, i) => ped.push(on) }); w.plug('k', 'Keystation Mini 32 MK3'); await w.midi.connect();
+  w.send('k', [0xB0, 64, 127]); w.send('k', [0xB0, 7, 100]); w.send('k', [0xB0, 64, 0]);
+  assert.deepEqual(ped, [true, false]);
 });
 
 test('any other keyboard: plain key numbers, the player is asked once whether it makes its own sound', async () => {

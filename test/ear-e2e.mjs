@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- the page, served from this folder with a small window into the game for the test ---------- */
 const ANCHOR = 'window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});';
-const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW}};';
+const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP};';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -266,7 +266,7 @@ async function main(browser, url) {
   check('the panel names it', /Keystation Mini 32/.test(await page.textContent('#ipb')));
   await T.shot('panel-usb'); await page.click('#ipx');
   let g0 = await page.evaluate(() => __t.GT.length);
-  await page.evaluate(id => __midi.send(id, [0x90, 60, 90]), k1);
+  await page.evaluate(id => __midi.send(id, [0x90, 48, 90]), k1);      /* its first key, C3 */
   ok = await T.until(() => __t.G.r === 2, 3000);
   check('its first C answers "Tap a C" and the game plays the note', ok && await page.evaluate(() => __t.GT.length) === g0 + 1 && await page.evaluate(() => __t.HEARD.m) === 48, `heard ${await page.evaluate(() => __t.HEARD?.m)}`);
   await T.until(() => __t.G.r === 2 && !__t.G.lock);
@@ -274,11 +274,47 @@ async function main(browser, url) {
   check('the microphone is ignored while a USB keyboard is being played', (await T.S()).r === 2);
   /* its OCTAVE buttons were pressed: "find its first key" sets it straight */
   await page.click('#inb'); await T.until(() => document.querySelector('#ip').open); await page.click('#ipb [data-a="line"]'); await T.until(() => __t.USB[0].learning);
-  const r0 = (await T.S()).r; await page.evaluate(id => __midi.send(id, [0x90, 29, 90]), k1); await T.until(() => __t.USB[0].low === 29);
-  const d2 = await page.evaluate(() => __t.USB[0]); await page.evaluate(id => __midi.send(id, [0x90, 36, 90]), k1);      /* its first C, now two octaves lower */
-  check('"find its first key" lines the Keystation up after its OCTAVE buttons moved it', d2.low === 29 && d2.shift === 12 && await T.until(() => __t.HEARD.m === 48, 2000), `low ${d2.low} shift ${d2.shift} heard ${await page.evaluate(() => __t.HEARD.m)}`);
-  check('keys pressed while the panel is open are shown, not taken as answers', (await T.S()).r === r0 && /first key on the left is F1/.test(await page.textContent('#ipb')));
+  let r0 = (await T.S()).r; await page.evaluate(id => __midi.send(id, [0x90, 24, 90]), k1); await T.until(() => __t.USB[0].low === 24);      /* its first key, now two octaves lower */
+  const d2 = await page.evaluate(() => __t.USB[0]); await page.evaluate(id => __midi.send(id, [0x90, 24, 90]), k1);
+  check('"find its first key" lines the Keystation up after its OCTAVE buttons moved it', d2.low === 24 && d2.shift === 24 && await T.until(() => __t.HEARD.m === 48, 2000), `low ${d2.low} shift ${d2.shift} heard ${await page.evaluate(() => __t.HEARD.m)}`);
+  check('keys pressed while the panel is open are shown, not taken as answers', (await T.S()).r === r0 && /first key on the left is C1/.test(await page.textContent('#ipb')));
   await page.click('#ipx');
+
+  /* free play with the Keystation: 32 keys where they really are, notes ring while held, chords, the pedal, the staff */
+  await page.click('#back'); await T.until(() => __t.SCREEN === 'map'); await page.click('#goJam'); await T.until(() => __t.G && __t.G.free);
+  const kb = () => page.evaluate(() => ({ lo: __t.KB.lo, hi: __t.KB.hi, n: document.querySelectorAll('#kb [data-m]').length }));
+  let fk = await kb(); check('free play shows the Keystation\'s 32 keys, two octaves down as its buttons left it', fk.lo === 24 && fk.hi === 55 && fk.n === 32, JSON.stringify(fk));
+  const send = (b) => page.evaluate(([id, b]) => __midi.send(id, b), [k1, b]);
+  await send([0x90, 79, 90]); await sleep(150); await send([0x80, 79, 0]);      /* OCTAVE + twice: its top G sends 79 again */
+  fk = await kb(); check('and follows its OCTAVE buttons back up (C3 to G5)', fk.lo === 48 && fk.hi === 79 && await page.textContent('#fpname') === 'G', JSON.stringify(fk));
+  await send([0x90, 48, 90]); await sleep(900);
+  let fs1 = await page.evaluate(() => ({ ring: __t.FP.v.has(48) && __t.FP.v.get(48).end > __t.AC.currentTime, lit: document.querySelector('#kb [data-m="48"]').classList.contains('on') }));
+  check('a key held down keeps ringing', fs1.ring && fs1.lit, JSON.stringify(fs1));
+  await send([0x80, 48, 0]); await sleep(150);
+  check('and stops when it is let go', await page.evaluate(() => !__t.FP.v.has(48) && !document.querySelector('#kb [data-m="48"]').classList.contains('on')));
+  const c0 = await page.evaluate(() => __t.FP.n);
+  await send([0x90, 48, 80]); await send([0x90, 52, 80]); await send([0x90, 55, 80]); await sleep(300);
+  fs1 = await page.evaluate(() => ({ v: [...__t.FP.v.keys()].sort(), cols: __t.FP.n, last: __t.FP.cols.at(-1).ms.length, name: document.querySelector('#fpname').textContent, ch: document.querySelector('#fpch').textContent, heads: document.querySelectorAll('#fpn .nh').length }));
+  check('three keys together ring together, as one chord on the staff, named', fs1.v.join() === '48,52,55' && fs1.cols === c0 + 1 && fs1.last === 3 && fs1.name === 'C E G' && fs1.ch === 'C major chord', JSON.stringify(fs1));
+  await send([0xB0, 64, 127]); await send([0x80, 48, 0]); await send([0x80, 52, 0]); await send([0x80, 55, 0]); await sleep(300);
+  check('the sustain pedal keeps them ringing after the keys are let go', await page.evaluate(() => __t.FP.v.size === 3 && document.querySelector('#fped').getAttribute('aria-pressed') === 'true'));
+  await send([0xB0, 64, 0]); await sleep(150);
+  check('and lifting the pedal stops them', await page.evaluate(() => __t.FP.v.size === 0));
+  const tx0 = await page.evaluate(() => document.querySelector('#fpn').style.transform);
+  for (const m of [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79]) { await send([0x90, m, 80]); await sleep(140); await send([0x80, m, 0]); }
+  const tx1 = await page.evaluate(() => document.querySelector('#fpn').style.transform);
+  check('the staff scrolls along as notes are played', tx0 !== tx1 && /translateX\(-/.test(tx1), `${tx0} -> ${tx1}`);
+  await T.shot('free-play');
+  const box = await page.locator('#kb [data-m="50"]').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.85); await page.mouse.down(); await sleep(700);
+  const held = await page.evaluate(() => __t.FP.v.has(50) && __t.FP.v.get(50).end > __t.AC.currentTime); await page.mouse.up(); await sleep(150);
+  check('a key in the picture rings while the finger stays on it', held && await page.evaluate(() => !__t.FP.v.has(50)));
+  await page.click('#fped'); await page.keyboard.down('s'); await sleep(100); await page.keyboard.up('s'); await sleep(200);      /* s is the second key (D3) */
+  check('the Sustain button keeps a note ringing after it is let go', await page.evaluate(() => __t.FP.v.has(50)));
+  await page.click('#fped'); await sleep(100); check('and turning it off stops it', await page.evaluate(() => __t.FP.v.size === 0));
+  await send([0x90, 60, 80]); await page.click('#back'); await T.until(() => __t.SCREEN === 'map');
+  check('leaving free play silences it', await page.evaluate(() => __t.FP.v.size === 0));
+  await T.level('c'); await T.quiet(); r0 = (await T.S()).r;
   await page.evaluate(id => __midi.unplug(id), k1); await T.until(() => __t.USB.length === 0);
   const k3 = await page.evaluate(() => __midi.plug('Casio USB-MIDI')); await T.until(() => __t.USB.length === 1);
   await page.click('#inb'); await T.until(() => document.querySelector('#ip').open);
@@ -350,6 +386,11 @@ async function phone(browser, url) {
   check('phone: the play bar is not pushed off the side', bar);
   await page.click('#inb'); await T.until(() => document.querySelector('#ip').open); await T.shot('phone-panel');
   check('phone: the panel fits and scrolls', await page.evaluate(() => { const r = document.querySelector('#ip').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1; }));
+  await page.click('#ipx'); await page.click('#back'); await T.until(() => __t.SCREEN === 'map');
+  await page.click('#goJam'); await T.until(() => __t.G && __t.G.free);
+  for (const m of [48, 52, 55, 60, 64, 67, 72, 76, 79]) { const b = await page.locator(`#kb [data-m="${m}"]`).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.85); await sleep(160); }
+  await sleep(400); await T.shot('phone-free');
+  check('phone: free play shows 32 keys, the staff and its buttons on screen', await page.evaluate(() => document.querySelectorAll('#kb [data-m]').length === 32) && await fits('#fpsvg') && await fits('#fped') && await fits('#kb [data-m="79"]'));
   check('phone: no script errors', T.errs.length === 0, T.errs.slice(0, 4).join(' | '));
   await T.ctx.close();
 }

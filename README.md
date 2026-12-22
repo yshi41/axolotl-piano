@@ -42,11 +42,21 @@ The microphone needs the game's own web address. Inside a Claude artifact the mi
 Plug it in, tap **Real piano**, then **Connect a USB keyboard**. Chrome and Edge ask once for permission. No driver is needed: Windows, macOS, ChromeOS and Android handle a standard USB-MIDI keyboard themselves.
 
 - **Yamaha P71** (the same piano as the P-45): shows up as "Digital Piano". It has its own speakers, so the game stays silent when a key is pressed.
-- **M-Audio Keystation Mini 32 MK3**: makes no sound of its own, so the game plays each note. Its two upper octaves line up with the keys in the picture. Its OCTAVE buttons move every key without telling the computer; the game follows from the keys it sees, and "Find its first key" (press the far-left key) makes it exact.
+- **M-Audio Keystation Mini 32 MK3**: 32 keys, C3 (the C below middle C) to G5 at its usual octave. It makes no sound of its own, so the game plays each note. In a level its first two octaves, C to C, line up with the keys in the picture. Its OCTAVE buttons move every key without telling the computer; the game follows from the keys it sees, and "Find its first key" (press the far-left key) makes it exact.
 - Any other USB-MIDI keyboard works; the panel asks once whether it makes its own sound.
 - iPhone, iPad and Safari cannot reach a USB keyboard from a web page. Use the microphone there.
 
 While a USB keyboard is being played the microphone is ignored, so a digital piano's speakers are not counted twice.
+
+## Free play
+
+**Free play** on the map is a plain piano: no questions.
+
+- The keyboard in the picture has 32 keys, C3 to G5, like the Keystation. With the Keystation plugged in it shows the keys where they really are and moves when its OCTAVE buttons are pressed (as soon as a key outside the old range is played).
+- A note rings for as long as its key is held (on the screen, the computer keyboard or a USB keyboard) and dies away like a piano string.
+- Sustain: the **Sustain** button, the space bar, or a sustain pedal on the USB keyboard keep notes ringing after the keys are let go.
+- Chords: keys pressed together sound together, sit in one column on the staff, and are named when they are a common chord (major, minor, diminished, augmented, sus, sevenths).
+- Everything played runs along a grand staff, newest on the right; notes from middle C up are on the treble staff.
 
 ## How the ear works
 
