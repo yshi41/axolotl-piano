@@ -60,7 +60,35 @@ While a USB keyboard is being played the microphone is ignored, so a digital pia
 - Each note rises out of its key as a glowing bar in the letter's own colour (C red, round the colour wheel to B), with the note's name inside (hidden with "Hide letters"). The bar grows while the key is held and floats away when it is let go. Notes on the staff are drawn solid and crisp, without glow. Every key throws sparks and a ring of light, harder when played harder on a USB keyboard. A named chord flares and chimes softly two octaves up. The notes ring in a small hall. A combo counter runs while the notes keep coming, and every 50 notes brings a sparkle run and fireworks. With "reduce motion" switched on in the device, the sparks and fireworks stay off.
 
 - **Record**: press Record, play, press Stop recording. The song is kept on this device for that player (up to 24 songs; they do not go to the save service). **Songs → My songs** plays them back or deletes them.
-- **Songs** is also a shelf of 26 songs, each with **Listen** (it plays itself on the keys) and **Play along** (the next key glows and waits; the right letter in any octave counts). Fun songs: traditional and folk tunes (Twinkle Twinkle, Jingle Bells, When the Saints, Old MacDonald...) and three tunes written for Piano Pond (Axolotl Boogie, Bubble Pop, Neon Pond Parade). Classical: Beethoven, Mozart, Petzold, Brahms, Grieg, Offenbach, Vivaldi, Haydn. Every tune is in the public domain, and all fit the 32 keys C3 to G5. They are written as text in `TUNE_SRC` in `index.html`; the format is explained above it.
+- **Songs** is also a shelf of songs, each with **Listen** (it plays itself on the keys), **Play along** (the next key glows and waits; the right letter in any octave counts; where a step has several keys, each of its letters must be played) and **Learn** (below).
+  - Holiday songs, each in three versions, **Easy** (the tune alone, a little slower), **Medium** (with one left-hand note on each chord) and **Hard** (with left-hand chords): Jingle Bells, Deck the Halls, We Wish You a Merry Christmas, Silent Night, Good King Wenceslas, O Come All Ye Faithful (first half), Auld Lang Syne.
+  - Fun songs: traditional and folk tunes (Twinkle Twinkle, When the Saints, Old MacDonald...) and three tunes written for Piano Pond (Axolotl Boogie, Bubble Pop, Neon Pond Parade).
+  - Pop songs written for Piano Pond, in the same three versions: Glow Stick Party, Rocket Skates, Starlight Tonight. Real pop songs are left out: their tunes are under copyright and this repo is public.
+  - Classical: Beethoven, Mozart, Petzold, Brahms, Grieg, Offenbach, Vivaldi, Haydn.
+  - Every tune is in the public domain or written for Piano Pond, and all fit the 32 keys C3 to G5 (left hand C3 to B3, under the tune). They are written as text in `TUNE_SRC` and `ARR` in `index.html`; the format is explained above them.
+- **Learn** teaches a song the way a piano teacher teaches sight reading (below). Stars and how well each song is kept in time are kept per player on this device (`apond.learn.<player>`) and shown on the shelf.
+- **Sight-reading drill** (top of the shelf): four fresh bars each day, made only from notes the child already knows, ending on a landmark note. It is scored on keeping going, not on every note. 85% opens the next set of notes, from Middle C outward (`apond.drill.<player>`).
+
+## Learning to read music (Learn, Play along, drills)
+
+While a song is being learned or played along, the music is shown as a page, like a real book:
+
+- **A page, not a ticker.** Whole bars sit still on the staff, with a moving cursor, and the next bar shows faded so the eyes can read ahead. Notes never appear at the right-hand edge as they are played.
+- **Falling notes.** Each note falls from the staff down to its key in time with the beat, so the child sees where the note on the page lives on the keyboard.
+- **Landmark notes.** Middle C, treble G and bass F have gold rings and lines. Between notes a small hint says step, skip or leap, so the child reads by distance from a landmark instead of naming every note.
+- **Helpers fade.** For the first songs every note has its letter; after three songs learned only the landmarks do; after eight none do.
+- **Fingering** (button): finger numbers over the notes, 1 for the thumb.
+- **Accents and trills** are marked: `>` for an accented (louder) note and `tr` for a trill, and they are played that way.
+- **Speed** (button): the song's tempo has an Italian name, from Largo (very slow, 50 beats a minute) through Adagio, Andante, Moderato, Allegretto, Allegro and Vivace to Presto (180), and any song can be slowed to a slower one for a beginner.
+
+Learn goes part by part (a part ends at a rest or a long note, three to eight notes):
+
+1. **Listen**: the game plays the part while the cursor moves.
+2. **Tap**: rhythm before pitch. The child taps the beat of the part (any key or the space bar), after "Get ready" and a bar of count-in. **Skip** passes this step.
+3. **Guided**: the keys glow; nothing is timed.
+4. **On your own**: a key glows only after a wrong note or a 4.5 s pause.
+
+Then the whole song by itself, still untimed (no help 3 stars, a little 2, more 1), and finally **in time**: the whole song with the beat, scored on keeping going rather than on every note (♪ on the shelf at 70% or better). **Hear it** plays the current part again.
 
 ## The neon look
 
@@ -73,7 +101,7 @@ Only two kinds of level run against the clock, and both give a child time before
 - **Tap the rhythm**: after Start (or Listen), "Get ready…" for 2.5 seconds, then two bars of count-in in big numbers ("1 · 2 ·", then "1 2 3 4") with the drum pulsing and the first note glowing, then "Tap!". The first note comes about 9 seconds after Start, at about 70 beats a minute. A first tap up to 0.7 s late is forgiven: the rest of the rhythm is judged from where the child came in. The numbers are `RDY`, `CIN`, `SPB` and `LATE` in `index.html`.
 - **Bubble levels**: each bubble waits at the top, glowing, before it starts to sink (2.2 s for the first bubble of a level, 1.4 s after that; `CATCH_WAIT`). A key played while it waits already counts.
 
-Everything else waits for the child: quizzes, finding keys, scales and songs, and Play along on the Songs shelf (the next key glows until it is played). Listen on the Songs shelf starts after a short pause.
+Everything else waits for the child: quizzes, finding keys, scales and songs, and Play along and most of Learn on the Songs shelf (the next key glows until it is played). The timed parts of Learn (the tap step, the last "in time" play-through and the drills) start with "Get ready" and a bar of count-in, and can be slowed with Speed. Listen on the Songs shelf starts after a short pause.
 
 ## How the ear works
 
