@@ -330,8 +330,8 @@ async function main(browser, url) {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.85); await page.mouse.down(); await sleep(700);
   const held = await page.evaluate(() => __t.FP.v.has(50) && __t.FP.v.get(50).end > __t.AC.currentTime); await page.mouse.up(); await sleep(150);
   check('a key in the picture rings while the finger stays on it', held && await page.evaluate(() => !__t.FP.v.has(50)));
-  await page.click('#fped'); await page.keyboard.down('s'); await sleep(100); await page.keyboard.up('s'); await sleep(200);      /* s is the second key (D3) */
-  check('the Sustain button keeps a note ringing after it is let go', await page.evaluate(() => __t.FP.v.has(50)));
+  await page.click('#fped'); await page.keyboard.down('s'); await sleep(100); await page.keyboard.up('s'); await sleep(200);      /* s is the second key from Middle C (D4) */
+  check('the Sustain button keeps a note ringing after it is let go', await page.evaluate(() => __t.FP.v.has(62)));
   await page.click('#fped'); await sleep(100); check('and turning it off stops it', await page.evaluate(() => __t.FP.v.size === 0));
   /* note names in the bars; crisp notes on the staff */
   await send([0x90, 61, 80]); await sleep(250); await send([0x80, 61, 0]);
@@ -536,6 +536,10 @@ async function main(browser, url) {
   check('a wrong key is marked on the music, with the key played, and the music stays on that note', nl1.i === 0 && nl1.rwr === 1 && nl1.rpt.some(t => /^✗ [A-G]/.test(t)) && nl1.st === 'notes', JSON.stringify(nl1));
   for (const m of nl_w0) await nl_key(m); const nl2 = await nl_look();
   check('the right key clears the mark and moves on', nl2.i === 1 && nl2.rwr === 0 && nl2.cur === nl2.k0 && /That's it/.test(nl2.raw), JSON.stringify(nl2));
+  const nl_tap = i => page.evaluate(i => { const k = __t.NL.ks[i], b = __t.NL.o.pg.its[k].b, g = [...document.querySelectorAll('#fpsvg .it')].find(e => Math.abs(+e.dataset.b - b) < 1e-6); g?.querySelector('.nh')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); return !!g; }, i);
+  await page.keyboard.press('ArrowRight'); const nv1 = await nl_look(); await page.keyboard.press('ArrowLeft'); const nv2 = await nl_look(); const nv3t = await nl_tap(3); const nv3 = await nl_look();
+  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); const nv4 = await nl_look();
+  check('moving around the song: the arrow keys and tapping a note in the music move the cursor there, without playing', nv1.i === 2 && nv1.cur === nv1.k0 && nv2.i === 1 && nv3t && nv3.i === 3 && nv3.cur === nv3.k0 && nv4.i === 1 && nv4.st === 'notes', JSON.stringify([nv1.i, nv2.i, nv3.i, nv4.i]));
   for (let q = 0; q < 200 && (await page.evaluate(() => __t.NL.st)) === 'notes'; q++) for (const m of await nl_want()) await nl_key(m);
   const nl3 = await nl_look(), nl3s = await page.evaluate(() => __t.nlGet().buns);
   check('the whole song with one slip is over 90%: notes mastered (★), and the tempo step is next', nl3.N >= 10 && nl3.st === 'ndone' && nl3s.n >= 90 && !nl3.next[0] && /Tempo/.test(nl3.next[1]) && !nl3.again[0] && /Notes again/.test(nl3.again[1]) && /Notes mastered/.test(nl3.raw), JSON.stringify([nl3, nl3s]));
@@ -550,6 +554,8 @@ async function main(browser, url) {
     if (r.on !== r.n) { check('every note right and on time is judged so', false, JSON.stringify(r)); break; } await page.click('#fnext'); await sleep(100); if (r.fin) break; await nl_play(); }
   const nl5 = await nl_look(), nl5s = await page.evaluate(() => __t.nlGet().buns);
   check('played in time to the end: tempo mastered (★★), kept for this player', nl5.st === 'tdone' && nl5s.t >= 90 && /Tempo mastered/.test(nl5.raw) && !nl5.force && nl5.next[0] && !nl5.again[0], JSON.stringify([nl5, nl5s]));
+  await nl_tap(2); const nv5 = await nl_look();
+  check('after a step, tapping a note goes back to the notes step on that note', nv5.st === 'notes' && nv5.i === 2 && nv5.cur === nv5.k0 && /Back to the notes/.test(nv5.raw), JSON.stringify(nv5));
   await page.click('#fsong'); await sleep(100); await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   const nl6 = await page.evaluate(() => ({ star: document.querySelector('#spb [data-id="buns"]').closest('.sg').querySelector('.lst')?.textContent, nl: __t.NL.o, lit: document.querySelectorAll('#kb .insong').length }));
   check('the shelf shows ★★ for it; Stop song put the lit keys back', /★★/.test(nl6.star) && !nl6.nl && !nl6.lit, JSON.stringify(nl6));
@@ -570,8 +576,8 @@ async function main(browser, url) {
   check('1.1 starts with flash cards: one note on the staff, the two landmark keys lit', sr1.id === '1.1' && sr1.kind === 'flash' && sr1.st === 'card' && sr1.nh === 1 && sr1.lit.sort().join() === '60,67' && /note 1 of 10/.test(sr1.p), JSON.stringify(sr1));
   const sr_w = sr1.want, sr_x = sr_w === 60 ? 67 : 60; await nl_key(sr_x); const sr2 = await sr_look();
   check('a wrong key: a red ring, and the key played drawn as a faded red note; no glow yet', sr2.st === 'card' && sr2.rwr === 1 && sr2.gh === 1 && !sr2.glow.length, JSON.stringify(sr2));
-  await nl_key(sr_x); const sr3 = await sr_look();
-  check('a second miss makes the right key glow', sr3.glow.join() === String(sr_w), JSON.stringify(sr3));
+  await nl_key(sr_w + 12); const sr3 = await sr_look();
+  check('the right letter in the wrong octave says so, and the right key glows', sr3.glow.join() === String(sr_w) && /Right letter, wrong octave! .* too high: play the [CG] lower down/.test(sr3.raw), JSON.stringify(sr3));
   await nl_key(sr_w); const sr4 = await sr_look();
   check('the right key turns the note green, with a chime, then the next card', sr4.st === 'shown' && sr4.gr === 1 && !sr4.glow.length, JSON.stringify(sr4));
   const sr_cards = async () => { for (let q = 0; q < 300; q++) { const s = await sr_look(); if (s.st === 'done') return s; if (s.st === 'card') await nl_key(s.want); await sleep(120); } return sr_look(); };
