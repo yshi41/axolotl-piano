@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- the page, served from this folder with a small window into the game for the test ---------- */
 const ANCHOR = 'window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});';
-const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge,SM,PN};';
+const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge,SM,PN,NL,MT,nlGet};';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -348,6 +348,10 @@ async function main(browser, url) {
   let rec = await recs();
   check('Stop recording keeps the song on this device, for this player', rec.length === 1 && rec[0].n === 'My song 1' && rec[0].ev.filter(e => e[1] === 'd').map(e => e[2]).join() === '60,64,67' && rec[0].ev.filter(e => e[1] === 'u').length === 3 && !(await page.evaluate(() => __t.RC.on)), JSON.stringify(rec).slice(0, 300));
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  const pare = await page.evaluate(() => ({ along: document.querySelectorAll('#spb [data-a="along"]').length, casc: document.querySelectorAll('#spb [data-a="learnc"]').length, learn: document.querySelectorAll('#spb [data-a="learn"]').length, btns: [...document.querySelector('#spb [data-id="star"]').closest('.sg').querySelectorAll('button[data-a]')].map(b => b.textContent) }));
+  check('the shelf is pared down: Listen, Learn, Recital, Sheet music (Play along and the cascading learn mode are off)', !pare.along && !pare.casc && pare.learn >= 45 && pare.btns.join('|') === '▶ Listen|Learn|Recital|Sheet music', JSON.stringify(pare));
+  await page.evaluate(() => { window.PP_OLDMODES = true; });   /* the older modes stay in the code; the checks below still try them */
+  await page.click('#spx'); await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   const shelf = await page.evaluate(() => ({ mine: document.querySelectorAll('#spb [data-a="mine"]').length, along: document.querySelectorAll('#spb [data-a="along"]').length, n: __t.TUNES.length, fit: __t.TUNES.every(o => o.min >= 48 && o.max <= 79), fun: __t.TUNES.filter(o => o.k === 'fun').length, cl: __t.TUNES.filter(o => o.k === 'classic').length, rows: __t.TUNES.filter(o => (o.lv || 1) === 1).length, hol: __t.TUNES.filter(o => o.k === 'holiday' && o.lv === 1).length, pop: __t.TUNES.filter(o => o.k === 'pop' && o.lv === 1).length, three: __t.TUNES.filter(o => o.g).every(o => [1, 2, 3].every(l => __t.TUNES.some(x => x.g === o.g && x.lv === l))), learn: document.querySelectorAll('#spb [data-a="learn"]').length }));
   check('Songs shows my song, and a shelf of fun and classical songs that fit the 32 keys', shelf.mine === 1 && shelf.along === shelf.rows && shelf.learn === shelf.rows && shelf.n >= 50 && shelf.fun >= 8 && shelf.cl >= 8 && shelf.hol >= 6 && shelf.pop >= 3 && shelf.three && shelf.fit, JSON.stringify(shelf));
   const n0 = await page.evaluate(() => ({ cols: __t.FP.n, total: __t.NE.total }));
@@ -389,7 +393,7 @@ async function main(browser, url) {
   /* learn a song: part by part: listen, tap the rhythm, with the glow, by yourself; then the whole song, then in time */
   const sched = (ms) => page.evaluate(([id, ms]) => { const w = __t.LRN.win, its = __t.LRN.o.pg.its, AC = __t.AC; w.ks.filter(k => its[k].ms.length).forEach((k, q) => { const t = w.t0 + its[k].b * w.spb, m = ms ? ms[q] : 64; setTimeout(() => { __midi.send(id, [0x90, m, 80]); setTimeout(() => __midi.send(id, [0x80, m, 0]), 90); }, Math.max(0, (t - AC.currentTime) * 1000 + 15)); }); }, [k1, ms]);
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
-  await page.click('#spb [data-a="learn"][data-id="buns"]');
+  await page.click('#spb [data-a="learnc"][data-id="buns"]');
   const l0 = await page.evaluate(() => ({ n: __t.LRN.ph.length, st: __t.LRN.st, p: document.querySelector('#fwp').textContent, hear: !document.querySelector('#fhear').hidden, its: document.querySelectorAll('#fpn .it').length, cur: !!document.querySelector('#pgcur') }));
   check('Learn splits the song into parts, shows the page of music, and plays part 1 first', l0.n === 4 && l0.st === 'listen' && /part 1 of 4/.test(l0.p) && l0.hear && l0.its >= 6, JSON.stringify(l0));
   const heard = await T.until(() => __t.PB.ev && __t.FP.n > 0 && !!__t.PG.tl, 4000);
@@ -519,6 +523,41 @@ async function main(browser, url) {
   await page.setViewportSize({ width: 1180, height: 760 }); await sleep(200);
   await page.click('#fsong'); await sleep(100);
   const sm5 = await page.evaluate(() => ({ o: __t.SM.o, pg: __t.PG.o, b: document.querySelector('#fsback').hidden && document.querySelector('#fsnext').hidden, p: document.querySelector('#fwp').textContent }));
+  /* Learn: two lines of music, only the song's keys lit; the notes first (the music waits, a wrong key is marked), then the tempo with the metronome */
+  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await page.click('#spb [data-a="learn"][data-id="buns"]'); await sleep(200);
+  const nl_look = () => page.evaluate(() => ({ st: __t.NL.st, i: __t.NL.i, N: __t.NL.ks.length, o: __t.NL.o?.id, cur: __t.PG.cur, k0: __t.NL.ks[__t.NL.i], sys: document.querySelectorAll('#fpsvg .sys').length, n: __t.NL.lay?.n, ln: __t.NL.lay?.lines.length, rwr: document.querySelectorAll('#fpsvg .rwr').length, rpt: [...document.querySelectorAll('#fpsvg .rpt')].map(e => e.textContent), lit: document.querySelectorAll('#kb .insong').length, glow: document.querySelectorAll('#kb .next').length,
+    want: __t.NL.o ? new Set(__t.NL.ks.flatMap(k => [...__t.NL.o.st[k].ms, ...(__t.NL.o.st[k].lh || [])])).size : 0, p: document.querySelector('#fwp').textContent, next: [document.querySelector('#fnext').hidden, document.querySelector('#fnext').textContent], again: [document.querySelector('#fagain').hidden, document.querySelector('#fagain').textContent], raw: __t.RAW, force: __t.MT.force }));
+  const nl0 = await nl_look();
+  check("Learn: the music two lines at a time, only the song's keys lit and none glowing; step 1 is the notes", nl0.o === 'buns' && nl0.st === 'notes' && nl0.n === 2 && nl0.sys === Math.min(2, nl0.ln) && nl0.cur === nl0.k0 && nl0.lit === nl0.want && nl0.lit > 0 && !nl0.glow && /step 1: notes · 1 of/.test(nl0.p), JSON.stringify(nl0));
+  const nl_key = async m => { await send([0x90, m, 80]); await sleep(50); await send([0x80, m, 0]); await sleep(50); };
+  const nl_want = () => page.evaluate(() => { const x = __t.NL.o.st[__t.NL.ks[__t.NL.i]]; return [...x.ms, ...(x.lh || [])]; });
+  const nl_w0 = await nl_want(); await nl_key(nl_w0[0] + 2); const nl1 = await nl_look();
+  check('a wrong key is marked on the music, with the key played, and the music stays on that note', nl1.i === 0 && nl1.rwr === 1 && nl1.rpt.some(t => /^✗ [A-G]/.test(t)) && nl1.st === 'notes', JSON.stringify(nl1));
+  for (const m of nl_w0) await nl_key(m); const nl2 = await nl_look();
+  check('the right key clears the mark and moves on', nl2.i === 1 && nl2.rwr === 0 && nl2.cur === nl2.k0 && /That's it/.test(nl2.raw), JSON.stringify(nl2));
+  for (let q = 0; q < 200 && (await page.evaluate(() => __t.NL.st)) === 'notes'; q++) for (const m of await nl_want()) await nl_key(m);
+  const nl3 = await nl_look(), nl3s = await page.evaluate(() => __t.nlGet().buns);
+  check('the whole song with one slip is over 90%: notes mastered (★), and the tempo step is next', nl3.N >= 10 && nl3.st === 'ndone' && nl3s.n >= 90 && !nl3.next[0] && /Tempo/.test(nl3.next[1]) && !nl3.again[0] && /Notes again/.test(nl3.again[1]) && /Notes mastered/.test(nl3.raw), JSON.stringify([nl3, nl3s]));
+  const nl_play = () => page.evaluate(([id]) => { const w = __t.NL.win, its = __t.NL.o.pg.its, AC = __t.AC; w.ks.forEach(k => { const ms = [...its[k].ms, ...its[k].lh], t = w.start + (its[k].b - w.s0) * w.spb;
+    setTimeout(() => { ms.forEach(m => __midi.send(id, [0x90, m, 80])); setTimeout(() => ms.forEach(m => __midi.send(id, [0x80, m, 0])), 90); }, Math.max(0, (t - AC.currentTime) * 1000 + 15)); }); return w.ks.length; }, [k1]);
+  await page.click('#fnext'); await sleep(100); const nl4 = await nl_look();
+  check('step 2, the tempo: the metronome comes on by itself, a count-in, two lines at a time', nl4.st === 'tplay' && nl4.force && nl4.sys === Math.min(2, nl4.ln) && /step 2: tempo/.test(nl4.p) && nl4.next[0] && nl4.again[0], JSON.stringify(nl4));
+  await nl_play(); await T.until(() => __t.NL.st === 'tplay' && __t.AC.currentTime > __t.NL.win.start + __t.NL.win.spb, 10000);
+  const nl_cur = await page.evaluate(() => { const r = document.querySelector('#nlcur'); return r && !r.hasAttribute('display') && +r.getAttribute('x') > 0; });
+  check('while the lines are played, a cursor moves with the beat', nl_cur);
+  for (let q = 0; q < 12; q++) { await T.until(() => __t.NL.st === 'trep', 30000); const r = await page.evaluate(() => { const r = __t.NL.res[__t.NL.L]; return { on: r.on, n: r.nE, fin: /Finish/.test(document.querySelector('#fnext').textContent) }; });
+    if (r.on !== r.n) { check('every note right and on time is judged so', false, JSON.stringify(r)); break; } await page.click('#fnext'); await sleep(100); if (r.fin) break; await nl_play(); }
+  const nl5 = await nl_look(), nl5s = await page.evaluate(() => __t.nlGet().buns);
+  check('played in time to the end: tempo mastered (★★), kept for this player', nl5.st === 'tdone' && nl5s.t >= 90 && /Tempo mastered/.test(nl5.raw) && !nl5.force && nl5.next[0] && !nl5.again[0], JSON.stringify([nl5, nl5s]));
+  await page.click('#fsong'); await sleep(100); await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  const nl6 = await page.evaluate(() => ({ star: document.querySelector('#spb [data-id="buns"]').closest('.sg').querySelector('.lst')?.textContent, nl: __t.NL.o, lit: document.querySelectorAll('#kb .insong').length }));
+  check('the shelf shows ★★ for it; Stop song put the lit keys back', /★★/.test(nl6.star) && !nl6.nl && !nl6.lit, JSON.stringify(nl6));
+  await page.click('#spx'); await sleep(100);
+  /* the metronome */
+  await page.click('#fmet'); const mt0 = await page.evaluate(() => ({ on: __t.MT.on, k: __t.MT.k, p: document.querySelector('#fmet').getAttribute('aria-pressed') })); await sleep(1600);
+  const mt1 = await page.evaluate(() => __t.MT.k); await page.click('#fmet'); const mt2 = await page.evaluate(() => ({ on: __t.MT.on, k: __t.MT.k })); await sleep(700); const mt3 = await page.evaluate(() => __t.MT.k);
+  check('Metronome: on, it ticks at the speed (about 2 beats in 1.6 s at 100); off, it stops', mt0.on && mt0.p === 'true' && mt1 - mt0.k >= 2 && mt1 - mt0.k <= 4 && !mt2.on && mt3 === mt2.k, JSON.stringify([mt0, mt1, mt2, mt3]));
   check('Stop song puts the music away', !sm5.o && !sm5.pg && sm5.b && sm5.p === '' && await page.evaluate(() => !!document.querySelector('#fpn') && !document.body.classList.contains('smv')), JSON.stringify(sm5));
   /* the real piano sound: recordings, kept as a choice on this device */
   await page.click('#fsnd'); await T.until(() => __t.PN.buf.size >= 15, 15000);
