@@ -431,15 +431,19 @@ async function main(browser, url) {
   const dr1 = await page.evaluate(() => ({ raw: __t.RAW, dr: JSON.parse(localStorage.getItem('apond.drill.' + __t.P.id) || '{}') }));
   check('kept going all the way: new notes are unlocked', /kept going for 100%/.test(dr1.raw) && dr1.dr.tier === 1 && dr1.dr.n === 1 && /New notes/.test(dr1.raw), JSON.stringify(dr1));
   /* speed by name, fingering, accents and trills */
-  await page.click('#ftempo');
+  const slide = (v, done = true) => page.evaluate(([v, done]) => { const r = document.querySelector('#fspd'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); if (done) r.dispatchEvent(new Event('change', { bubbles: true })); }, [v, done]);
+  check('Speed is a slider, named Largo to Presto, starting as written', await page.evaluate(() => { const r = document.querySelector('#fspd'); return r && r.type === 'range' && +r.min <= 50 && +r.max >= 180 && document.querySelectorAll('#tmarks option').length === 8 && /As written/.test(document.querySelector('#ftempo').textContent) && document.querySelector('#fspdr').hidden; }));
+  await slide(150, false); const sp150 = await page.evaluate(() => document.querySelector('#ftempo').textContent);
+  await slide(52);
   const sp = await page.evaluate(() => document.querySelector('#ftempo').textContent);
+  check('sliding names the speed as it goes, and clicks onto a name near one', /Vivace 150/.test(sp150) && /Largo 50/.test(sp) && !(await page.evaluate(() => document.querySelector('#fspdr').hidden)), sp150 + ' / ' + sp);
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   await page.click('#spb [data-a="listen"][data-id="ode"]'); await sleep(300);
   const spb = await page.evaluate(() => __t.PG.tl?.spb);
   check('Speed: Largo plays a song at 50 beats a minute, with the notes falling in time', /Largo/.test(sp) && Math.abs(spb - 1.2) < .01, `${sp} ${spb}`);
   await page.click('#fsong'); await sleep(100);
-  for (let q = 0; q < 8; q++) await page.click('#ftempo');
-  check('and round again to the speed as written', /As written/.test(await page.textContent('#ftempo')));
+  await page.click('#fspdr');
+  check('As written puts the song back to its own speed', /As written/.test(await page.textContent('#ftempo')) && await page.evaluate(() => document.querySelector('#fspdr').hidden));
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   await page.click('#spb [data-a="along"][data-id="mozart"]');
   const pg1 = await page.evaluate(() => ({ ac: document.querySelectorAll('#fpn .ac').length, fg: document.querySelectorAll('#fpn .fg').length, its: document.querySelectorAll('#fpn .it').length, la: document.querySelectorAll('#fpn .it.la').length, dy: [...document.querySelectorAll('#fpn .dy')].map(e => e.textContent).join(' '), dyw: document.querySelector('#fpn .dyw')?.textContent }));
@@ -492,22 +496,30 @@ async function main(browser, url) {
   /* sheet music: just the music, no cursor and no marks; the page turns at the end of a line, or with Back / Next line */
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   const sm_shelf = await page.evaluate(() => document.querySelectorAll('#spb [data-a="sheet"]').length);
-  await page.click('#spb [data-a="sheet"][data-id="star"]');
-  const sm_play = (which) => page.evaluate(([id, which]) => new Promise(res => { const P_ = __t.SM.o.pg, [s0, s1] = P_.lines[__t.SM.L], its = P_.its.filter(i => i.b >= s0 - 1e-6 && i.b < s1 - 1e-6 && i.ms.length), list = which === 'last' ? [its.at(-1)] : its; let q = 0;
+  const kf = await page.evaluate(() => { const ls = [...document.querySelectorAll('#spb .kfit')]; __t.TUNES.push({ id: 'qa88', k: 'fun', t: 'Wide test', by: 'test', bpm: 100, st: [], min: 36, max: 84 }); document.querySelector('#fsong').click(); document.querySelector('#fsong').click();
+    const wide = [...document.querySelectorAll('#spb .kfit')].find(e => e.closest('.sg').textContent.includes('Wide test')); __t.TUNES.pop(); document.querySelector('#fsong').click(); document.querySelector('#fsong').click();
+    return { n: ls.length, all32: ls.every(e => /^32 keys · [A-G][#♯]?\d–[A-G][#♯]?\d$/.test(e.textContent)), lv: [...document.querySelectorAll('#spb button.lv')].every(b => /fits the 32-key keyboard/.test(b.title)), wide: wide?.textContent, wcls: wide?.className, left: document.querySelectorAll('#spb .kfit').length, open: document.querySelector('#sp').open }; });
+  check('every song says which keyboard it fits: all of them the 32 keys (C3 to G5), and a song wider than that says 88 keys', kf.n === sm_shelf && kf.all32 && kf.lv && /^88 keys · C2–C6 · needs a full piano$/.test(kf.wide) && /full/.test(kf.wcls) && kf.left === kf.n && kf.open, JSON.stringify(kf));
+  await page.click('#spb [data-a="sheet"][data-id="green"]');
+  const sm_play = (which) => page.evaluate(([id, which]) => new Promise(res => { const P_ = __t.SM.o.pg, y = __t.SM.lay, s0 = y.lines[__t.SM.L][0], s1 = y.lines[Math.min(y.lines.length, __t.SM.L + y.n) - 1][1], its = P_.its.filter(i => i.b >= s0 - 1e-6 && i.b < s1 - 1e-6 && i.ms.length), list = which === 'last' ? [its.at(-1)] : its; let q = 0;
     const go = () => { if (q >= list.length) return setTimeout(() => res(list.length), 600); const m = list[q++].ms[0]; __midi.send(id, [0x90, m, 80]); setTimeout(() => { __midi.send(id, [0x80, m, 0]); setTimeout(go, 60); }, 60); }; go(); }), [k1, which]);
-  const sm_look = () => page.evaluate(() => ({ L: __t.SM.L, ln: __t.PG.ln, o: __t.SM.o?.id, its: document.querySelectorAll('#fpn .it').length, cur: !!document.querySelector('#pgcur'), marks: document.querySelectorAll('#fpn .rwr,#fpn .rmr,#fpn .rpt').length, rep: !!__t.PG.rep, tl: !!__t.PG.tl,
+  const sm_look = () => page.evaluate(() => ({ L: __t.SM.L, ln: __t.PG.ln, n: __t.SM.lay?.n, nl: __t.SM.lay?.lines.length, W: __t.SM.lay?.W, sys: document.querySelectorAll('#fpsvg .sys').length, its: document.querySelectorAll('#fpsvg .it').length, cur: !!document.querySelector('#pgcur'), marks: document.querySelectorAll('#fpsvg .rwr,#fpsvg .rmr,#fpsvg .rpt').length, o: __t.SM.o?.id, rep: !!__t.PG.rep, tl: !!__t.PG.tl,
     back: [document.querySelector('#fsback').hidden, document.querySelector('#fsback').disabled], next: document.querySelector('#fsnext').hidden, p: document.querySelector('#fwp').textContent, stop: document.querySelector('#fsong').textContent }));
   const sm0 = await sm_look();
-  check('Sheet music: every song has it; the music shows, line 1, with no cursor and no marks', sm_shelf >= 45 && sm0.o === 'star' && sm0.L === 0 && sm0.ln === 0 && sm0.its >= 4 && !sm0.cur && !sm0.marks && !sm0.tl && !sm0.back[0] && sm0.back[1] && !sm0.next && /^Sheet music · Twinkle.*line 1 of/.test(sm0.p) && /Stop/.test(sm0.stop), JSON.stringify([sm_shelf, sm0]));
+  check('Sheet music: every song has it; the music shows, page 1, with no cursor and no marks', sm_shelf >= 45 && sm0.o === 'green' && sm0.L === 0 && sm0.its >= 8 && !sm0.cur && !sm0.marks && !sm0.tl && !sm0.back[0] && sm0.back[1] && !sm0.next && /^Sheet music · Greensleeves · page 1 of/.test(sm0.p) && /Stop/.test(sm0.stop), JSON.stringify([sm_shelf, sm0]));
+  check('the page is as wide as the screen allows, with whole lines stacked: more than the old two bars a line', sm0.W > 900 && sm0.sys === sm0.n && sm0.nl >= 3 * sm0.n && sm0.nl < 15, JSON.stringify(sm0));
   await sm_play('all'); const sm1 = await sm_look();
-  check('playing to the end of the line turns the page, still with no marks', sm1.L === 1 && sm1.ln === 1 && !sm1.cur && !sm1.marks && !sm1.rep && /line 2 of/.test(sm1.p) && !sm1.back[1], JSON.stringify(sm1));
+  check('playing to the end of the page turns it, still with no marks', sm1.L === sm0.n && !sm1.cur && !sm1.marks && !sm1.rep && /page 2 of/.test(sm1.p) && !sm1.back[1], JSON.stringify(sm1));
   await sm_play('last'); const sm2 = await sm_look();
-  check('one note on its own does not turn it', sm2.L === 1, JSON.stringify(sm2));
+  check('one note on its own does not turn it', sm2.L === sm0.n, JSON.stringify(sm2));
   await page.click('#fsback'); const sm3 = await sm_look(); await page.click('#fsnext'); await page.click('#fsnext'); const sm4 = await sm_look();
-  check('Back and Next line turn the page by hand', sm3.L === 0 && sm3.ln === 0 && sm4.L === 2 && sm4.ln === 2, JSON.stringify([sm3.L, sm4.L]));
+  check('Back and Next page turn the page by hand', sm3.L === 0 && sm3.ln === 0 && sm4.L === 2 * sm0.n && /page 3 of/.test(sm4.p), JSON.stringify([sm3.L, sm4.L, sm4.p]));
+  await page.setViewportSize({ width: 1180, height: 1000 }); await sleep(300); const sm4b = await sm_look();
+  check('a taller window shows more lines on the page, keeping the place', sm4b.n > sm0.n && sm4b.sys === sm4b.n && sm4b.L <= sm4.L, JSON.stringify([sm0.n, sm4b.n, sm4b.L]));
+  await page.setViewportSize({ width: 1180, height: 760 }); await sleep(200);
   await page.click('#fsong'); await sleep(100);
   const sm5 = await page.evaluate(() => ({ o: __t.SM.o, pg: __t.PG.o, b: document.querySelector('#fsback').hidden && document.querySelector('#fsnext').hidden, p: document.querySelector('#fwp').textContent }));
-  check('Stop song puts the music away', !sm5.o && !sm5.pg && sm5.b && sm5.p === '', JSON.stringify(sm5));
+  check('Stop song puts the music away', !sm5.o && !sm5.pg && sm5.b && sm5.p === '' && await page.evaluate(() => !!document.querySelector('#fpn') && !document.body.classList.contains('smv')), JSON.stringify(sm5));
   /* the real piano sound: recordings, kept as a choice on this device */
   await page.click('#fsnd'); await T.until(() => __t.PN.buf.size >= 15, 15000);
   const pn1 = await page.evaluate(() => ({ on: __t.PN.on, ls: localStorage.getItem('apond.sound'), buf: __t.PN.buf.size, bad: __t.PN.bad.size, b: document.querySelector('#fsnd').getAttribute('aria-pressed') }));

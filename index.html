@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-22 22:58';</script>
+<script>window.PP_BUILD='2026-12-23 08:04';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -486,6 +486,15 @@ body.fp .crow{display:none}
 .stf.fpst{width:min(100%,1000px)}
 @container app (min-height:521px){body.fp #stage{flex-direction:column}body.fp .stf.fpst svg{max-height:min(100cqh - 126px,460px)}}
 @container app (max-height:520px){body.fp .fptop{flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;width:118px}body.fp .nehud{display:none}body.fp .fpch{font-size:14px;text-align:center;line-height:1.1}body.fp .fptop .big{font-size:22px}body.fp .stf.fpst{flex:1 1 0;width:auto}.fpmsg{font-size:12.5px;line-height:1.2}.fwp{font-size:13px;text-align:center}}
+/* sheet music: the page fills the room between the buttons and the keys */
+body.fp.pg.smv .stf.fpst{flex:1 1 0;min-height:0;width:min(100%,1500px);position:relative}
+body.fp.pg.smv .stf.fpst svg{position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);max-height:none}
+.tsl{display:inline-flex;align-items:center;gap:10px;padding:0 14px;min-height:44px;border:3px solid var(--cy);border-radius:999px;background:rgba(21,14,60,.84);box-shadow:0 0 14px rgba(46,242,255,.35);font:800 16px 'Baloo 2',sans-serif;color:#ffe14d;white-space:nowrap}
+#ftempo{min-width:8.6em}#fspd{width:clamp(110px,16cqw,220px);accent-color:#ffe14d;height:30px;cursor:pointer}
+@container app (max-height:520px){body.smv #s-play.on{display:flex!important;flex-direction:column}body.smv .mid{display:flex!important;flex-direction:column;gap:4px}
+ body.smv #ans{display:flex!important;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;align-items:center;order:-1;gap:6px;padding:0 0 2px!important;grid-area:auto!important}
+ body.smv #ans .btn{min-height:34px!important;font-size:14px;padding:0 10px;flex:none;white-space:nowrap}body.smv .tsl{min-height:34px;font-size:14px;flex:none}body.smv #ans .fpr{display:none}
+ body.smv #stage{flex:1 1 0;min-height:0;padding:0!important;grid-area:auto!important}body.smv .fpmsg,body.smv .fwp{display:none}body.smv .fptop{width:auto!important;flex-direction:row!important}body.smv #kb{height:clamp(64px,22cqh,100px)}}
 /* songs */
 .sgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:6px 0 14px}
 .sg{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;background:var(--card2);border:2px solid var(--line)}
@@ -493,6 +502,7 @@ body.fp .crow{display:none}
 .sg button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:2px solid var(--cy);background:transparent;color:var(--ink);font-weight:800;font-size:15px}
 .sg .lvs{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}.sg .lvs button{min-height:28px;padding:0 10px;font-size:13px;border-color:var(--line);color:var(--soft)}.sg .lvs button.on{background:#ffe14d;border-color:#ffe14d;color:#1a1030}
 .sg{flex-wrap:wrap;align-items:flex-start}.sg>div{flex:1 1 100%}.sg .lvs{flex-direction:row}
+.kfit{display:inline-block;margin-top:3px;padding:1px 9px;border-radius:999px;font:800 12.5px 'Baloo 2',sans-serif;border:1.5px solid #8ff3ff;color:#8ff3ff}.kfit.full{border-color:#ffb347;color:#ffb347}
 .sg button.lrn{border-color:#ffe14d;color:#ffe14d}.lst{color:#ffe14d;text-shadow:0 0 6px #ffb800;font-size:.9em;white-space:nowrap}
 .sg button.pl{background:var(--pink);border-color:#ff9de9;color:#fff}
 :root.calm .wk.next,:root.calm .bk.next,:root.calm #frec{animation:none}
@@ -1202,7 +1212,7 @@ rhythm:{round(){const q=G.q=G.L.gen(G.r);G.rt=null;coach(G.r==1?'Press Start. I 
   if(hits==n&&extra<=1)good($('#drum'),extra||late?'Great rhythm!':'Right on the beat!');else if(G.tries>=2){bad('Good try! Rhythm takes practice. Let\'s swim on to the next one.');G.lock=true;ans.querySelectorAll('button').forEach(b=>b.disabled=true);later(next,Math.max(2600,vMs(RAW)))}else bad(hits==n?'Just one tap for each note. Try again!':`You got ${hits} of ${n}. Press Listen to hear it, then Start to try again!`)}}};
 
 ans.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;if(b.id=='again'){if(G.lock)return;clearT();return G.q.play()}if(b.classList.contains('ch'))return MODES.quiz.pick(+b.dataset.i,b);
- if(b.id=='listen')return MODES.seq.listen();if(b.id=='rlisten')return MODES.rhythm.run(false);if(b.id=='rgo')return MODES.rhythm.run(true);if(b.id=='flab'){FP.lab=!FP.lab;b.textContent=FP.lab?'Hide letters':'Show letters';fpStaff()}if(b.id=='fped')fpPedal('tog',!FP.ped.tog);if(b.id=='frec')recToggle();if(b.id=='fsong')songsBtn();if(b.id=='fhear')lsHear();if(b.id=='fskip')lsSkip();if(b.id=='fnext')rtNext();if(b.id=='fagain')rtAgain();if(b.id=='fsback')shGo(-1);if(b.id=='fsnext')shGo(1);if(b.id=='fsnd')pnToggle();if(b.id=='ftempo')spdBtn();if(b.id=='ffing'){FP.fing=!FP.fing;b.setAttribute('aria-pressed',FP.fing);coach(FP.fing?'Finger numbers are on: 1 is the thumb, 5 the little finger.':'Finger numbers are off.');fpStaff()}});
+ if(b.id=='listen')return MODES.seq.listen();if(b.id=='rlisten')return MODES.rhythm.run(false);if(b.id=='rgo')return MODES.rhythm.run(true);if(b.id=='flab'){FP.lab=!FP.lab;b.textContent=FP.lab?'Hide letters':'Show letters';fpStaff()}if(b.id=='fped')fpPedal('tog',!FP.ped.tog);if(b.id=='frec')recToggle();if(b.id=='fsong')songsBtn();if(b.id=='fhear')lsHear();if(b.id=='fskip')lsSkip();if(b.id=='fnext')rtNext();if(b.id=='fagain')rtAgain();if(b.id=='fsback')shGo(-1);if(b.id=='fsnext')shGo(1);if(b.id=='fsnd')pnToggle();if(b.id=='fspdr'){SPD=0;spdShow();coach('Speed: as each song is written.')}if(b.id=='ffing'){FP.fing=!FP.fing;b.setAttribute('aria-pressed',FP.fing);coach(FP.fing?'Finger numbers are on: 1 is the thumb, 5 the little finger.':'Finger numbers are off.');fpStaff()}});
 stage.addEventListener('pointerdown',e=>{if(e.target.id=='drum'&&G?.phase=='play'){e.preventDefault();MODES.rhythm.tap()}});
 $('#bb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;
  if(b.id=='tnext'){if(G.ti<G.L.teach.length-1){G.ti++;teach()}else play()}
@@ -1265,7 +1275,8 @@ function fpShow(){const e=$('#fpname');if(!e)return;const ms=[...new Set(FP.held
 function fpFrame(){let s='';for(const by of[108,196])for(let i=0;i<5;i++)s+=`<line class="sl" x1="4" x2="${FPW}" y1="${by-i*12}" y2="${by-i*12}"/>`;
  s+=`<line class="sl" x1="4" x2="4" y1="60" y2="196"/><text class="clef" x="10" y="121" font-size="64">𝄞</text><text class="clef" x="12" y="190" font-size="48">𝄢</text>`;
  return `<svg id="fpsvg" viewBox="0 44 ${FPW} 168" role="img" aria-label="the notes you played, on the staff">${s}<clipPath id="fpclip"><rect x="64" y="-400" width="${FPW}" height="1200"/></clipPath><g clip-path="url(#fpclip)"><g id="fpn"></g></g></svg>`}
-function fpStaff(){if(PG.o)return pgDraw();const g=$('#fpn');if(!g)return;let s='',y0=44,y1=212;const now=AC?AC.currentTime:0;
+function fpRestore(){const sv=$('#fpsvg');if(sv&&!$('#fpn'))sv.outerHTML=fpFrame()}
+function fpStaff(){if(PG.o)return pgDraw();fpRestore();const g=$('#fpn');if(!g)return;let s='',y0=44,y1=212;const now=AC?AC.currentTime:0;
  FP.cols.forEach(c=>{const x=c.i*FPG;let pm=null,pu=false;[...c.ms].sort((a,b)=>a-b).forEach(m=>{const top=m>=60,by=top?108:196,off=dia(m)-(top?30:18),y=by-off*6;
   y0=Math.min(y0,y-16);y1=Math.max(y1,y+12);
   const up=pm!=null&&dia(m)-dia(pm)==1&&!pu&&(m>=60)==(pm>=60);pu=up;pm=m;const xx=x+(up?21:0);      /* the upper of two keys next to each other sits to the side */
@@ -1281,7 +1292,7 @@ function startFree(){songsOff();fpAll();G={free:true,L:{mode:'free',teach:[]},st
  Object.assign(FP,{cols:[],n:0,last:new Map(),lab:true});FP.ped.tog=false;const k=USB.find(d=>d.kind=='mini32');FP.lo=k?.first!=null?Math.max(21,Math.min(k.first,77)):48;
  $('#dots').innerHTML='';$('#dynb').textContent='mf';$('#dyns').textContent='jam';$('#bb').innerHTML='';stopV();coach('');
  stage.innerHTML=`<div class="fptop"><div class="big" id="fpname">Press a key</div><div class="fpch" id="fpch"></div><div class="nehud" id="nehud"></div><div class="fwp" id="fwp"></div><div class="fpmsg" id="fpmsg"></div></div><div class="stf fpst">${fpFrame()}</div>`;
- ans.innerHTML=`<button class="btn alt" id="flab">Hide letters</button><button class="btn alt" id="fped" aria-pressed="false">Sustain</button><button class="btn alt" id="frec" aria-pressed="false">● Record</button><button class="btn alt" id="fsong">♫ Songs</button><button class="btn sm alt" id="fhear" hidden>♪ Hear it</button><button class="btn sm alt" id="fskip" hidden>Skip ⏭</button><button class="btn sm alt" id="fnext" hidden>Next line ▶</button><button class="btn sm alt" id="fagain" hidden>↺ This line again</button><button class="btn sm alt" id="fsback" hidden>◀ Back</button><button class="btn sm alt" id="fsnext" hidden>Next line ▶</button><button class="btn sm alt" id="fsnd" aria-pressed="${PN.on}">🎹 Piano sound${PN.on?': on':''}</button><button class="btn sm alt" id="ftempo">♩ ${SPD?tName(SPD):'As written'}</button><button class="btn sm alt" id="ffing" aria-pressed="${!!FP.fing}">Fingering</button><span class="fpr" id="fprange"></span>`;fpKeys()}
+ ans.innerHTML=`<button class="btn alt" id="flab">Hide letters</button><button class="btn alt" id="fped" aria-pressed="false">Sustain</button><button class="btn alt" id="frec" aria-pressed="false">● Record</button><button class="btn alt" id="fsong">♫ Songs</button><button class="btn sm alt" id="fhear" hidden>♪ Hear it</button><button class="btn sm alt" id="fskip" hidden>Skip ⏭</button><button class="btn sm alt" id="fnext" hidden>Next line ▶</button><button class="btn sm alt" id="fagain" hidden>↺ This line again</button><button class="btn sm alt" id="fsback" hidden>◀ Back</button><button class="btn sm alt" id="fsnext" hidden>Next page ▶</button><button class="btn sm alt" id="fsnd" aria-pressed="${PN.on}">🎹 Piano sound${PN.on?': on':''}</button><label class="tsl" title="Speed: slow on the left, quick on the right"><span id="ftempo">♩ As written</span><input type="range" id="fspd" min="40" max="200" step="1" value="${SPD||100}" list="tmarks" aria-label="Speed"><datalist id="tmarks">${TEMPI.map(t=>`<option value="${t[1]}" label="${t[0]}"></option>`).join('')}</datalist></label><button class="btn sm alt" id="fspdr" hidden>As written</button><button class="btn sm alt" id="ffing" aria-pressed="${!!FP.fing}">Fingering</button><span class="fpr" id="fprange"></span>`;fpKeys()}
 /* ---- neon: every note played in free play rises out of its key as a glowing bar with the note's name inside (growing
    while the key is held, floating away once it is let go), sparks fly, chords flare and chime, and a combo counter keeps
    score. Each letter has its own colour: C red round the colour wheel to B. In the levels a key press gives a ring of
@@ -1511,16 +1522,20 @@ function pgPrep(o){if(o.pg)return o.pg;const B=o.beats||4,up=o.up||0,its=[];let 
  const starts=new Set(its.map(i=>+i.b.toFixed(3)));starts.add(+t.toFixed(3));
  return o.pg={B,up,its,len:t,bpl,la,lines,ts:o.ts||`${B}/4`,y0,y1,marks,dyn,starts}}
 function pgOn(o,opt){if(o.min<FP.lo||o.max>FP.lo+31){FP.lo=Math.max(21,Math.min(77,o.min-pc(o.min)));fpKeys()}
- Object.assign(PG,{o,cur:-1,tl:null,line:-1,names:'all',hint:false,ln:-1,rep:null},opt||{});document.body.classList.add('pg');pgDraw()}
+ Object.assign(PG,{o,cur:-1,tl:null,line:-1,names:'all',hint:false,ln:-1,rep:null},opt||{});document.body.classList.add('pg');pgDraw();spdPos()}
 function pgOff(){document.body.classList.remove('pg');if(!PG.o)return;PG.o=null;PG.tl=null;fpStaff()}
 /* the music runs by itself from now on (listen, tap, in time): ks are the steps that fall, beat b0 starts at time t */
 function pgTime(ks,bpm,t,b0){const spb=60/bpm;PG.tl={t0:t-b0*spb,spb,ks};PG.cur=-1;neKick();pgDraw()}
 const pgName=m=>FP.lab&&(PG.names=='all'||(PG.names=='land'&&LAND.has(m)));
-function pgDraw(){const g=$('#fpn'),sv=$('#fpsvg');if(!g||!PG.o)return;const P_=pgPrep(PG.o),its=P_.its,tl=PG.tl,now=tl&&AC?(AC.currentTime-tl.t0)/tl.spb:null;
+function pgDraw(){if(SM.o&&PG.o===SM.o)return smDraw();fpRestore();const g=$('#fpn'),sv=$('#fpsvg');if(!g||!PG.o)return;const P_=pgPrep(PG.o),its=P_.its,tl=PG.tl,now=tl&&AC?(AC.currentTime-tl.t0)/tl.spb:null;
  const at=now!=null?Math.max(0,now):PG.cur>=0?its[PG.cur].b:0;let L=PG.ln>=0?Math.min(PG.ln,P_.lines.length-1):P_.lines.findIndex(([a,b])=>at<b-1e-6);if(L<0)L=P_.lines.length-1;
- const [a,b]=P_.lines[L],la=L<P_.lines.length-1?P_.la:0,ppb=(FPW-PGX-16)/(b-a+P_.la),X=bt=>PGX+12+(bt-a)*ppb;PG.line=L;
- let s=`<line class="lmk" x1="${PGX-8}" x2="${FPW}" y1="96" y2="96"/><line class="lmk" x1="${PGX-8}" x2="${FPW}" y1="160" y2="160"/>`;
- if(L==0){const [n,d]=P_.ts.split('/');for(const y of[84,172])s+=`<text class="tsig" x="${PGX-14}" y="${y-3}">${n}</text><text class="tsig" x="${PGX-14}" y="${y+21}">${d}</text>`}
+ const [a,b]=P_.lines[L];PG.line=L;g.innerHTML=pgSys(P_,a,b,FPW,L<P_.lines.length-1?P_.la:0,P_.la,now);g.style.transform='';const [vy0,vy1]=pgV(P_);sv.setAttribute('viewBox',`0 ${vy0} ${FPW} ${vy1-vy0}`)}
+/* how far above and below the staff this song's page reaches */
+const pgV=P_=>[P_.y0-34-(FP.fing?26:0)-(P_.marks?18:0)-(PG.rep?40:0),P_.y1+20+(FP.fing?26:0)+(P_.dyn?22:0)];
+/* one line of music (beats a to b) W wide: la beats of the next line shown faded at the end, sp beats of room kept for them */
+function pgSys(P_,a,b,W,la,sp,now){const its=P_.its,ppb=(W-PGX-16)/(b-a+sp),X=bt=>PGX+12+(bt-a)*ppb;
+ let s=`<line class="lmk" x1="${PGX-8}" x2="${W}" y1="96" y2="96"/><line class="lmk" x1="${PGX-8}" x2="${W}" y1="160" y2="160"/>`;
+ if(a<1e-6){const [n,d]=P_.ts.split('/');for(const y of[84,172])s+=`<text class="tsig" x="${PGX-14}" y="${y-3}">${n}</text><text class="tsig" x="${PGX-14}" y="${y+21}">${d}</text>`}
  /* bar lines where a bar starts on a note (and a double line at the end) */
  for(let bb=P_.up||P_.B;bb<=b+la+1e-6;bb+=P_.B){if(bb<=a+1e-6||!P_.starts.has(+bb.toFixed(3)))continue;const x=X(bb)-Math.min(16,ppb*.38);
   s+=bb>=P_.len-1e-6?`<line class="bl" x1="${x}" x2="${x}" y1="60" y2="196"/><line class="bl end" x1="${x+5}" x2="${x+5}" y1="60" y2="196"/>`:`<line class="bl${bb>b+1e-6?' la':''}" x1="${x}" x2="${x}" y1="60" y2="196"/>`}
@@ -1529,7 +1544,7 @@ function pgDraw(){const g=$('#fpn'),sv=$('#fpsvg');if(!g||!PG.o)return;const P_=
  const DY=P_.y1+(FP.fing?54:28),hw=PG.names!='none',vis=(t0,t1)=>t1>a+1e-6&&t0<b+la-1e-6,ww=w=>w.length*6.3+6;
  if(P_.dyn)its.forEach(i=>{let x0=X(i.b)-8;if(i.dy&&vis(i.b,i.b+.01)){s+=`<text class="dy${i.b>=b-1e-6?' dl':''}" x="${X(i.b)}" y="${DY+7}">${i.dy}</text>`;x0=X(i.b)+6+i.dy.length*6;
    if(hw){s+=`<text class="dyw${i.b>=b-1e-6?' dl':''}" x="${x0+4}" y="${DY+5}">${DYW[i.dy]}</text>`;x0+=ww(DYW[i.dy])+4}}
-  if(!i.hp)return;const e=i.he<its.length?its[i.he].b:P_.len;if(!vis(i.b,e))return;const o=i.hp=='<',x1=Math.min(FPW-6,X(e)-(i.he<its.length?22:4));x0=Math.max(PGX+4,x0+6);
+  if(!i.hp)return;const e=i.he<its.length?its[i.he].b:P_.len;if(!vis(i.b,e))return;const o=i.hp=='<',x1=Math.min(W-6,X(e)-(i.he<its.length?22:4));x0=Math.max(PGX+4,x0+6);
   const word=o?'getting louder':'getting softer';if(hw&&x1-x0>ww(word)+40){s+=`<text class="dyw" x="${x0}" y="${DY+5}">${word}</text>`;x0+=ww(word)+6}if(x1-x0<14)return;
   const open=o?x1:x0,shut=o?x0:x1;s+=`<path class="hpn" d="M${open} ${DY-9} L${shut} ${DY} L${open} ${DY+9}"/>`});
  its.forEach(i=>{if(i.b<a-1e-6||i.b>=b+la-1e-6)return;const x=X(i.b),past=now!=null?i.b+i.d<=now+1e-6:PG.cur>=0&&i.k<PG.cur,cur=now!=null?now>=i.b&&now<i.b+i.d:i.k==PG.cur,ahead=i.b>=b-1e-6;
@@ -1560,7 +1575,7 @@ function pgDraw(){const g=$('#fpn'),sv=$('#fpsvg');if(!g||!PG.o)return;const P_=
   s+=t+'</g>'});
  const cx=now!=null?X(Math.max(a,Math.min(now,b+la))):PG.cur>=0?X(its[PG.cur].b):null;
  if(cx!=null)s+=`<rect id="pgcur" x="${cx-15}" y="52" width="30" height="152" rx="10"/>`;
- g.innerHTML=s;g.style.transform='';const vy0=P_.y0-34-(FP.fing?26:0)-(P_.marks?18:0)-(PG.rep?40:0),vy1=P_.y1+20+(FP.fing?26:0)+(P_.dyn?22:0);sv.setAttribute('viewBox',`0 ${vy0} ${FPW} ${vy1-vy0}`)}
+ return s}
 /* the notes falling from the staff to their keys, timed to the music (drawn on the neon layer) */
 function pgFall(c,top,cr){const tl=PG.tl,P_=pgPrep(PG.o),now=AC.currentTime,sr=$('.stf.fpst')?.getBoundingClientRect(),sb=sr?sr.bottom-cr.top+4:top*.4,dist=Math.max(40,top-sb),FALL=Math.min(3,Math.max(1.4,2*tl.spb));
  c.textAlign='center';tl.ks.forEach(k=>{const i=P_.its[k],ts=tl.t0+i.b*tl.spb,te=ts+i.d*tl.spb*.9;if(ts-now>FALL||te<now)return;
@@ -1731,15 +1746,28 @@ function rtMark(){const p=$('#fwp'),o=RT.o,n=$('#fnext'),g=$('#fagain');if(n){n.
 
 /* Sheet music: the song's page and nothing else. No cursor, no marks and no word; the page turns by itself when the last
    note of a line is played (after most of the line), or with the Back and Next line buttons */
-const SM={o:null,L:0,n:0,tm:0};
-function shStart(o){pbStop();fwStop();recStop();lsStop();rtStop();shStop();Object.assign(SM,{o,L:0,n:0});pgOn(o,{names:'all',hint:false,ln:0,rep:null});songBtn();shMark();
- coach(`${o.t}: the music is up. Play it your way. The page turns when you get to the end of a line, or use Back and Next line.`)}
-function shGo(d){if(!SM.o)return;const nl=pgPrep(SM.o).lines.length,L=Math.max(0,Math.min(nl-1,SM.L+d));clearTimeout(SM.tm);if(L==SM.L)return;SM.L=L;SM.n=0;PG.ln=L;pgDraw();shMark()}
-function shHit(m){if(!SM.o||m==null)return;const P_=pgPrep(SM.o),[s0,s1]=P_.lines[SM.L],its=P_.its.filter(i=>i.b>=s0-1e-6&&i.b<s1-1e-6&&(i.ms.length||i.lh.length));SM.n++;
- if(SM.L>=P_.lines.length-1||!its.length)return;const L=SM.L;if(SM.n>=Math.max(2,Math.ceil(.6*its.length))&&kz(SM.o.st[its.at(-1).k]).includes(m)){clearTimeout(SM.tm);SM.tm=setTimeout(()=>{if(SM.L==L)shGo(1)},250)}}
-function shStop(){if(!SM.o)return;clearTimeout(SM.tm);const o=SM.o;SM.o=null;if(PG.o===o)pgOff();shMark();songBtn()}
-function shMark(){const o=SM.o,nl=o?pgPrep(o).lines.length:0,b=$('#fsback'),n=$('#fsnext'),p=$('#fwp');if(b){b.hidden=!o;b.disabled=!o||SM.L==0}if(n){n.hidden=!o;n.disabled=!o||SM.L>=nl-1}
- if(p&&!FW.o&&!LRN.o&&!RT.o)p.textContent=o?`Sheet music · ${o.t} · line ${SM.L+1} of ${nl}`:''}
+const SM={o:null,L:0,n:0,tm:0,lay:null};
+function shStart(o){pbStop();fwStop();recStop();lsStop();rtStop();shStop();Object.assign(SM,{o,L:0,n:0,lay:null});document.body.classList.add('smv');songBtn();shMark();pgOn(o,{names:'all',hint:false,ln:0,rep:null});shMark();
+ coach(`${o.t}: the music is up. Play it your way. The page turns when you get to the end of it, or use Back and Next page.`)}
+/* the page: as many whole lines (each a grand staff) as fit above the keys, each as wide as the screen, so a wide screen
+   shows more bars in a line and a tall one more lines. Lines break at bar lines; the shortest note keeps room for its letter */
+function smBreak(P_,W){const B=P_.B,ds=P_.its.filter(i=>i.ms.length||i.lh.length).map(i=>i.d),minD=Math.min(1,...ds),bpl=Math.max(1,Math.min(6,Math.floor((W-PGX-16)/(B*34/minD))));
+ const L=[];let s=0;while(s<P_.len-1e-6){const e=s==0?P_.up+bpl*B:s+bpl*B;L.push([s,Math.min(e,P_.len)]);s=e}return L}
+function smLay(){const P_=pgPrep(SM.o),r=$('.stf.fpst')?.getBoundingClientRect(),bw=Math.max(240,(r?.width||FPW)-16),bh=Math.max(80,(r?.height||200)-16);
+ const [v0,v1]=pgV(P_),h=v1-v0,n=Math.max(1,Math.min(4,Math.floor(bh/(h*.85)))),sc=Math.min(1.1,bh/(n*h)),W=Math.round(Math.max(FPW,bw/sc));
+ if(SM.lay?.W!==W){const a0=SM.lay?SM.lay.lines[SM.L]?.[0]??0:0,lines=smBreak(P_,W);SM.L=Math.max(0,lines.findIndex(([a,b])=>a0<b-1e-6));SM.lay={W,lines}}
+ return Object.assign(SM.lay,{n,v0,h})}
+function smDraw(){const sv=$('#fpsvg');if(!sv||!SM.o)return;const P_=pgPrep(SM.o),{lines,n,W,v0,h}=smLay();SM.L=Math.max(0,Math.min(SM.L,lines.length-1));
+ const fr=`<line class="sl" x1="4" x2="4" y1="60" y2="196"/><text class="clef" x="10" y="121" font-size="64">𝄞</text><text class="clef" x="12" y="190" font-size="48">𝄢</text>`+[108,196].flatMap(by=>[0,1,2,3,4].map(i=>`<line class="sl" x1="4" x2="${W}" y1="${by-i*12}" y2="${by-i*12}"/>`)).join('');
+ let s='';for(let k=0;k<n&&SM.L+k<lines.length;k++){const [a,b]=lines[SM.L+k];s+=`<g class="sys" transform="translate(0 ${k*h-v0})">${fr}${pgSys(P_,a,b,W,0,0,null)}</g>`}
+ sv.innerHTML=s;sv.setAttribute('viewBox',`0 0 ${W} ${n*h}`);sv.setAttribute('preserveAspectRatio','xMidYMin meet')}
+addEventListener('resize',()=>{if(SM.o&&PG.o===SM.o){pgDraw();shMark()}});
+function shGo(d){if(!SM.o)return;const {lines,n}=smLay(),L=Math.max(0,Math.min(lines.length-1,SM.L+d*n));clearTimeout(SM.tm);if(L==SM.L)return;SM.L=L;SM.n=0;PG.ln=L;pgDraw();shMark()}
+function shHit(m){if(!SM.o||m==null)return;const P_=pgPrep(SM.o),{lines,n}=smLay(),last=Math.min(lines.length,SM.L+n)-1,s0=lines[SM.L][0],s1=lines[last][1],its=P_.its.filter(i=>i.b>=s0-1e-6&&i.b<s1-1e-6&&(i.ms.length||i.lh.length));SM.n++;
+ if(last>=lines.length-1||!its.length)return;const L=SM.L;if(SM.n>=Math.max(2,Math.ceil(.6*its.length))&&kz(SM.o.st[its.at(-1).k]).includes(m)){clearTimeout(SM.tm);SM.tm=setTimeout(()=>{if(SM.L==L)shGo(1)},250)}}
+function shStop(){if(!SM.o)return;clearTimeout(SM.tm);const o=SM.o;SM.o=null;SM.lay=null;document.body.classList.remove('smv');if(PG.o===o)pgOff();else fpRestore();shMark();songBtn()}
+function shMark(){const o=SM.o,y=o?smLay():null,nl=y?y.lines.length:0,k=y?.n||1,b=$('#fsback'),n=$('#fsnext'),p=$('#fwp');if(b){b.hidden=!o;b.disabled=!o||SM.L==0}if(n){n.hidden=!o;n.disabled=!o||SM.L+k>=nl}
+ if(p&&!FW.o&&!LRN.o&&!RT.o)p.textContent=o?`Sheet music · ${o.t} · page ${Math.ceil(SM.L/k)+1} of ${Math.ceil(SM.L/k)+Math.ceil((nl-SM.L)/k)}`:''}
 
 function songsBtn(){if(PB.ev||FW.o||LRN.o||RT.o||SM.o){pbStop();fwStop();lsStop();rtStop();shStop();pgOff();return coach('Stopped. Pick another song any time!')}renderSongs();const d=$('#sp');if(!d.open)d.show();d.scrollTop=0}
 function songsOff(){pbStop();fwStop();lsStop();rtStop();shStop();pgOff();recStop();if($('#sp').open)$('#sp').close()}
@@ -1748,11 +1776,12 @@ function renderSongs(){const mine=recList(),row=(t,sm,btns,x='')=>`<div class="s
  const dr=drGet();let h=`<div class="tps"><h3>Sight-reading drill</h3><div class="sgl">${row("Today's drill",`A new short tune each time, from the notes you know: ${DRT[dr.tier].n}. Scored on keeping going, not on every note.${dr.n?` Today: ${dr.n} played, best ${dr.best}%.`:''}`,`<button class="pl" data-a="drill">▶ Start drill</button>`)}</div><h3>My songs</h3>`;
  h+=mine.length?`<div class="sgl">${mine.map(s=>row(s.n,`${mmss(s.ev.at(-1)?.[0]||0)} · ${new Date(s.at).toLocaleDateString()}`,`<button class="pl" data-a="mine" data-id="${s.id}">▶ Play</button><button data-a="del" data-id="${s.id}">Delete</button>`)).join('')}</div>`
   :'<p class="note">Press <b>● Record</b>, play your song, then <b>Stop recording</b>. Your songs are kept on this device.</p>';
- const lr=lrGet();h+=`<p class="note"><b>Learn</b> teaches a song part by part: listen, tap the rhythm, play it with the glowing keys, then by yourself, then the whole song in time. <b>Recital</b> is a performance: play from the music, line by line, with no help and no word until the end of each line; then see the wrong or missed notes and the timing. <b>Sheet music</b> just puts the music up: no help and no marks; the page turns when you get to the end of a line (or use Back and Next line). Speed: <b>${SPD?`${tName(SPD)} ♩=${SPD}`:'as written'}</b> (change it with the Speed button).</p>`;
+ const lr=lrGet();h+=`<p class="note"><b>Learn</b> teaches a song part by part: listen, tap the rhythm, play it with the glowing keys, then by yourself, then the whole song in time. <b>Recital</b> is a performance: play from the music, line by line, with no help and no word until the end of each line; then see the wrong or missed notes and the timing. <b>Sheet music</b> just puts the music up: no help and no marks; the page turns when you get to the end of it (or use Back and Next page). Speed: <b>${SPD?`${tName(SPD)} ♩=${SPD}`:'as written'}</b> (change it with the Speed slider).</p><p class="note">🎹 Each song says which keyboard it fits: <b>32 keys</b> means the small USB keyboard (Keystation Mini 32, C3 to G5) plays all of it at its usual octave; <b>88 keys</b> means it needs a full piano.</p>`;
  const btns=o=>`<button class="pl" data-a="listen" data-id="${o.id}">▶ Listen</button><button data-a="along" data-id="${o.id}">Play along</button><button class="lrn" data-a="learn" data-id="${o.id}">Learn</button><button data-a="recital" data-id="${o.id}">Recital</button><button data-a="sheet" data-id="${o.id}">Sheet music</button>`,
+  kfit=o=>{const lo=o.min-pc(o.min);return o.min>=48&&o.max<=79?'home':o.max<=lo+31?'shift':'full'},kbl=o=>{const f=kfit(o);return `<span class="kfit ${f}" title="Notes ${nn(o.min)} to ${nn(o.max)}">${f=='full'?'88 keys':'32 keys'} · ${nn(o.min)}–${nn(o.max)}${f=='shift'?` (OCTAVE ${o.min<48?'down':'up'})`:''}${f=='full'?' · needs a full piano':''}</span>`},
   star=o=>lr[o.id]?` <span class="lst">${'★'.repeat(lr[o.id].s||0)}${lr[o.id].r>=70?' ♪':''}</span>`:'',rc=rtGet(),tm=o=>` · ${tName(o.bpm)}${rc[o.id]!=null?` · recital best ${rc[o.id]}%`:''}`;
- for(const [k,hd] of[['holiday','Holiday songs'],['fun','Fun songs'],['pop','Pop songs (written for Piano Pond)'],['folk','Folk songs'],['classic','Classical']])h+=`<h3>${hd}</h3><div class="sgl">${TUNES.filter(o=>o.k==k&&(o.lv||1)==1).map(o0=>{if(!o0.g)return row(o0.t+star(o0),o0.by+tm(o0),btns(o0));const vs=TUNES.filter(x=>x.g==o0.g),o=vs.find(x=>x.lv==(SPL[o0.g]||1))||o0;
-  return row(o.t+star(o),`${o.by}${tm(o)} · ${LVN[o.lv]}: ${LVD[o.lv]}`,btns(o),`<span class="lvs">${vs.map(x=>`<button class="lv${x===o?' on':''}" data-a="lv" data-g="${x.g}" data-lv="${x.lv}">${LVN[x.lv]}</button>`).join('')}</span>`)}).join('')}</div>`;
+ for(const [k,hd] of[['holiday','Holiday songs'],['fun','Fun songs'],['pop','Pop songs (written for Piano Pond)'],['folk','Folk songs'],['classic','Classical']])h+=`<h3>${hd}</h3><div class="sgl">${TUNES.filter(o=>o.k==k&&(o.lv||1)==1).map(o0=>{if(!o0.g)return row(o0.t+star(o0),o0.by+tm(o0),btns(o0),kbl(o0));const vs=TUNES.filter(x=>x.g==o0.g),o=vs.find(x=>x.lv==(SPL[o0.g]||1))||o0;
+  return row(o.t+star(o),`${o.by}${tm(o)} · ${LVN[o.lv]}: ${LVD[o.lv]}`,btns(o),kbl(o)+`<span class="lvs">${vs.map(x=>`<button class="lv${x===o?' on':''}" data-a="lv" data-g="${x.g}" data-lv="${x.lv}" title="${LVN[x.lv]}: ${kfit(x)=='full'?'needs a full 88-key piano':'fits the 32-key keyboard'}, ${nn(x.min)} to ${nn(x.max)}">${LVN[x.lv]}${kfit(x)=='full'?' · 88':''}</button>`).join('')}</span>`)}).join('')}</div>`;
  $('#spb').innerHTML=h+'</div>'}
 $('#spx').onclick=()=>$('#sp').close();
 $('#spb').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
@@ -1762,8 +1791,12 @@ $('#spb').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;co
  $('#sp').close();rtStop();shStop();if(a=='drill')return drStart();if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)pbPlay(s.ev,s.n);return}
  const o=TUNES.find(o=>o.id==id);if(!o)return;if(a=='listen')songListen(o);else if(a=='learn')lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else fwStart(o)};
 /* the Speed button: as written, or a tempo by name; the Fingering button shows the finger numbers on the page */
-function spdBtn(){const i=TEMPI.findIndex(t=>t[1]==SPD);SPD=i<0?TEMPI[0][1]:i==TEMPI.length-1?0:TEMPI[i+1][1];spdShow();coach(SPD?`Speed: ${tName(SPD)}, ${SPD} beats a minute. ${SPD<=70?'Nice and slow for learning.':SPD<=108?'A walking speed.':'Quick!'}`:'Speed: as each song is written.')}
-function spdShow(){const b=$('#ftempo');if(b)b.textContent=SPD?`♩ ${tName(SPD)}`:'♩ As written';if(LRN.o)lsMark()}
+/* the speed slider: slow on the left, quick on the right, named the way musicians name speeds (it clicks onto each name);
+   "As written" puts it back to the song's own speed */
+function spdSet(v,done){const t=TEMPI.find(t=>Math.abs(t[1]-v)<=3);SPD=Math.round(t?t[1]:v);spdShow();if(done)coach(`Speed: ${tName(SPD)}, ${SPD} beats a minute. ${SPD<=70?'Nice and slow for learning.':SPD<=108?'A walking speed.':'Quick!'}`)}
+function spdPos(){const t=$('#ftempo'),r=$('#fspd'),x=$('#fspdr'),o=SM.o||RT.o||LRN.o||FW.o||PG.o;if(t)t.textContent=SPD?`♩ ${tName(SPD)} ${SPD}`:'♩ As written';if(r&&document.activeElement!==r)r.value=SPD||o?.bpm||100;if(x)x.hidden=!SPD}
+function spdShow(){spdPos();if(LRN.o)lsMark()}
+ans.addEventListener('input',e=>{if(e.target.id=='fspd')spdSet(+e.target.value)});ans.addEventListener('change',e=>{if(e.target.id=='fspd'){spdSet(+e.target.value,1);e.target.value=SPD}});
 
 /* ---------- screens ---------- */
 function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id=='s-'+id));SCREEN=id;{const on=id=='play'&&!!G?.free;document.body.classList.toggle('fp',on);if(id=='play')neOn();else neOff()}if(id!='play')$('#tc')?.remove();document.body.classList.toggle('tester',isT());$('#tblock').hidden=!!G?.free;if($('#tp').open)$('#tp').close();if($('#ip').open)$('#ip').close();if(id!='play'){clearT();songsOff();fpAll();if(G){G.live=false;G.rt=null}G=null}
