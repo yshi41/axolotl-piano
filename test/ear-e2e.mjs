@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- the page, served from this folder with a small window into the game for the test ---------- */
 const ANCHOR = 'window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});';
-const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw};';
+const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge};';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -456,6 +456,38 @@ async function main(browser, url) {
   const hp = await page.evaluate(() => { __t.PG.cur = 12; __t.pgDraw(); return { n: document.querySelectorAll('#fpn .hpn').length, w: [...document.querySelectorAll('#fpn .dy')].map(e => e.textContent).join(' ') }; });
   check('getting louder and softer are drawn as wedges, up to the next mark', hp.n === 2 && hp.w === 'f p', JSON.stringify(hp));
   check('a trill is played as the note and the one above it in turn', tr.tr >= 1 && tr.ev > tr.steps, JSON.stringify(tr));
+  await page.click('#fsong'); await sleep(100);
+  /* recital: play from the music, no help and no word until the end of each line, then the line comes back marked */
+  const rc_rplay = (plan) => page.evaluate(([id, plan]) => { const R = __t.RT, w = R.win, its = R.o.pg.its, AC = __t.AC;
+    w.ks.forEach((k, q) => { const p = plan[q] || {}; if (p.skip) return; const m = its[k].ms[0] + (p.wrong ? 5 : 0), t = w.start + (its[k].b - w.s0) * w.spb * (p.scale || 1) + (p.shift || 0);
+      setTimeout(() => { __midi.send(id, [0x90, m, 80]); setTimeout(() => __midi.send(id, [0x80, m, 0]), 90); }, Math.max(0, (t - AC.currentTime) * 1000 + 15)); }); return w.ks.length; }, [k1, plan]);
+  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  const rc_shelfR = await page.evaluate(() => document.querySelectorAll('#spb [data-a="recital"]').length);
+  await page.click('#spb [data-a="recital"][data-id="star"]');
+  const rc_r0 = await page.evaluate(() => ({ st: __t.RT.st, its: document.querySelectorAll('#fpn .it').length, cur: !!document.querySelector('#pgcur'), next: document.querySelector('#fnext').hidden, p: document.querySelector('#fwp').textContent, wait: __t.RT.win.start - __t.AC.currentTime }));
+  check('Recital: the song as sheet music, line 1, after "Get ready" and a count-in; no cursor', rc_shelfR >= 20 && rc_r0.st === 'play' && rc_r0.its >= 4 && !rc_r0.cur && rc_r0.next && /line 1 of/.test(rc_r0.p) && rc_r0.wait > 3, JSON.stringify([rc_shelfR, rc_r0]));
+  const rc_nR = await rc_rplay({ 2: { wrong: 1 }, 4: { skip: 1 } });
+  await T.until(() => __t.AC.currentTime > __t.RT.win.start + 3 * __t.RT.win.spb, 12000);
+  const rc_mid = await page.evaluate(() => ({ raw: __t.RAW, glow: document.querySelectorAll('#kb .next').length, rep: !!__t.PG.rep, marks: document.querySelectorAll('#fpn .rwr,#fpn .rmr,#fpn .rpt').length, st: __t.RT.st }));
+  check('while the line is played: no glow, no marks, no words (even after a wrong note)', rc_mid.raw === 'Play line 1!' && !rc_mid.glow && !rc_mid.rep && !rc_mid.marks && rc_mid.st === 'play', JSON.stringify(rc_mid));
+  await T.until(() => __t.RT.st === 'rep', 15000);
+  const rc_r1 = await page.evaluate(() => ({ r: __t.RT.res[0], rwr: document.querySelectorAll('#fpn .rwr').length, rmr: document.querySelectorAll('#fpn .rmr').length, txt: [...document.querySelectorAll('#fpn .rpt')].map(e => e.textContent), next: !document.querySelector('#fnext').hidden, again: !document.querySelector('#fagain').hidden, raw: __t.RAW }));
+  check('at the end of the line: the wrong note (and what was played) and the missed note are marked', rc_r1.r.wrong === 1 && rc_r1.r.miss === 1 && rc_r1.r.ok === rc_nR - 2 && rc_r1.rwr === 1 && rc_r1.rmr === 1 && rc_r1.txt.some(t => /^✗ [A-G]/.test(t)) && rc_r1.txt.includes('missed') && rc_r1.next && rc_r1.again && /1 wrong/.test(rc_r1.raw), JSON.stringify(rc_r1));
+  await page.click('#fagain'); await T.until(() => __t.RT.st === 'play' && __t.RT.win.start > __t.AC.currentTime, 3000);
+  await rc_rplay({ 0: {}, ...Object.fromEntries([...Array(rc_nR).keys()].map(q => [q, { scale: .8 }])) });
+  await T.until(() => __t.RT.st === 'rep', 20000);
+  const rc_r2 = await page.evaluate(() => ({ r: __t.RT.res[0], raw: __t.RAW }));
+  check('rushing is caught: every note right, but faster and faster', rc_r2.r.ok === rc_nR && rc_r2.r.tempo === 'rush' && /Rushing/.test(rc_r2.raw), JSON.stringify(rc_r2));
+  await page.click('#fagain'); await T.until(() => __t.RT.st === 'play' && __t.RT.win.start > __t.AC.currentTime, 3000);
+  await rc_rplay({ [rc_nR - 2]: { shift: .4 } });
+  await T.until(() => __t.RT.st === 'rep', 20000);
+  const rc_r3 = await page.evaluate(() => ({ r: __t.RT.res[0], txt: [...document.querySelectorAll('#fpn .rpt')].map(e => e.textContent) }));
+  check('a note played late is marked late; the beat was steady', rc_r3.r.ok === rc_nR && rc_r3.r.late === 1 && rc_r3.r.early === 0 && rc_r3.r.tempo === '' && rc_r3.txt.join() === 'late', JSON.stringify(rc_r3));
+  const rc_tp = await page.evaluate(() => { const R = __t.RT, w = R.win, its = R.o.pg.its, run = f => { R.notes = w.ks.map(k => ({ m: its[k].ms[0], t: w.start + f((its[k].b - w.s0) * w.spb) })); __t.rtJudge(); return R.res[0].tempo + '/' + R.res[0].early + '/' + R.res[0].late; };
+    const half = w.spb * 3; return { drag: run(x => x * 1.2), speedup: run(x => x < half ? x : half + (x - half) * .7), steady: run(x => x) }; });
+  check('dragging and speeding up part way are caught too; a steady line is clean', rc_tp.drag.startsWith('drag/') && rc_tp.speedup.startsWith('rush/') && rc_tp.steady === '/0/0', JSON.stringify(rc_tp));
+  await page.click('#fnext'); await sleep(200);
+  check('Next line moves on to line 2', await page.evaluate(() => __t.RT.L === 1 && __t.RT.st === 'play' && /line 2 of/.test(document.querySelector('#fwp').textContent)));
   await page.click('#fsong'); await sleep(100);
   /* delete a song: asks once */
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
