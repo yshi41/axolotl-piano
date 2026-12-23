@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- the page, served from this folder with a small window into the game for the test ---------- */
 const ANCHOR = 'window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});';
-const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge};';
+const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge,SM,PN};';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -489,6 +489,37 @@ async function main(browser, url) {
   await page.click('#fnext'); await sleep(200);
   check('Next line moves on to line 2', await page.evaluate(() => __t.RT.L === 1 && __t.RT.st === 'play' && /line 2 of/.test(document.querySelector('#fwp').textContent)));
   await page.click('#fsong'); await sleep(100);
+  /* sheet music: just the music, no cursor and no marks; the page turns at the end of a line, or with Back / Next line */
+  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  const sm_shelf = await page.evaluate(() => document.querySelectorAll('#spb [data-a="sheet"]').length);
+  await page.click('#spb [data-a="sheet"][data-id="star"]');
+  const sm_play = (which) => page.evaluate(([id, which]) => new Promise(res => { const P_ = __t.SM.o.pg, [s0, s1] = P_.lines[__t.SM.L], its = P_.its.filter(i => i.b >= s0 - 1e-6 && i.b < s1 - 1e-6 && i.ms.length), list = which === 'last' ? [its.at(-1)] : its; let q = 0;
+    const go = () => { if (q >= list.length) return setTimeout(() => res(list.length), 600); const m = list[q++].ms[0]; __midi.send(id, [0x90, m, 80]); setTimeout(() => { __midi.send(id, [0x80, m, 0]); setTimeout(go, 60); }, 60); }; go(); }), [k1, which]);
+  const sm_look = () => page.evaluate(() => ({ L: __t.SM.L, ln: __t.PG.ln, o: __t.SM.o?.id, its: document.querySelectorAll('#fpn .it').length, cur: !!document.querySelector('#pgcur'), marks: document.querySelectorAll('#fpn .rwr,#fpn .rmr,#fpn .rpt').length, rep: !!__t.PG.rep, tl: !!__t.PG.tl,
+    back: [document.querySelector('#fsback').hidden, document.querySelector('#fsback').disabled], next: document.querySelector('#fsnext').hidden, p: document.querySelector('#fwp').textContent, stop: document.querySelector('#fsong').textContent }));
+  const sm0 = await sm_look();
+  check('Sheet music: every song has it; the music shows, line 1, with no cursor and no marks', sm_shelf >= 45 && sm0.o === 'star' && sm0.L === 0 && sm0.ln === 0 && sm0.its >= 4 && !sm0.cur && !sm0.marks && !sm0.tl && !sm0.back[0] && sm0.back[1] && !sm0.next && /^Sheet music · Twinkle.*line 1 of/.test(sm0.p) && /Stop/.test(sm0.stop), JSON.stringify([sm_shelf, sm0]));
+  await sm_play('all'); const sm1 = await sm_look();
+  check('playing to the end of the line turns the page, still with no marks', sm1.L === 1 && sm1.ln === 1 && !sm1.cur && !sm1.marks && !sm1.rep && /line 2 of/.test(sm1.p) && !sm1.back[1], JSON.stringify(sm1));
+  await sm_play('last'); const sm2 = await sm_look();
+  check('one note on its own does not turn it', sm2.L === 1, JSON.stringify(sm2));
+  await page.click('#fsback'); const sm3 = await sm_look(); await page.click('#fsnext'); await page.click('#fsnext'); const sm4 = await sm_look();
+  check('Back and Next line turn the page by hand', sm3.L === 0 && sm3.ln === 0 && sm4.L === 2 && sm4.ln === 2, JSON.stringify([sm3.L, sm4.L]));
+  await page.click('#fsong'); await sleep(100);
+  const sm5 = await page.evaluate(() => ({ o: __t.SM.o, pg: __t.PG.o, b: document.querySelector('#fsback').hidden && document.querySelector('#fsnext').hidden, p: document.querySelector('#fwp').textContent }));
+  check('Stop song puts the music away', !sm5.o && !sm5.pg && sm5.b && sm5.p === '', JSON.stringify(sm5));
+  /* the real piano sound: recordings, kept as a choice on this device */
+  await page.click('#fsnd'); await T.until(() => __t.PN.buf.size >= 15, 15000);
+  const pn1 = await page.evaluate(() => ({ on: __t.PN.on, ls: localStorage.getItem('apond.sound'), buf: __t.PN.buf.size, bad: __t.PN.bad.size, b: document.querySelector('#fsnd').getAttribute('aria-pressed') }));
+  await send([0x90, 60, 90]); await sleep(80); const pn2 = await page.evaluate(() => { const v = __t.FP.v.get(60); return { has: !!v, smp: !!v?.g, end: v ? v.end - __t.AC.currentTime : 0 }; }); await send([0x80, 60, 0]);
+  await page.click('#fsnd'); await send([0x90, 62, 90]); await sleep(80); const pn3 = await page.evaluate(() => { const v = __t.FP.v.get(62); return { on: __t.PN.on, ls: localStorage.getItem('apond.sound'), has: !!v, smp: !!v?.g }; }); await send([0x80, 62, 0]);
+  check('Piano sound: real piano recordings load and play the keys; tapping again brings back the pond sound', pn1.on && pn1.ls === 'piano' && pn1.buf >= 15 && !pn1.bad && pn1.b === 'true' && pn2.has && pn2.smp && pn2.end > 1 && !pn3.on && pn3.ls === 'pond' && pn3.has && !pn3.smp, JSON.stringify([pn1, pn2, pn3]));
+  /* more songs */
+  const sg = await page.evaluate(() => { const T = __t.TUNES, ids = ['swan', 'home', 'prelude', 'entert', 'fifth', 'green', 'grace', 'bonnie', 'sakura', 'susanna', 'camp', 'weasel', 'spider', 'elise1', 'elise2', 'elise3', 'canon1', 'canon2', 'canon3'];
+    const bars = o => { const B = o.beats || 4, up = o.up || 0; let t = 0, bad = 0; o.st.forEach(x => { const s = t - up, e = s + x.d; if (s > -1e-6 && Math.ceil(e / B - 1e-6) - Math.floor(s / B + 1e-6) > 1) bad++; t += x.d; }); return bad || Math.abs((t - up) / B - Math.round((t - up) / B)) > 1e-6 ? 1 : 0; };
+    const fe = T.find(o => o.id === 'elise1'), fe3 = T.find(o => o.id === 'elise3');
+    return { n: T.length, miss: ids.filter(i => !T.some(o => o.id === i)), fe: fe.st.length, lh: fe3.st.filter(x => x.lh).length, lhr: Math.min(...fe3.st.flatMap(x => x.lh || [99])), span: T.filter(o => o.max - o.min > 31).map(o => o.id), folk: T.filter(o => o.k === 'folk').length, bars: ids.filter(i => bars(T.find(o => o.id === i))) }; });
+  check('more songs: Für Elise (the opening section, in three versions), Canon in D, and more classical, folk and nursery songs; all fit the 32 keys and their bars', !sg.miss.length && sg.fe >= 100 && sg.lh >= 10 && sg.lhr >= 48 && !sg.span.length && sg.folk >= 6 && sg.n >= 70 && !sg.bars.length, JSON.stringify(sg));
   /* delete a song: asks once */
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   await page.click('#spb [data-a="del"]');

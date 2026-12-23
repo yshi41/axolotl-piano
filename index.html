@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-22 19:14';</script>
+<script>window.PP_BUILD='2026-12-22 22:58';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -590,10 +590,27 @@ let AC,MST,BUS,CP,GS=0,VE=0,DK=0,DKN=0,DKH=0;
 /* For the microphone: until when the game itself is making sound (GS, and VE for the voice, on the sound clock), and
    which notes it played when (GT). What the game plays must never be taken for the player's answer. */
 const GT=[],snd=(t0,d)=>{if(t0+d>GS)GS=t0+d};
-function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MST=AC.createGain();MST.gain.value=.9;CP=AC.createDynamicsCompressor();MST.connect(CP).connect(AC.destination);BUS=AC.createGain();BUS.connect(MST)}if(AC.state=='suspended')AC.resume();return AC}
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();setTimeout(pnWarm);MST=AC.createGain();MST.gain.value=.9;CP=AC.createDynamicsCompressor();MST.connect(CP).connect(AC.destination);BUS=AC.createGain();BUS.connect(MST)}if(AC.state=='suspended')AC.resume();return AC}
+/* the real piano sound (a choice kept on this device): the Salamander Grand Piano by Alexander Holm (CC BY 3.0, in
+   piano/), one recording every three keys, tuned to the keys in between. Until its recording has loaded, a note uses
+   the game's own sound */
+const PN={on:false,buf:new Map(),busy:new Set(),bad:new Set()};try{PN.on=localStorage.getItem('apond.sound')=='piano'}catch{}
+const pnName=k=>({0:'C',3:'Ds',6:'Fs',9:'A'})[k%12]+(Math.floor(k/12)-1),pnNear=m=>Math.max(21,Math.min(108,21+3*Math.round((m-21)/3)));
+function pnLoad(k){if(PN.buf.has(k)||PN.busy.has(k)||PN.bad.has(k)||!AC)return;const c=AC;PN.busy.add(k);
+ fetch('piano/'+pnName(k)+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no)))
+  .then(a=>PN.buf.set(k,a)).catch(()=>PN.bad.add(k)).finally(()=>PN.busy.delete(k))}
+function pnWarm(){if(!PN.on)return;ac();for(let k=36;k<=96;k+=3)pnLoad(k)}
+function pnPlay(m,vel,t0,dur,out){if(!PN.on||!AC)return null;const k=pnNear(m),b=PN.buf.get(k);if(!b){pnLoad(k);return null}
+ const c=AC,s=c.createBufferSource(),lp=c.createBiquadFilter(),g=c.createGain(),r=2**((m-k)/12),gv=.4+vel*1.8;
+ s.buffer=b;s.playbackRate.value=r;lp.type='lowpass';lp.frequency.value=1500+vel*vel*15000;g.gain.setValueAtTime(gv,t0);s.connect(lp).connect(g).connect(out);s.start(t0,.006);
+ const v={end:t0+b.duration/r,g,stop(at){const t=Math.max(at||0,c.currentTime);if(t>=this.end)return;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(gv,t);g.gain.setTargetAtTime(0,t,.09);s.stop(t+.7)}catch{}this.end=t+.45}};
+ if(dur)v.stop(t0+dur);return v}
+function pnToggle(){PN.on=!PN.on;try{localStorage.setItem('apond.sound',PN.on?'piano':'pond')}catch{}pnShow();if(PN.on)pnWarm();
+ coach(PN.on?'Piano sound: a real concert grand, recorded note by note. Tap again for the pond sound.':'Pond sound is back.')}
+function pnShow(){const b=$('#fsnd');if(b){b.setAttribute('aria-pressed',PN.on);b.textContent=PN.on?'🎹 Piano sound: on':'🎹 Piano sound'}}
 function hush(){if(!AC)return;const old=BUS,t=AC.currentTime;old.gain.setValueAtTime(1,t);old.gain.linearRampToValueAtTime(0,t+.05);setTimeout(()=>{try{old.disconnect()}catch{}},250);BUS=AC.createGain();BUS.connect(MST)}
 let MUTE=false;
-function tone(m,t=0,dur=1.3,vel=.7,direct){if(MUTE)return;const c=ac(),t0=c.currentTime+t,f=440*2**((m-69)/12);snd(t0,Math.min(dur,.7));GT.push([m,t0]);if(GT.length>300)GT.splice(0,100);
+function tone(m,t=0,dur=1.3,vel=.7,direct){if(MUTE)return;const c=ac(),t0=c.currentTime+t,f=440*2**((m-69)/12);snd(t0,Math.min(dur,.7));GT.push([m,t0]);if(GT.length>300)GT.splice(0,100);if(pnPlay(m,vel,t0,dur,direct?MST:BUS))return;
  const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vel*.42,t0+.006);g.gain.exponentialRampToValueAtTime(vel*.14,t0+.3);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(f*9,16000),t0);lp.frequency.exponentialRampToValueAtTime(Math.min(f*2.2,9000),t0+dur);
  [[1,'triangle',1],[2,'sine',.38],[3,'sine',.12],[4.02,'sine',.05]].forEach(([h,ty,a])=>{const o=c.createOscillator();o.type=ty;o.frequency.value=f*h;const og=c.createGain();og.gain.value=a;o.connect(og).connect(lp);o.start(t0);o.stop(t0+dur+.05)});
@@ -1185,7 +1202,7 @@ rhythm:{round(){const q=G.q=G.L.gen(G.r);G.rt=null;coach(G.r==1?'Press Start. I 
   if(hits==n&&extra<=1)good($('#drum'),extra||late?'Great rhythm!':'Right on the beat!');else if(G.tries>=2){bad('Good try! Rhythm takes practice. Let\'s swim on to the next one.');G.lock=true;ans.querySelectorAll('button').forEach(b=>b.disabled=true);later(next,Math.max(2600,vMs(RAW)))}else bad(hits==n?'Just one tap for each note. Try again!':`You got ${hits} of ${n}. Press Listen to hear it, then Start to try again!`)}}};
 
 ans.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;if(b.id=='again'){if(G.lock)return;clearT();return G.q.play()}if(b.classList.contains('ch'))return MODES.quiz.pick(+b.dataset.i,b);
- if(b.id=='listen')return MODES.seq.listen();if(b.id=='rlisten')return MODES.rhythm.run(false);if(b.id=='rgo')return MODES.rhythm.run(true);if(b.id=='flab'){FP.lab=!FP.lab;b.textContent=FP.lab?'Hide letters':'Show letters';fpStaff()}if(b.id=='fped')fpPedal('tog',!FP.ped.tog);if(b.id=='frec')recToggle();if(b.id=='fsong')songsBtn();if(b.id=='fhear')lsHear();if(b.id=='fskip')lsSkip();if(b.id=='fnext')rtNext();if(b.id=='fagain')rtAgain();if(b.id=='ftempo')spdBtn();if(b.id=='ffing'){FP.fing=!FP.fing;b.setAttribute('aria-pressed',FP.fing);coach(FP.fing?'Finger numbers are on: 1 is the thumb, 5 the little finger.':'Finger numbers are off.');fpStaff()}});
+ if(b.id=='listen')return MODES.seq.listen();if(b.id=='rlisten')return MODES.rhythm.run(false);if(b.id=='rgo')return MODES.rhythm.run(true);if(b.id=='flab'){FP.lab=!FP.lab;b.textContent=FP.lab?'Hide letters':'Show letters';fpStaff()}if(b.id=='fped')fpPedal('tog',!FP.ped.tog);if(b.id=='frec')recToggle();if(b.id=='fsong')songsBtn();if(b.id=='fhear')lsHear();if(b.id=='fskip')lsSkip();if(b.id=='fnext')rtNext();if(b.id=='fagain')rtAgain();if(b.id=='fsback')shGo(-1);if(b.id=='fsnext')shGo(1);if(b.id=='fsnd')pnToggle();if(b.id=='ftempo')spdBtn();if(b.id=='ffing'){FP.fing=!FP.fing;b.setAttribute('aria-pressed',FP.fing);coach(FP.fing?'Finger numbers are on: 1 is the thumb, 5 the little finger.':'Finger numbers are off.');fpStaff()}});
 stage.addEventListener('pointerdown',e=>{if(e.target.id=='drum'&&G?.phase=='play'){e.preventDefault();MODES.rhythm.tap()}});
 $('#bb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;
  if(b.id=='tnext'){if(G.ti<G.L.teach.length-1){G.ti++;teach()}else play()}
@@ -1215,7 +1232,7 @@ const FP={v:new Map(),held:new Set(),ped:{tog:false,cc:false,sp:false,pb:false},
 const pedOn=()=>FP.ped.tog||FP.ped.cc||FP.ped.sp||FP.ped.pb;
 /* a piano-like note that rings until it is let go (or dies away by itself, sooner for higher notes) */
 function voice(m,vel=.7){const c=ac(),t0=c.currentTime,f=440*2**((m-69)/12),life=Math.max(2.5,9-Math.max(0,m-48)*.15),g=c.createGain(),lp=c.createBiquadFilter(),os=[];
- snd(t0,.7);GT.push([m,t0]);if(GT.length>300)GT.splice(0,100);
+ snd(t0,.7);GT.push([m,t0]);if(GT.length>300)GT.splice(0,100);const pv=pnPlay(m,vel,t0,0,MST);if(pv){pv.g.connect(rev());return pv}
  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vel*.42,t0+.006);g.gain.exponentialRampToValueAtTime(vel*.16,t0+.35);g.gain.exponentialRampToValueAtTime(.0001,t0+life);
  lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(f*9,16000),t0);lp.frequency.exponentialRampToValueAtTime(Math.min(f*2.2,9000),t0+1.5);
  [[1,'triangle',1],[2,'sine',.38],[3,'sine',.12],[4.02,'sine',.05]].forEach(([h,ty,a])=>{const o=c.createOscillator();o.type=ty;o.frequency.value=f*h;const og=c.createGain();og.gain.value=a;o.connect(og).connect(lp);o.start(t0);o.stop(t0+life+.05);os.push(o)});
@@ -1225,7 +1242,7 @@ function fpDown(m,src,x){const now=AC?AC.currentTime:0,vel=src=='play'?(x.v||.7)
  if(!src||src=='play'||(src=='midi'&&!x.own)){FP.v.get(m)?.stop();FP.v.delete(m);FP.v.set(m,voice(m,vel));
   if(FP.v.size>24){const k=FP.v.keys().next().value;FP.v.get(k).stop();FP.v.delete(k)}}
  if(src=='mic')flashK(m,'on',450);else{FP.held.add(m);keyOn(m,'on')}
- neDown(m,vel,src);if(src!='play')recEv('d',m,vel,src);fpCol(m,src=='play');if(src!='play'){fwHit(m);lsHit(m,src,x);rtHit(m,src,x)}fpShow()}
+ neDown(m,vel,src);if(src!='play')recEv('d',m,vel,src);fpCol(m,src=='play');if(src!='play'){fwHit(m);lsHit(m,src,x);rtHit(m,src,x);shHit(m)}fpShow()}
 function fpUp(m,src){if(!G?.free||!FP.held.has(m))return;neUp(m);if(src!='play')recEv('u',m);FP.held.delete(m);keyOff(m,'on');if(!pedOn()){FP.v.get(m)?.stop();FP.v.delete(m)}fpStaff();fpShow()}
 function fpPedal(k,on){FP.ped[k]=on;if(k!='pb')recEv('p',0,pedOn()?1:0);if(!pedOn())FP.v.forEach((v,m)=>{if(!FP.held.has(m)){v.stop();FP.v.delete(m)}});const b=$('#fped');if(b){b.setAttribute('aria-pressed',pedOn());b.textContent=pedOn()?'Sustain on':'Sustain'}fpStaff()}
 function fpAll(){FP.v.forEach(v=>v.stop());FP.v.clear();FP.held.clear();FP.ped.cc=FP.ped.sp=FP.ped.pb=false;PTR.clear()}
@@ -1264,7 +1281,7 @@ function startFree(){songsOff();fpAll();G={free:true,L:{mode:'free',teach:[]},st
  Object.assign(FP,{cols:[],n:0,last:new Map(),lab:true});FP.ped.tog=false;const k=USB.find(d=>d.kind=='mini32');FP.lo=k?.first!=null?Math.max(21,Math.min(k.first,77)):48;
  $('#dots').innerHTML='';$('#dynb').textContent='mf';$('#dyns').textContent='jam';$('#bb').innerHTML='';stopV();coach('');
  stage.innerHTML=`<div class="fptop"><div class="big" id="fpname">Press a key</div><div class="fpch" id="fpch"></div><div class="nehud" id="nehud"></div><div class="fwp" id="fwp"></div><div class="fpmsg" id="fpmsg"></div></div><div class="stf fpst">${fpFrame()}</div>`;
- ans.innerHTML=`<button class="btn alt" id="flab">Hide letters</button><button class="btn alt" id="fped" aria-pressed="false">Sustain</button><button class="btn alt" id="frec" aria-pressed="false">● Record</button><button class="btn alt" id="fsong">♫ Songs</button><button class="btn sm alt" id="fhear" hidden>♪ Hear it</button><button class="btn sm alt" id="fskip" hidden>Skip ⏭</button><button class="btn sm alt" id="fnext" hidden>Next line ▶</button><button class="btn sm alt" id="fagain" hidden>↺ This line again</button><button class="btn sm alt" id="ftempo">♩ ${SPD?tName(SPD):'As written'}</button><button class="btn sm alt" id="ffing" aria-pressed="${!!FP.fing}">Fingering</button><span class="fpr" id="fprange"></span>`;fpKeys()}
+ ans.innerHTML=`<button class="btn alt" id="flab">Hide letters</button><button class="btn alt" id="fped" aria-pressed="false">Sustain</button><button class="btn alt" id="frec" aria-pressed="false">● Record</button><button class="btn alt" id="fsong">♫ Songs</button><button class="btn sm alt" id="fhear" hidden>♪ Hear it</button><button class="btn sm alt" id="fskip" hidden>Skip ⏭</button><button class="btn sm alt" id="fnext" hidden>Next line ▶</button><button class="btn sm alt" id="fagain" hidden>↺ This line again</button><button class="btn sm alt" id="fsback" hidden>◀ Back</button><button class="btn sm alt" id="fsnext" hidden>Next line ▶</button><button class="btn sm alt" id="fsnd" aria-pressed="${PN.on}">🎹 Piano sound${PN.on?': on':''}</button><button class="btn sm alt" id="ftempo">♩ ${SPD?tName(SPD):'As written'}</button><button class="btn sm alt" id="ffing" aria-pressed="${!!FP.fing}">Fingering</button><span class="fpr" id="fprange"></span>`;fpKeys()}
 /* ---- neon: every note played in free play rises out of its key as a glowing bar with the note's name inside (growing
    while the key is held, floating away once it is let go), sparks fly, chords flare and chime, and a combo counter keeps
    score. Each letter has its own colour: C red round the colour wheel to B. In the levels a key press gives a ring of
@@ -1359,7 +1376,6 @@ const TUNE_SRC=[
  {id:'parade',k:'fun',t:'Neon Pond Parade',by:'Written for Piano Pond',bpm:120,n:'G4 G4, A4, G4 E4 C4 E4 G4_ A4 A4, B4, C5 A4 G4_ E4_ F4 F4, G4, A4 F4 E4 G4 C5_ D5 C5 B4 A4 G4_ C4+E4+G4+C5_'},
  {id:'ode',k:'classic',t:'Ode to Joy',by:'Beethoven, 1824',bpm:120,n:'mf E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4. D4, D4_ E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4. C4, C4_'},
  {id:'minuet',k:'classic',t:'Minuet in G',by:'Christian Petzold, 1725',bpm:130,n:'mf D5 G4, A4, B4, C5, D5 G4 G4 E5 C5, D5, E5, F#5, G5 G4 G4 C5 D5, C5, B4, A4, B4 C5, B4, A4, G4, F#4 G4, A4, B4, G4, A4~* p D5 G4, A4, B4, C5, D5 G4 G4 E5 C5, D5, E5, F#5, G5 G4 G4 C5 D5, C5, B4, A4, B4 C5, B4, A4, G4, A4 B4, A4, G4, F#4, G4~'},
- {id:'elise',k:'classic',t:'Für Elise',by:'Beethoven, 1810',bpm:70,n:'pp E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4_'},
  {id:'mozart',k:'classic',t:'Eine kleine Nachtmusik',by:'Mozart, 1787',bpm:130,n:'f G4! R, D4, G4! R, D4, G4, D4, G4, B4, D5_ C5 R, A4, C5 R, A4, C5, A4, F#4, A4, D4_'},
  {id:'lullaby',k:'classic',t:'Lullaby',by:'Brahms, 1868',bpm:100,n:'p E4, E4, G4_ E4, E4, G4_ E4, G4, C5 B4. A4, A4 G4 D4, E4, F4 D4 D4, E4, F4_ D4, F4, B4, A4, G4 B4 C5~'},
  {id:'morning',k:'classic',t:'Morning Mood',by:'Grieg, 1875',bpm:100,n:'p G4, E4, D4, C4, D4, E4, G4, E4, D4, C4, D4, E4, < D4, E4, G4, E4, G4, f A4, E4, A4, > G4, E4, D4, p C4~'},
@@ -1367,6 +1383,19 @@ const TUNE_SRC=[
  {id:'cancan',k:'classic',t:'Can-Can',by:'Offenbach, 1858',bpm:150,n:'f C4_ D4, F4, E4, D4, G4 G4 G4, A4, E4, F4, D4 D4 D4, F4, E4, D4, C4, C5, B4, A4, G4, F4, E4, D4, C4_ D4, F4, E4, D4, G4 G4 G4, A4, E4, F4, D4 D4 D4, F4, E4, D4, C4, G4, D4, E4, C4_'},
  {id:'spring',k:'classic',t:'Spring',by:'Vivaldi, 1725',bpm:110,n:'f C4 E4 E4 E4 D4; C4; G4_ G4; F4; p E4 E4 E4 D4; C4; G4_ G4; F4; mf E4 F4; G4; F4 E4 D4_*'},
  {id:'surprise',k:'classic',t:'Surprise Symphony',by:'Haydn, 1791',bpm:110,n:'p C4, C4, E4, E4, G4, G4, E4 F4, F4, D4, D4, B3, B3, G3 C4, C4, E4, E4, G4, G4, C5 R ff G3+B3+D4+G4_!'},
+ {id:'swan',k:'classic',t:'Swan Lake',by:'Tchaikovsky, 1876',bpm:84,n:'p E5_ A4, B4, C5, D5, E5. C5, E5. C5, E5. A4, C5, A4, F4, C5, A4= mf E5_ A4, B4, C5, D5, E5. C5, E5. C5, E5. A4, C5, A4, F4, C5, A4='},
+ {id:'home',k:'classic',t:'Going Home (New World Symphony)',by:'Dvořák, 1893',bpm:60,n:'p E4. G4, G4_ E4. D4, C4_ D4 E4 G4 E4 D4~ R E4. G4, G4_ E4. D4, C4_ D4 E4 D4. C4, C4~ R'},
+ {id:'prelude',k:'classic',t:'Prelude in C',by:'J. S. Bach, 1722',bpm:60,n:'mp C4; E4; G4; C5; E5; G4; C5; E5; C4; E4; G4; C5; E5; G4; C5; E5; C4; D4; A4; D5; F5; A4; D5; F5; C4; D4; A4; D5; F5; A4; D5; F5; B3; D4; G4; D5; F5; G4; D5; F5; B3; D4; G4; D5; F5; G4; D5; F5; C4; E4; G4; C5; E5; G4; C5; E5; C4; E4; G4; C5; E5; G4; C5; E5; C4+E4+G4+C5='},
+ {id:'entert',k:'classic',t:'The Entertainer',by:'Scott Joplin, 1902',bpm:76,beats:2,up:.5,n:'mf D4; D#4; E4; C5, E4; C5, E4, C5 R; C5; D5; D#5; E5; C5; D5; E5, B4; D5, C5. D4; D#4; E4; C5, E4; C5, E4, C5 R; A4; G4; F#4; A4; C5; E5, D5; C5; A4, D5. D4; D#4; E4; C5, E4; C5, E4, C5 R; C5; D5; D#5; E5; C5; D5; E5, B4; D5, C5_'},
+ {id:'fifth',k:'classic',t:'Symphony No. 5',by:'Beethoven, 1808',bpm:120,beats:2,n:'ff R, G4,! G4,! G4,! Eb4_ R, F4,! F4,! F4,! D4_ D4_ p R, G4, G4, G4, Eb4, Ab4, Ab4, Ab4, G4, Eb5, Eb5, Eb5, C5_ R, G4, G4, G4, D4, Ab4, Ab4, Ab4, G4, F5, F5, F5, D5_ ff R, G4,! G4,! G4,! Eb4_ R, F4,! F4,! F4,! D4_ C4+Eb4+G4_!'},
+ {id:'green',k:'folk',t:'Greensleeves',by:'English folk song, 1580s',bpm:110,beats:3,up:1,n:'mp A4 C5_ D5 E5. F5, E5 D5_ B4 G4. A4, B4 C5_ A4 A4. G#4, A4 B4_ G#4 E4_ A4 C5_ D5 E5. F5, E5 D5_ B4 G4. A4, B4 C5. B4, A4 G#4. F#4, G#4 A4~ mf G5~ G5. F#5, E5 D5_ B4 G4. A4, B4 C5_ A4 A4. G#4, A4 B4_ G#4 E4~ G5~ G5. F#5, E5 D5_ B4 G4. A4, B4 C5. B4, A4 G#4. F#4, G#4 A4~'},
+ {id:'grace',k:'folk',t:'Amazing Grace',by:'American hymn tune, 1829',bpm:90,beats:3,up:1,n:'mp G4 C5_ E5, C5, E5_ D5 C5_ A4 G4_ G4 C5_ E5, C5, E5_ D5 G5~ G5_ E5 G5. E5, C5 E5_ D5 C5_ A4 G4_ G4 C5_ E5, C5, E5_ D5 C5~'},
+ {id:'bonnie',k:'folk',t:'My Bonnie Lies Over the Ocean',by:'Scottish folk song',bpm:140,beats:3,up:1,n:'mf G4 E5. D5, C5 D5 C5 A4 G4 E4_ R_ G4 E5. D5, C5 C5 B4 C5 D5~ R_ G4 E5. D5, C5 D5 C5 A4 G4 E4_ R_ G4 A4 D5 C5 B4 A4 B4 C5~'},
+ {id:'sakura',k:'folk',t:'Sakura, Sakura',by:'Japanese folk song',bpm:80,n:'p A4 A4 B4_ A4 A4 B4_ A4 B4 C5 B4 A4 B4, A4, F4_ E4 C4 E4 F4 E4 E4, C4, B3_ A4 B4 C5 B4 A4 B4, A4, F4_ E4 C4 E4 F4 E4 E4, C4, B3_ A4 A4 B4_ A4 A4 B4_ E4 F4 B4, A4, F4 E4='},
+ {id:'susanna',k:'folk',t:'Oh! Susanna',by:'Stephen Foster, 1848',bpm:120,up:1,n:'mf C4, D4, E4 G4 G4. A4, G4 E4 C4. D4, E4 E4 D4 C4 D4~ C4, D4, E4 G4 G4. A4, G4 E4 C4. D4, E4 E4 D4 D4 C4='},
+ {id:'camp',k:'folk',t:'Camptown Races',by:'Stephen Foster, 1850',bpm:150,n:'f G4 G4 E4 G4 A4 G4 E4_ E4 D4_ R E4 D4_ R G4 G4 E4 G4 A4 G4 E4_ D4_ E4 D4 C4='},
+ {id:'weasel',k:'fun',t:'Pop Goes the Weasel',by:'English nursery song, 1850s',bpm:110,beats:3,ts:'6/8',n:'mf C4 C4, D4 D4, E4, G4, E4, C4. C4 C4, D4 D4, E4. C4. C4 C4, D4 D4, E4, G4, E4, C4. f A4.! D4 F4, E4. C4.'},
+ {id:'spider',k:'fun',t:'Itsy Bitsy Spider',by:'Traditional',bpm:100,beats:3,up:.5,ts:'6/8',n:'mp G4, C5 C5, C5 D5, E5. E5. E5 D5, C5 D5, E5. C5. E5. E5 F5, G5. R G5, F5 E5, F5 G5, E5. R. C5. C5 D5, E5. R E5, D5 C5, D5 E5, C5. R G4, C5 C5, C5 D5, E5. E5. E5 D5, C5 D5, E5. C5.'},
  {id:'turkish',k:'classic',t:'Turkish March',by:'Mozart, 1783',bpm:110,n:'p E4; D4; C#4; D4; F4, R, G4; F4; E4; F4; A4, R, < A#4; A4; G#4; A4; f E5;! D5; C#5; D5; E5; D5; C#5; D5; F5_!'}];
 /* Songs in three versions, easy to hard: Easy is the tune alone (right hand, a little slower), Medium adds one left-hand
    note on each chord, Hard a left-hand chord (struck again halfway through a long bar). ch gives the chords bar by bar
@@ -1387,6 +1416,10 @@ const ARR=[
   n:'mf G4 G4_ D4 G4 A4_ D4_ B4 A4 B4 C5 B4_ A4 G4 G4_ F#4 E4 F#4 G4 A4 B4 F#4_ E4. D4, D4~'},
  {g:'auld',k:'holiday',t:'Auld Lang Syne',by:'Scottish folk tune',bpm:100,up:1,ch:'G D G C G D Em/D G',
   n:'mp D4 G4. G4, G4 B4 A4. G4, A4 B4, A4, G4. G4, B4 D5 E5~ E5 D5. B4, B4 G4 A4. G4, A4 B4, A4, G4. E4, E4 D4 G4~'},
+ {g:'elise',k:'classic',t:'Für Elise',by:'Beethoven, 1810',bpm:70,beats:1.5,up:.5,ts:'3/8',ch:'x Am E Am x Am E Am C G Am E x x Am E Am x Am E Am',
+  n:'pp E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; p < E5- G4; F5; E5; D5- F4; E5; D5; mf C5- E4; D5; C5; > B4, R; E4; E5; E4; E5, R; D#5; E5; D#5; pp E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4.'},
+ {g:'canon',k:'classic',t:'Canon in D',by:'Pachelbel, 1680s (here in C)',bpm:66,ch:'C/G/Am/Em F/C/F/G C/G/Am/Em F/C/F/G C/G/Am/Em F/C/F/G C/G/Am/Em F/C/F/G C',
+  n:'p E5 D5 C5 B4 A4 G4 A4 B4 C5 B4 A4 G4 F4 E4 F4 D4 mf C5, E5, G5, F5, E5, C5, E5, D5, C5, A4, C5, G4, F4, A4, G4, F4, p E5 D5 C5 B4 A4 G4 A4 B4 C5='},
  {g:'glow',k:'pop',t:'Glow Stick Party',by:'Written for Piano Pond',bpm:112,ch:'C G Am F C G Am G/C',
   n:'E4, G4, G4 G4, A4, G4 D4, G4, G4 B4, A4, G4 C5, B4, A4 E4 A4 A4, G4, F4 G4_ f E4, G4, C5 C5, B4, C5 D5, C5, B4 G4 B4 C5, C5, E5 D5, C5, A4 D5_* C5_'},
  {g:'rocket',k:'pop',t:'Rocket Skates',by:'Written for Piano Pond',bpm:128,ch:'G D Em C G D Em D/G',
@@ -1400,7 +1433,7 @@ const kz=x=>x.lh?x.ms.concat(x.lh):x.ms;
 /* left hand for Medium and Hard, placed in C3 to B3 under the tune */
 function arrLH(st,o){const B=o.beats||4,ts=[];let t=0;st.forEach(x=>{ts.push(t);t+=x.d});const evs=[];t=o.up||0;
  o.ch.trim().split(/\s+/).forEach(bar=>{const p=bar.split('/');p.forEach((c,i)=>{const len=B/p.length;if(o.lv==3&&p.length==1&&B==4)evs.push({t,c,len:2},{t:t+2,c,len:2});else evs.push({t:t+i*len,c,len})});t+=B});
- evs.forEach(e=>{const k=ts.findIndex((s,i)=>s>e.t-1e-6&&s<e.t+e.len-1e-6&&st[i].ms.length);if(k<0)return;const r=/^([A-G][#b]?)(m|7)?$/.exec(e.c);if(!r)throw Error('bad chord '+e.c);
+ evs.forEach(e=>{if(e.c=='x')return;const k=ts.findIndex((s,i)=>s>e.t-1e-6&&s<e.t+e.len-1e-6&&st[i].ms.length);if(k<0)return;const r=/^([A-G][#b]?)(m|7)?$/.exec(e.c);if(!r)throw Error('bad chord '+e.c);
   const root=pc(N(r[1]+'3')),iv=o.lv==2?[0]:r[2]=='m'?[0,3,7]:r[2]=='7'?[0,4,10]:[0,4,7];st[k].lh=iv.map(i=>48+(root+i)%12).sort((a,b)=>a-b);st[k].ld=e.t+e.len-ts[k]})}
 function tune(s){const st=[];let dy=null,hp=null;s.trim().split(/\s+/).forEach(tk=>{if(DYV[tk]){dy=tk;return}if(tk=='<'||tk=='>'){hp=tk;return}
  const r=/^([A-G][#b]?\d(?:\+[A-G][#b]?\d)*|R)([,;\-._~=]?)([!*]*)$/.exec(tk);if(!r)throw Error('bad note '+tk);
@@ -1414,7 +1447,7 @@ function dynV(st){let lv=DYV.mf,k=0;const tb=[];let t=0;st.forEach(x=>{tb.push(t
    to=j<st.length?DYV[st[j].dy]:DYV[DYO[Math.max(0,Math.min(5,q+(x.hp=='<'?1:-1)))]];x.he=j;
   for(let i=k;i<j;i++)st[i].v=lv+(to-lv)*(tb[i]-tb[k])/(tb[j]-tb[k]);lv=to;k=j}}
 /* bars: beats a bar (4 if not given), a pick-up (up), and the time signature shown when it is not beats/4 */
-const META={row:{beats:3,ts:'6/8'},saints:{up:3},bday:{beats:3,up:1},minuet:{beats:3},elise:{beats:1.5,up:.5,ts:'3/8'},lullaby:{beats:3,up:1},morning:{beats:3,ts:'6/8'},surprise:{beats:2},turkish:{beats:2,up:1}};
+const META={row:{beats:3,ts:'6/8'},saints:{up:3},bday:{beats:3,up:1},minuet:{beats:3},lullaby:{beats:3,up:1},morning:{beats:3,ts:'6/8'},surprise:{beats:2},turkish:{beats:2,up:1}};
 TUNE_SRC.forEach(o=>Object.assign(o,META[o.id]||{}));
 const TUNES=TUNE_SRC.map(o=>{const st=tune(o.n);if(o.lv>1)arrLH(st,o);const all=st.flatMap(kz);return{...o,st,min:Math.min(...all),max:Math.max(...all)}});
 /* a tune as timed events, the same shape as a recording: [ms, 'd', key, loudness] [ms, 'u', key] [ms, 'p', 0, pedal 1/0] */
@@ -1544,7 +1577,7 @@ function fwMark(){kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('
 function fwHit(m){if(!FW.o)return;const w=kz(FW.st[FW.i]);if(!w.some(n=>pc(n)==pc(m)))return;FW.got.add(pc(m));if(!w.every(n=>FW.got.has(pc(n))))return fwMark();FW.got.clear();FW.i++;
  if(FW.i<FW.st.length)return fwMark();const t=FW.o.t;fwStop();neParty();coach(R([`You played ${t}! Amazing!`,`${t}, all by yourself! Bravo!`,`You did it! ${t} sounds great!`]),'yay')}
 function fwStop(){if(FW.o&&PG.o===FW.o)pgOff();FW.o=null;fwMark();songBtn()}
-function songBtn(){const b=$('#fsong');if(b)b.textContent=PB.ev||FW.o||LRN.o||RT.o?'■ Stop song':'♫ Songs';const h=$('#fhear');if(h)h.hidden=!LRN.o||!!LRN.drill;const k=$('#fskip');if(k)k.hidden=!(LRN.st=='tap'||LRN.st=='rhythm')}
+function songBtn(){const b=$('#fsong');if(b)b.textContent=PB.ev||FW.o||LRN.o||RT.o||SM.o?'■ Stop song':'♫ Songs';const h=$('#fhear');if(h)h.hidden=!LRN.o||!!LRN.drill;const k=$('#fskip');if(k)k.hidden=!(LRN.st=='tap'||LRN.st=='rhythm')}
 
 /* ---- Learn a song, the way a beginners' teacher would, part by part (a part ends at a rest or a long note, 3 to 8 notes):
    1 listen: the part plays; the cursor runs along the page and the notes fall from the staff to their keys.
@@ -1696,17 +1729,29 @@ function rtStop(){if(!RT.o)return;rtClear();if(PG.o===RT.o)pgOff();RT.o=null;RT.
 function rtMark(){const p=$('#fwp'),o=RT.o,n=$('#fnext'),g=$('#fagain');if(n){n.hidden=RT.st!='rep';if(o)n.textContent=RT.L>=pgPrep(o).lines.length-1?'Finish ✓':'Next line ▶'}if(g)g.hidden=RT.st!='rep';
  if(o&&p)p.textContent=`Recital ${o.t} · line ${RT.L+1} of ${pgPrep(o).lines.length} · ${tLab(o)}`}
 
-function songsBtn(){if(PB.ev||FW.o||LRN.o||RT.o){pbStop();fwStop();lsStop();rtStop();pgOff();return coach('Stopped. Pick another song any time!')}renderSongs();const d=$('#sp');if(!d.open)d.show();d.scrollTop=0}
-function songsOff(){pbStop();fwStop();lsStop();rtStop();pgOff();recStop();if($('#sp').open)$('#sp').close()}
+/* Sheet music: the song's page and nothing else. No cursor, no marks and no word; the page turns by itself when the last
+   note of a line is played (after most of the line), or with the Back and Next line buttons */
+const SM={o:null,L:0,n:0,tm:0};
+function shStart(o){pbStop();fwStop();recStop();lsStop();rtStop();shStop();Object.assign(SM,{o,L:0,n:0});pgOn(o,{names:'all',hint:false,ln:0,rep:null});songBtn();shMark();
+ coach(`${o.t}: the music is up. Play it your way. The page turns when you get to the end of a line, or use Back and Next line.`)}
+function shGo(d){if(!SM.o)return;const nl=pgPrep(SM.o).lines.length,L=Math.max(0,Math.min(nl-1,SM.L+d));clearTimeout(SM.tm);if(L==SM.L)return;SM.L=L;SM.n=0;PG.ln=L;pgDraw();shMark()}
+function shHit(m){if(!SM.o||m==null)return;const P_=pgPrep(SM.o),[s0,s1]=P_.lines[SM.L],its=P_.its.filter(i=>i.b>=s0-1e-6&&i.b<s1-1e-6&&(i.ms.length||i.lh.length));SM.n++;
+ if(SM.L>=P_.lines.length-1||!its.length)return;const L=SM.L;if(SM.n>=Math.max(2,Math.ceil(.6*its.length))&&kz(SM.o.st[its.at(-1).k]).includes(m)){clearTimeout(SM.tm);SM.tm=setTimeout(()=>{if(SM.L==L)shGo(1)},250)}}
+function shStop(){if(!SM.o)return;clearTimeout(SM.tm);const o=SM.o;SM.o=null;if(PG.o===o)pgOff();shMark();songBtn()}
+function shMark(){const o=SM.o,nl=o?pgPrep(o).lines.length:0,b=$('#fsback'),n=$('#fsnext'),p=$('#fwp');if(b){b.hidden=!o;b.disabled=!o||SM.L==0}if(n){n.hidden=!o;n.disabled=!o||SM.L>=nl-1}
+ if(p&&!FW.o&&!LRN.o&&!RT.o)p.textContent=o?`Sheet music · ${o.t} · line ${SM.L+1} of ${nl}`:''}
+
+function songsBtn(){if(PB.ev||FW.o||LRN.o||RT.o||SM.o){pbStop();fwStop();lsStop();rtStop();shStop();pgOff();return coach('Stopped. Pick another song any time!')}renderSongs();const d=$('#sp');if(!d.open)d.show();d.scrollTop=0}
+function songsOff(){pbStop();fwStop();lsStop();rtStop();shStop();pgOff();recStop();if($('#sp').open)$('#sp').close()}
 const SPL={};
 function renderSongs(){const mine=recList(),row=(t,sm,btns,x='')=>`<div class="sg"><div><b>${t}</b><small>${sm}</small>${x}</div>${btns}</div>`;
  const dr=drGet();let h=`<div class="tps"><h3>Sight-reading drill</h3><div class="sgl">${row("Today's drill",`A new short tune each time, from the notes you know: ${DRT[dr.tier].n}. Scored on keeping going, not on every note.${dr.n?` Today: ${dr.n} played, best ${dr.best}%.`:''}`,`<button class="pl" data-a="drill">▶ Start drill</button>`)}</div><h3>My songs</h3>`;
  h+=mine.length?`<div class="sgl">${mine.map(s=>row(s.n,`${mmss(s.ev.at(-1)?.[0]||0)} · ${new Date(s.at).toLocaleDateString()}`,`<button class="pl" data-a="mine" data-id="${s.id}">▶ Play</button><button data-a="del" data-id="${s.id}">Delete</button>`)).join('')}</div>`
   :'<p class="note">Press <b>● Record</b>, play your song, then <b>Stop recording</b>. Your songs are kept on this device.</p>';
- const lr=lrGet();h+=`<p class="note"><b>Learn</b> teaches a song part by part: listen, tap the rhythm, play it with the glowing keys, then by yourself, then the whole song in time. <b>Recital</b> is a performance: play from the music, line by line, with no help and no word until the end of each line; then see the wrong or missed notes and the timing. Speed: <b>${SPD?`${tName(SPD)} ♩=${SPD}`:'as written'}</b> (change it with the Speed button).</p>`;
- const btns=o=>`<button class="pl" data-a="listen" data-id="${o.id}">▶ Listen</button><button data-a="along" data-id="${o.id}">Play along</button><button class="lrn" data-a="learn" data-id="${o.id}">Learn</button><button data-a="recital" data-id="${o.id}">Recital</button>`,
+ const lr=lrGet();h+=`<p class="note"><b>Learn</b> teaches a song part by part: listen, tap the rhythm, play it with the glowing keys, then by yourself, then the whole song in time. <b>Recital</b> is a performance: play from the music, line by line, with no help and no word until the end of each line; then see the wrong or missed notes and the timing. <b>Sheet music</b> just puts the music up: no help and no marks; the page turns when you get to the end of a line (or use Back and Next line). Speed: <b>${SPD?`${tName(SPD)} ♩=${SPD}`:'as written'}</b> (change it with the Speed button).</p>`;
+ const btns=o=>`<button class="pl" data-a="listen" data-id="${o.id}">▶ Listen</button><button data-a="along" data-id="${o.id}">Play along</button><button class="lrn" data-a="learn" data-id="${o.id}">Learn</button><button data-a="recital" data-id="${o.id}">Recital</button><button data-a="sheet" data-id="${o.id}">Sheet music</button>`,
   star=o=>lr[o.id]?` <span class="lst">${'★'.repeat(lr[o.id].s||0)}${lr[o.id].r>=70?' ♪':''}</span>`:'',rc=rtGet(),tm=o=>` · ${tName(o.bpm)}${rc[o.id]!=null?` · recital best ${rc[o.id]}%`:''}`;
- for(const [k,hd] of[['holiday','Holiday songs'],['fun','Fun songs'],['pop','Pop songs (written for Piano Pond)'],['classic','Classical']])h+=`<h3>${hd}</h3><div class="sgl">${TUNES.filter(o=>o.k==k&&(o.lv||1)==1).map(o0=>{if(!o0.g)return row(o0.t+star(o0),o0.by+tm(o0),btns(o0));const vs=TUNES.filter(x=>x.g==o0.g),o=vs.find(x=>x.lv==(SPL[o0.g]||1))||o0;
+ for(const [k,hd] of[['holiday','Holiday songs'],['fun','Fun songs'],['pop','Pop songs (written for Piano Pond)'],['folk','Folk songs'],['classic','Classical']])h+=`<h3>${hd}</h3><div class="sgl">${TUNES.filter(o=>o.k==k&&(o.lv||1)==1).map(o0=>{if(!o0.g)return row(o0.t+star(o0),o0.by+tm(o0),btns(o0));const vs=TUNES.filter(x=>x.g==o0.g),o=vs.find(x=>x.lv==(SPL[o0.g]||1))||o0;
   return row(o.t+star(o),`${o.by}${tm(o)} · ${LVN[o.lv]}: ${LVD[o.lv]}`,btns(o),`<span class="lvs">${vs.map(x=>`<button class="lv${x===o?' on':''}" data-a="lv" data-g="${x.g}" data-lv="${x.lv}">${LVN[x.lv]}</button>`).join('')}</span>`)}).join('')}</div>`;
  $('#spb').innerHTML=h+'</div>'}
 $('#spx').onclick=()=>$('#sp').close();
@@ -1714,8 +1759,8 @@ $('#spb').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;co
  if(a=='del'){b.textContent='Delete it?';b.dataset.a='del2';return}
  if(a=='del2'){recSave(recList().filter(s=>s.id!=id));return renderSongs()}
  if(a=='lv'){SPL[b.dataset.g]=+b.dataset.lv;return renderSongs()}
- $('#sp').close();rtStop();if(a=='drill')return drStart();if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)pbPlay(s.ev,s.n);return}
- const o=TUNES.find(o=>o.id==id);if(!o)return;if(a=='listen')songListen(o);else if(a=='learn')lsStart(o);else if(a=='recital')rtStart(o);else fwStart(o)};
+ $('#sp').close();rtStop();shStop();if(a=='drill')return drStart();if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)pbPlay(s.ev,s.n);return}
+ const o=TUNES.find(o=>o.id==id);if(!o)return;if(a=='listen')songListen(o);else if(a=='learn')lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else fwStart(o)};
 /* the Speed button: as written, or a tempo by name; the Fingering button shows the finger numbers on the page */
 function spdBtn(){const i=TEMPI.findIndex(t=>t[1]==SPD);SPD=i<0?TEMPI[0][1]:i==TEMPI.length-1?0:TEMPI[i+1][1];spdShow();coach(SPD?`Speed: ${tName(SPD)}, ${SPD} beats a minute. ${SPD<=70?'Nice and slow for learning.':SPD<=108?'A walking speed.':'Quick!'}`:'Speed: as each song is written.')}
 function spdShow(){const b=$('#ftempo');if(b)b.textContent=SPD?`♩ ${tName(SPD)}`:'♩ As written';if(LRN.o)lsMark()}
