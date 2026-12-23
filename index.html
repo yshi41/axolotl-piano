@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-23 16:40';</script>
+<script>window.PP_BUILD='2026-12-23 17:25';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1516,7 +1516,7 @@ let SPD=0;
 const MT={on:false,force:false,next:0,k:0,B:4,u:1};try{MT.on=localStorage.getItem('apond.metro')=='1'}catch{}
 const mtBpm=()=>SPD||(SM.o||RT.o||NL.o||LRN.o||FW.o||PG.o)?.bpm||100;
 function mtSync(t0,bpm,B,up){if(!AC)return;const u=B%1?.5:1,sp=60/bpm*u,j=Math.ceil((AC.currentTime+.02-t0)/sp);MT.next=t0+j*sp;MT.u=u;MT.B=Math.max(1,Math.round(B/u));MT.k=Math.round(j-(up||0)/u)}
-function mtRun(){if(!AC)return;const now=AC.currentTime;if(!(MT.on||MT.force)||!document.body.classList.contains('fp')){MT.next=0;return}
+function mtRun(){if(!AC||MT.hold)return;const now=AC.currentTime;if(!(MT.on||MT.force)||!document.body.classList.contains('fp')){MT.next=0;return}
  const sp=60/mtBpm()*MT.u;if(!MT.next||MT.next<now-.1){MT.next=now+.05;MT.k=0;MT.u=1;MT.B=4}
  while(MT.next<now+.12){sfx.tick(MT.next-now,((MT.k%MT.B)+MT.B)%MT.B==0);MT.k++;MT.next+=sp}}
 setInterval(mtRun,30);
@@ -1917,7 +1917,7 @@ function nlPut(id,v){const a=nlGet(),o=a[id]||{};for(const k in v)o[k]=Math.max(
 const nlLay=()=>pageLay(NL,-1);
 function nlDraw(){if(NL.o)pageDraw(NL,nlLay(),'<rect id="nlcur" x="-99" y="0" width="30" height="152" rx="10" display="none"/>')}
 function nlKeys(){if(!NL.o||NL.nolit)return;new Set(NL.ks.flatMap(k=>kz(NL.o.st[k]))).forEach(m=>keyEl(m)?.classList.add('insong'))}
-function nlClear(){clearInterval(NL.tm);NL.cts.forEach(clearTimeout);NL.cts=[];cancelAnimationFrame(NL.raf);MT.force=false}
+function nlClear(){clearInterval(NL.tm);NL.cts.forEach(clearTimeout);NL.cts=[];cancelAnimationFrame(NL.raf);MT.force=false;MT.hold=false;NL.hold=null}
 function nlStart(o,opt={}){pbStop();fwStop();recStop();lsStop();rtStop();shStop();nlStop();
  Object.assign(NL,{o,L:0,lay:null,ks:o.st.map((x,k)=>x.ms.length||x.lh?.length?k:-1).filter(k=>k>=0),i:0,got:new Set(),bad:new Set(),res:[],okk:new Set(),ok:false,st:'',sr:opt.sr||null,nolit:!!opt.nolit,any:!!opt.any,ahead:!!opt.ahead,wr:0});
  document.body.classList.add('smv');if(!opt.nolit)document.body.classList.add('nlk');document.body.classList.toggle('nlnav',!opt.sr);pgOn(o,{names:opt.names||'all',hint:false,ln:0,rep:{}});nlKeys();songBtn();
@@ -1928,7 +1928,8 @@ function nlNotes(){nlClear();Object.assign(NL,{st:'notes',i:0,got:new Set(),bad:
  if(!NL.sr)coach(`Step 1: the notes. Take your time: a wrong key shows in red, and the music waits for the right one. Tap any note, or use the arrow keys, to move around.`);nlFocus()}
 function nlFocus(){const k=NL.ks[NL.i],b=pgPrep(NL.o).its[k].b,{lines}=nlLay();NL.L=Math.max(0,lines.findIndex(([a,c])=>b<c-1e-6));PG.cur=k;pgDraw();nlMark()}
 function nlHit(m,src,x){if(!NL.o||m==null)return;
- if(NL.st=='tplay'){const c=ac();if(NL.any)m=kz(NL.o.st[NL.win.ks[0]])[0];NL.notes.push({m,t:src=='mic'&&x?.when?x.when-micLat(c):(src=='midi'&&x?.when?x.when:c.currentTime)-NL.win.lat});NL.lastT=c.currentTime;return}
+ if(NL.st=='tplay'){const c=ac();if(NL.any)m=kz(NL.o.st[NL.win.ks[0]])[0];const tt=src=='mic'&&x?.when?x.when-micLat(c):(src=='midi'&&x?.when?x.when:c.currentTime)-NL.win.lat;
+  if(!NL.sr&&nlWait(m,tt))return;NL.notes.push({m,t:tt-(NL.off||0)});NL.lastT=c.currentTime;return}
  if(NL.st!='notes')return;const k=NL.ks[NL.i],want=kz(NL.o.st[k]);
  if(!want.includes(m)){NL.bad.add(k);PG.rep[k]={w:'wrong',got:[m]};pgDraw();const oc=want.find(n=>pc(n)==pc(m));if((NL.sr&&++NL.wr>=2)||oc!=null)want.forEach(n=>keyOn(n,'next'));if(oc!=null)return coach(octMsg(m,oc));return coach(R(['Not that one. Look at the note again.','Oops! Check the note and try again.','Nearly! Read the note once more.']))}
  NL.got.add(m);if(!want.every(n=>NL.got.has(n)))return;NL.got.clear();if(!NL.bad.has(k))NL.okk.add(k);NL.wr=0;kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));if(PG.rep[k]){delete PG.rep[k];coach("That's it!")}NL.i++;if(NL.i>=NL.ks.length)return nlNotesDone();nlFocus()}
@@ -1942,22 +1943,38 @@ function nlTap(e){if(!NL.o||NL.sr)return;const g=e.target.closest?.('#fpsvg .it'
 addEventListener('click',e=>nlTap(e));
 function nlNotesDone(){const o=NL.o,N=NL.ks.length,pct=NL.sr?Math.round(100*(N-NL.bad.size)/N):Math.round(100*NL.okk.size/N);if(NL.sr){NL.st='srdone';PG.cur=-1;pgDraw();return NL.sr.done({N,bad:NL.bad.size,missed:[...NL.bad].map(k=>o.st[k].ms[0]).filter(m=>m!=null)})}nlPut(o.id,{n:pct});NL.ok=pct>=90||nlGet()[o.id].n>=90;NL.st='ndone';PG.cur=-1;pgDraw();nlMark();if(pct>=90)neParty();
  coach(pct>=90?`Notes mastered! ${pct}% right the first time. ★ Step 2 is the tempo: tap Tempo ▶.`:`${pct}% of the notes right the first time. The notes are mastered at 90%: tap ↺ Again for another go.`,pct>=90?'yay':null)}
-function nlTempo(msg){nlClear();NL.L=0;NL.res=[];PG.cur=-1;nlChunk(msg||`Learn ${NL.o.t}, step 2: the tempo, two lines at a time. After the count-in, play with the metronome. The music won't wait now: keep going. ${tLab(NL.o)}. Get ready…`)}
+function nlTempo(msg){nlClear();NL.L=0;NL.res=[];PG.cur=-1;nlChunk(msg||`Learn ${NL.o.t}, step 2: the tempo, two lines at a time. After the count-in, play with the metronome. If a note is wrong or not played, the music waits for it, but only notes played in time count. ${tLab(NL.o)}. Get ready…`)}
 function nlChunk(msg){nlClear();const o=NL.o,P_=pgPrep(o),y=nlLay(),last=Math.min(y.lines.length,NL.L+y.n)-1,s0=y.lines[NL.L][0],s1=y.lines[last][1],bpm=spd(o),spb=60/bpm,B=Math.ceil(P_.B),c=ac(),now=c.currentTime,start=now+1.4+B*spb;
  const ks=P_.its.filter(i=>i.b>=s0-1e-6&&i.b<s1-1e-6&&(i.ms.length||i.lh.length)).map(i=>i.k);
- NL.win={start,spb,ks,s0,end:start+(s1-s0)*spb,lat:(c.outputLatency||c.baseLatency||0)};NL.notes=[];NL.lastT=start;NL.st='tplay';PG.rep={};PG.cur=-1;
+ NL.win={start,spb,ks,s0,end:start+(s1-s0)*spb,lat:(c.outputLatency||c.baseLatency||0)};NL.notes=[];NL.lastT=start;NL.st='tplay';Object.assign(NL,{off:0,hold:null,wi:0,wgot:new Set(),waited:new Set(),hw:{}});PG.rep={};PG.cur=-1;
  mtSync(start-s0*spb,bpm,P_.B,P_.up);MT.force=true;pgDraw();nlMark();nlCur();coach(msg||(last>NL.L?`Lines ${NL.L+1} and ${last+1}. Get ready…`:`Line ${NL.L+1}. Get ready…`));
  for(let q=0;q<B;q++)NL.cts.push(setTimeout(()=>{if(NL.o===o&&NL.st=='tplay')coach(String(q+1))},Math.max(0,start-now-(B-q)*spb)*1000));
  NL.cts.push(setTimeout(()=>{if(NL.o===o&&NL.st=='tplay')coach('Play!')},(start-now)*1000));
- NL.tm=setInterval(()=>{if(NL.o!==o||NL.st!='tplay')return clearInterval(NL.tm);const w=NL.win,t=ac().currentTime;if(t<w.end+w.spb)return;
-  if(t-NL.lastT>=Math.max(1,1.5*w.spb)||t>w.start+2*(w.end-w.start)+4)nlJudge()},100)}
+ NL.tm=setInterval(()=>{if(NL.o!==o||NL.st!='tplay')return clearInterval(NL.tm);if(NL.hold)return;const w=NL.win,t=ac().currentTime,te=t-(NL.off||0);if(te<w.end+w.spb)return;
+  if(t-NL.lastT>=Math.max(1,1.5*w.spb)||te>w.start+2*(w.end-w.start)+4)nlJudge()},100)}
+/* Learn's tempo step waits (Yan 12/23): when a note's beat has passed and its key has not been played (or a wrong key was),
+   the cursor and the metronome stop on that note until the right key is played, then the beat goes on from there. A note
+   that made the music wait is marked late (or wrong, with the key played) so it never counts toward ★★. The time the music
+   stood still is NL.off: every time in the step is "sound clock minus NL.off". Not in the course, whose timed lessons keep going. */
+function nlWait(m,tt){const w=NL.win;if(NL.wi>=w.ks.length)return false;const o=NL.o,P_=pgPrep(o),k=w.ks[NL.wi],want=kz(o.st[k]),due=w.start+(P_.its[k].b-w.s0)*w.spb;
+ if(NL.hold){NL.lastT=ac().currentTime;
+  if(!want.includes(m)){(NL.hw[k]=NL.hw[k]||[]).push(m);PG.rep[k]={w:'wrong',got:[m]};pgDraw();const oc=want.find(n=>pc(n)==pc(m));coach(oc!=null?octMsg(m,oc):'Not that one. The music waits for the right note.');return true}
+  NL.wgot.add(m);NL.notes.push({m,t:NL.hold.e-w.lat});if(!want.every(n=>NL.wgot.has(n)))return true;
+  NL.off=ac().currentTime-NL.hold.e;NL.hold=null;MT.hold=false;NL.wi++;NL.wgot.clear();delete PG.rep[k];mtSync(w.start+NL.off-w.s0*w.spb,spd(o),P_.B,P_.up);pgDraw();coach('Good! Keep going.');return true}
+ if(want.includes(m)&&tt-NL.off>=due-Math.max(.25,.5*w.spb)){NL.wgot.add(m);if(want.every(n=>NL.wgot.has(n))){NL.wi++;NL.wgot.clear()}}
+ return false}
+function nlWaitCheck(){const w=NL.win;if(NL.sr||NL.hold||NL.wi>=w.ks.length)return;const k=w.ks[NL.wi],due=w.start+(pgPrep(NL.o).its[k].b-w.s0)*w.spb,te=AC.currentTime-NL.off;
+ if(te-w.lat>due+Math.max(.13,.3*w.spb)){NL.hold={k,e:te};NL.waited.add(k);MT.hold=true;coach('The music waits: play the right note to go on.')}}
+/* after a run that waited: the notes it waited on are not in time */
+function nlWaited(j){if(NL.sr||!NL.waited)return j;NL.waited.forEach(k=>{const r=j.rep[k],hw=NL.hw[k];
+  if(hw?.length){if(!r?.w){j.ok--;j.wrong++;j.rep[k]={...(r||{}),w:'wrong',got:hw}}}else if(!r){j.rep[k]={tm:'late'};j.late++}else if(!r.w&&!r.tm){r.tm='late';j.late++}});return j}
 /* the cursor moves with the beat while the lines are played */
 function nlCur(){cancelAnimationFrame(NL.raf);const o=NL.o,f=()=>{const r=$('#nlcur');if(NL.o!==o||NL.st!='tplay'){r?.setAttribute('display','none');return}
-  const w=NL.win,bt=w.s0+(AC.currentTime-w.start)/w.spb,sy=NL.sys.find(q=>bt<q.b-1e-6)||NL.sys.at(-1);
+  nlWaitCheck();const w=NL.win,bt=NL.hold?pgPrep(o).its[NL.hold.k].b:w.s0+(AC.currentTime-(NL.off||0)-w.start)/w.spb,sy=NL.sys.find(q=>bt<q.b-1e-6)||NL.sys.at(-1);
   if(NL.ahead){const P_=pgPrep(o),B=P_.B,up=P_.up||0,cb=Math.max(Math.floor((bt-up)/B+1e-9),Math.floor((w.s0-up)/B+1e-9)),be=up+(cb+1)*B;
    document.querySelectorAll('#fpsvg .it').forEach(e=>{const ib=Math.floor((+e.dataset.b-up)/B+1e-9);e.style.opacity=ib<cb?.22:ib==cb?1:ib==cb+1?Math.max(0,Math.min(1,bt-(be-1))):0})}
   if(r&&sy){const x=PGX+12+(Math.max(sy.a,Math.min(bt,sy.b))-sy.a)*(NL.lay.W-PGX-16)/(sy.b-sy.a);r.setAttribute('x',x-15);r.setAttribute('y',sy.y+52);r.removeAttribute('display')}NL.raf=requestAnimationFrame(f)};f()}
-function nlJudge(){nlClear();const o=NL.o,j=judgeWin(o,NL.win,NL.notes),on=j.nE-Object.keys(j.rep).length;NL.res[NL.L]={...j,on};NL.st='trep';PG.rep=j.rep;
+function nlJudge(){const wt=NL.waited;nlClear();const o=NL.o,j=nlWaited(judgeWin(o,NL.win,NL.notes)),on=j.nE-Object.keys(j.rep).length;NL.res[NL.L]={...j,on};NL.st='trep';PG.rep=j.rep;
  const y=nlLay(),last=NL.L+y.n>=y.lines.length;if(NL.sr&&last){NL.st='srdone';pgDraw();const rs=NL.res.filter(Boolean),sum=k=>rs.reduce((q,r)=>q+(typeof r[k]=='number'?r[k]:0),0);
   return NL.sr.done({nE:sum('nE'),ok:sum('ok'),on:sum('on'),miss:sum('miss'),wrong:sum('wrong'),early:sum('early'),late:sum('late'),tempo:rs.map(r=>r.tempo).find(Boolean)||'',missed:Object.entries(j.rep).filter(([k,r])=>r.w).map(([k])=>o.st[k].ms[0]).filter(m=>m!=null)})}
  pgDraw();nlMark();const bits=[];if(j.wrong)bits.push(`${j.wrong} wrong (in red)`);if(j.miss)bits.push(`${j.miss} missed (dotted)`);if(j.early||j.late)bits.push(`${[j.early?`${j.early} early`:'',j.late?`${j.late} late`:''].filter(Boolean).join(' and ')} (marked)`);
@@ -1981,7 +1998,7 @@ function renderSongs(){const mine=recList(),row=(t,sm,btns,x='')=>`<div class="s
  const dr=drGet();let h=`<div class="tps"><h3>Sight reading</h3>${srShelf(row)}${OLDM()?`<div class="sgl">${row("Today's drill",`A new short tune each time, from the notes you know: ${DRT[dr.tier].n}. Scored on keeping going, not on every note.${dr.n?` Today: ${dr.n} played, best ${dr.best}%.`:''}`,`<button class="pl" data-a="drill">▶ Start drill</button>`)}</div>`:''}<h3>My songs</h3>`;
  h+=mine.length?`<div class="sgl">${mine.map(s=>row(s.n,`${mmss(s.ev.at(-1)?.[0]||0)} · ${new Date(s.at).toLocaleDateString()}`,`<button class="pl" data-a="mine" data-id="${s.id}">▶ Play</button><button data-a="del" data-id="${s.id}">Delete</button>`)).join('')}</div>`
   :'<p class="note">Press <b>● Record</b>, play your song, then <b>Stop recording</b>. Your songs are kept on this device.</p>';
- const lr=lrGet();h+=`<p class="note"><b>Learn</b> works from the music, two lines at a time, with only the song's keys lit. First the notes: take your time; a wrong key shows in red and the music waits for the right one; tap any note, or use the arrow keys, to move around the song (★ at 90% right the first time). Then the tempo, with the metronome (★★ at 90% right and on time). <b>Recital</b> is a performance: play from the music, line by line, with no help and no word until the end of each line; then see the wrong or missed notes and the timing. <b>Sheet music</b> just puts the music up: no help and no marks; the page turns when you get to the end of it (or use Back and Next page). Speed: <b>${SPD?`${tName(SPD)} ♩=${SPD}`:'as written'}</b> (change it with the Speed slider).</p><p class="note">🎹 Each song says which keyboard it fits: <b>32 keys</b> means the small USB keyboard (Keystation Mini 32, C3 to G5) plays all of it at its usual octave; <b>88 keys</b> means it needs a full piano.</p>`;
+ const lr=lrGet();h+=`<p class="note"><b>Learn</b> works from the music, two lines at a time, with only the song's keys lit. First the notes: take your time; a wrong key shows in red and the music waits for the right one; tap any note, or use the arrow keys, to move around the song (★ at 90% right the first time). Then the tempo, with the metronome; it still waits for a wrong note, but only notes in time count (★★ at 90% right and on time). <b>Recital</b> is a performance: play from the music, line by line, with no help and no word until the end of each line; then see the wrong or missed notes and the timing. <b>Sheet music</b> just puts the music up: no help and no marks; the page turns when you get to the end of it (or use Back and Next page). Speed: <b>${SPD?`${tName(SPD)} ♩=${SPD}`:'as written'}</b> (change it with the Speed slider).</p><p class="note">🎹 Each song says which keyboard it fits: <b>32 keys</b> means the small USB keyboard (Keystation Mini 32, C3 to G5) plays all of it at its usual octave; <b>88 keys</b> means it needs a full piano.</p>`;
  const btns=o=>`<button class="pl" data-a="listen" data-id="${o.id}">▶ Listen</button><button class="lrn" data-a="learn" data-id="${o.id}">Learn</button><button data-a="recital" data-id="${o.id}">Recital</button><button data-a="sheet" data-id="${o.id}">Sheet music</button>${OLDM()?`<button data-a="along" data-id="${o.id}">Play along</button><button data-a="learnc" data-id="${o.id}">Cascading learn</button>`:''}`,l2=nlGet(),
   kfit=o=>{const lo=o.min-pc(o.min);return o.min>=48&&o.max<=79?'home':o.max<=lo+31?'shift':'full'},kbl=o=>{const f=kfit(o);return `<span class="kfit ${f}" title="Notes ${nn(o.min)} to ${nn(o.max)}">${f=='full'?'88 keys':'32 keys'} · ${nn(o.min)}–${nn(o.max)}${f=='shift'?` (OCTAVE ${o.min<48?'down':'up'})`:''}${f=='full'?' · needs a full piano':''}</span>`},
   star=o=>(l2[o.id]?.n>=90?` <span class="lst" title="Learn: ${l2[o.id].t>=90?'notes and tempo':'notes'} mastered">${l2[o.id].t>=90?'★★':'★'}</span>`:'')+(OLDM()&&lr[o.id]?` <span class="lst">${'★'.repeat(lr[o.id].s||0)}${lr[o.id].r>=70?' ♪':''}</span>`:''),rc=rtGet(),tm=o=>` · ${tName(o.bpm)}${rc[o.id]!=null?` · recital best ${rc[o.id]}%`:''}`;

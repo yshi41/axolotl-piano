@@ -554,6 +554,23 @@ async function main(browser, url) {
     if (r.on !== r.n) { check('every note right and on time is judged so', false, JSON.stringify(r)); break; } await page.click('#fnext'); await sleep(100); if (r.fin) break; await nl_play(); }
   const nl5 = await nl_look(), nl5s = await page.evaluate(() => __t.nlGet().buns);
   check('played in time to the end: tempo mastered (★★), kept for this player', nl5.st === 'tdone' && nl5s.t >= 90 && /Tempo mastered/.test(nl5.raw) && !nl5.force && nl5.next[0] && !nl5.again[0], JSON.stringify([nl5, nl5s]));
+  /* the tempo step waits for a note that is not played, or played wrong, then goes on with the beat */
+  await page.click('#fagain'); await T.until(() => __t.NL.st === 'tplay', 3000);
+  const wk0 = await page.evaluate(() => { const w = __t.NL.win, k = w.ks[0], its = __t.NL.o.pg.its; return { k, want: [...its[k].ms, ...its[k].lh] }; });
+  const wtHold = await T.until(() => !!__t.NL.hold, 15000);
+  const wt1 = await page.evaluate(() => ({ hold: __t.NL.hold?.k, mh: __t.MT.hold, raw: __t.RAW, x: document.querySelector('#nlcur')?.getAttribute('x'), mk: __t.MT.k })); await sleep(600);
+  const wt1b = await page.evaluate(() => ({ x: document.querySelector('#nlcur')?.getAttribute('x'), mk: __t.MT.k, st: __t.NL.st }));
+  check('step 2 waits: the first note not played, the cursor and the metronome stop on it', wtHold && wt1.hold === wk0.k && wt1.mh && /music waits/.test(wt1.raw) && wt1b.x === wt1.x && wt1b.mk === wt1.mk && wt1b.st === 'tplay', JSON.stringify([wt1, wt1b]));
+  const wbad = wk0.want[0] + (wk0.want.includes(wk0.want[0] + 1) ? 2 : 1); await nl_key(wbad);
+  const wt2 = await page.evaluate(() => ({ hold: !!__t.NL.hold, rwr: document.querySelectorAll('#fpsvg .rwr').length }));
+  for (const m of wk0.want) await send([0x90, m, 80]); await sleep(60); for (const m of wk0.want) await send([0x80, m, 0]); await sleep(60);
+  const wt3 = await page.evaluate(() => ({ hold: !!__t.NL.hold, mh: __t.MT.hold, off: __t.NL.off, raw: __t.RAW }));
+  check('a wrong key while it waits is marked; the right key starts the beat again from there', wt2.hold && wt2.rwr === 1 && !wt3.hold && !wt3.mh && wt3.off > 0.3 && /Keep going/.test(wt3.raw), JSON.stringify([wt2, wt3]));
+  await page.evaluate(([id]) => { const w = __t.NL.win, its = __t.NL.o.pg.its, AC = __t.AC, off = __t.NL.off; w.ks.slice(1).forEach(k => { const ms = [...its[k].ms, ...its[k].lh], t = w.start + off + (its[k].b - w.s0) * w.spb;
+    setTimeout(() => { ms.forEach(m => __midi.send(id, [0x90, m, 80])); setTimeout(() => ms.forEach(m => __midi.send(id, [0x80, m, 0])), 90); }, Math.max(0, (t - AC.currentTime) * 1000 + 15)); }); }, [k1]);
+  await T.until(() => __t.NL.st === 'trep', 30000);
+  const wt4 = await page.evaluate(k => { const r = __t.NL.res[__t.NL.L]; return { st: __t.NL.st, on: r?.on, nE: r?.nE, r0: r?.rep[k], tempo: r?.tempo }; }, wk0.k);
+  check('the line is judged: the note it waited on is wrong (with the key played), the rest right and on time', wt4.st === 'trep' && wt4.on === wt4.nE - 1 && wt4.r0?.w === 'wrong' && !wt4.tempo, JSON.stringify(wt4));
   await nl_tap(2); const nv5 = await nl_look();
   check('after a step, tapping a note goes back to the notes step on that note', nv5.st === 'notes' && nv5.i === 2 && nv5.cur === nv5.k0 && /Back to the notes/.test(nv5.raw), JSON.stringify(nv5));
   await page.click('#fsong'); await sleep(100); await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
