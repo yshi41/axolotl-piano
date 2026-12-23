@@ -74,7 +74,17 @@ While a USB keyboard is being played the microphone is ignored, so a digital pia
 - **Which keyboard:** every song on the shelf (and each Easy/Medium/Hard version) is labelled from its real notes: **32 keys** when the Keystation Mini 32 plays all of it at its usual octave (C3 to G5), with the range, or **88 keys · needs a full piano** when it does not fit 32 keys. As of 12/23 every song fits the 32 keys; a song that would fit only with the OCTAVE button says which way.
 - **Sheet music** just puts the song's music up, a page at a time, with no teaching and no marking: no cursor, no falling notes, no count-in, no score. The page is as many whole lines (each a grand staff) as fit between the buttons and the keys, each as wide as the screen, so a wide screen gets more bars in a line (up to six) and a tall one more lines (up to four); it re-fits when the window changes, keeping the place. The page turns by itself when the last note on it is played (once most of the page has been played), or with **◀ Back** and **Next page ▶**. Free play's usual sound and light go on as normal.
 - **🎹 Piano sound** (Free play toolbar) swaps the game's own sound for recordings of a real grand piano, for free play and for every note the game plays. It is kept per device (`apond.sound`). The recordings are the Salamander Grand Piano by Alexander Holm (CC BY 3.0), one every three keys from A0 to C8, in `piano/` (about 2 MB, loaded only when the piano sound is on); each is tuned to the keys next to it. Until a recording has loaded, its notes use the game's own sound.
-- **Sight-reading drill** (top of the shelf): four fresh bars each day, made only from notes the child already knows, ending on a landmark note. It is scored on keeping going, not on every note. 85% opens the next set of notes, from Middle C outward (`apond.drill.<player>`).
+- **Sight-reading course** (12/23, top of the Songs shelf; code `SR`, `SRL`, `sr*` in index.html): 21 short lessons in 7 units, every note inside the 32 keys (C3 to G5), and fresh music made for every run, so it is read, not remembered.
+  1. Landmarks: flash cards, one note at a time. Right is a green note and a chime; wrong is a red ring with the key played drawn as a faded red note; after two misses the right key glows. Time per note is kept.
+  2. Steps and skips from a landmark: four short patterns read at the player's pace, each played back afterwards so the ear hears what the eye read.
+  3. Five-finger positions: C, G, and Middle C with the hands split.
+  4. Rhythm: tapped on any key with the metronome; early and late notes are marked.
+  5. Notes in time: the cursor keeps going; scored on keeping going.
+  6. Read ahead: each bar fades in just before it is needed and played bars dim; the speed rises with each pass.
+  7. Hands together, then G major (F♯) and F major (B♭) key signatures.
+
+  A lesson is mastered after two runs at 90% (timed lessons also need a steady beat); that opens the next one. Helpers fade with each pass: letters in the notes and the lesson's keys lit, then only the keys, then nothing. Notes missed come back as a warm-up the next day. A 12-note placement check can skip ahead. There is a day streak, stars per lesson, and a nudge after about 8 minutes. Progress is kept per player on this device (`apond.sight.<player>`). Patterns, phrases and timed lessons run on the Learn engine (`nlStart(o,{sr,...})`).
+- **Sight-reading drill** (shown only with `PP_OLDMODES`): four fresh bars each day, made only from notes the child already knows, ending on a landmark note. It is scored on keeping going, not on every note. 85% opens the next set of notes, from Middle C outward (`apond.drill.<player>`).
 
 ## Learning to read music (the cascading learn mode, Play along, drills)
 
