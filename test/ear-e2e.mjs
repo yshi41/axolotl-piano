@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- the page, served from this folder with a small window into the game for the test ---------- */
 const ANCHOR = 'window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});';
-const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv};';
+const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw};';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -442,12 +442,19 @@ async function main(browser, url) {
   check('and round again to the speed as written', /As written/.test(await page.textContent('#ftempo')));
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   await page.click('#spb [data-a="along"][data-id="mozart"]');
-  const pg1 = await page.evaluate(() => ({ ac: document.querySelectorAll('#fpn .ac').length, fg: document.querySelectorAll('#fpn .fg').length, its: document.querySelectorAll('#fpn .it').length, la: document.querySelectorAll('#fpn .it.la').length }));
+  const pg1 = await page.evaluate(() => ({ ac: document.querySelectorAll('#fpn .ac').length, fg: document.querySelectorAll('#fpn .fg').length, its: document.querySelectorAll('#fpn .it').length, la: document.querySelectorAll('#fpn .it.la').length, dy: [...document.querySelectorAll('#fpn .dy')].map(e => e.textContent).join(' '), dyw: document.querySelector('#fpn .dyw')?.textContent }));
   await page.click('#ffing');
   const fg = await page.evaluate(() => [...document.querySelectorAll('#fpn .fg')].map(e => e.textContent));
   await page.click('#ffing');
   const tr = await page.evaluate(() => { const o = __t.TUNES.find(o => o.id === 'minuet'); return { tr: o.st.filter(x => x.tr).length, ev: __t.tuneEv(o).filter(e => e[1] === 'd').length, steps: o.st.reduce((a, x) => a + x.ms.length, 0) }; });
   check('the page shows accents, the next bar ahead (faded), and finger numbers when asked', pg1.ac >= 1 && pg1.fg === 0 && pg1.its >= 6 && pg1.la >= 1 && fg.length >= 4 && fg.every(f => /^[1-5]$/.test(f)), JSON.stringify([pg1, fg]));
+  const dv = await page.evaluate(() => { const v = id => __t.tuneEv(__t.TUNES.find(o => o.id === id)).filter(e => e[1] === 'd').map(e => e[3]); const h = v('hall'), s = v('surprise'), b = v('buns');
+    return { hall: [h[0], h.at(-1)], surprise: [s[0], s.at(-1)], buns: [...new Set(b)], marks: __t.TUNES.filter(o => o.st.some(x => x.dy)).length }; });
+  check('loudness marks: shown under the staff with what they mean, and played softer and louder', pg1.dy === 'f' && pg1.dyw === 'loud' && dv.hall[0] < .35 && dv.hall[1] > .95 && dv.surprise[0] < .45 && dv.surprise[1] > .95 && dv.buns.length === 1 && Math.abs(dv.buns[0] - .7) < .01 && dv.marks >= 30, JSON.stringify([pg1.dy, pg1.dyw, dv]));
+  await page.click('#fsong'); await sleep(100); await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await page.click('#spb [data-a="along"][data-id="morning"]');
+  const hp = await page.evaluate(() => { __t.PG.cur = 12; __t.pgDraw(); return { n: document.querySelectorAll('#fpn .hpn').length, w: [...document.querySelectorAll('#fpn .dy')].map(e => e.textContent).join(' ') }; });
+  check('getting louder and softer are drawn as wedges, up to the next mark', hp.n === 2 && hp.w === 'f p', JSON.stringify(hp));
   check('a trill is played as the note and the one above it in turn', tr.tr >= 1 && tr.ev > tr.steps, JSON.stringify(tr));
   await page.click('#fsong'); await sleep(100);
   /* delete a song: asks once */

@@ -79,6 +79,7 @@ While a song is being learned or played along, the music is shown as a page, lik
 - **Helpers fade.** For the first songs every note has its letter; after three songs learned only the landmarks do; after eight none do.
 - **Fingering** (button): finger numbers over the notes, 1 for the thumb.
 - **Accents and trills** are marked: `>` for an accented (louder) note and `tr` for a trill, and they are played that way.
+- **Loudness** is marked under the staff, from *pp* (very soft) through *p*, *mp*, *mf* and *f* to *ff* (very loud), with wedges for getting louder (crescendo) and getting softer (diminuendo). While helpers show, each mark has its meaning beside it. The songs are played that way: Mountain King grows from *pp* to *ff*, Haydn's surprise is a soft tune with a *ff* chord, Minuet and Spring answer loud with soft (an echo). A song with no marks is played *mf*.
 - **Speed** (button): the song's tempo has an Italian name, from Largo (very slow, 50 beats a minute) through Adagio, Andante, Moderato, Allegretto, Allegro and Vivace to Presto (180), and any song can be slowed to a slower one for a beginner.
 
 Learn goes part by part (a part ends at a rest or a long note, three to eight notes):

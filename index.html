@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-22 18:05';</script>
+<script>window.PP_BUILD='2026-12-22 18:18';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -429,7 +429,11 @@ svg .cur{color:#ff6fe0}svg .done{color:#3dff9a}
 #fpsvg .bl{stroke:#d6e6ff;stroke-width:1.6;opacity:.8}#fpsvg .bl.end{stroke-width:4}#fpsvg .lmk{stroke:#ffe14d;stroke-width:2.4;opacity:.28}#fpsvg .lmr{fill:none;stroke:#ffe14d;stroke-width:2.2}
 #fpsvg .stm,#fpsvg .fl{stroke:#d6e6ff;stroke-width:2;fill:none}#fpsvg .fl{stroke-width:2.6}#fpsvg .dt{fill:#d6e6ff}#fpsvg .nh.ho{fill:#0b071f;stroke:hsl(var(--h) 95% 68%);stroke-width:3.2}#fpsvg .nl.ho{fill:#fff}
 #fpsvg .it.ps{opacity:.32}#fpsvg .it.la{opacity:.42}#fpsvg .it.cu .nh{stroke:#fff;stroke-width:3}#pgcur{fill:rgba(255,79,216,.16);stroke:#ff4fd8;stroke-width:1.5}
-#fpsvg .fg{font:800 13px 'Baloo 2',sans-serif;fill:#9fe8ff;text-anchor:middle}#fpsvg .ac{font:900 19px sans-serif;fill:#ffe14d;text-anchor:middle}#fpsvg .trl{font:italic 800 15px Georgia,serif;fill:#ffe14d}#fpsvg .trw{fill:none;stroke:#ffe14d;stroke-width:1.8}
+#fpsvg .fg{font:800 13px 'Baloo 2',sans-serif;fill:#9fe8ff;text-anchor:middle}#fpsvg .ac{font:900 19px sans-serif;fill:#ffe14d;text-anchor:middle}
+#fpsvg .dy{font:italic 800 21px Georgia,'Times New Roman',serif;fill:#ffe14d;text-anchor:middle}
+#fpsvg .dyw{font:800 11px 'Baloo 2',sans-serif;fill:#ffe9a0}
+#fpsvg .dl{opacity:.45}
+#fpsvg .hpn{fill:none;stroke:#ffe14d;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}#fpsvg .trl{font:italic 800 15px Georgia,serif;fill:#ffe14d}#fpsvg .trw{fill:none;stroke:#ffe14d;stroke-width:1.8}
 #fpsvg .rst{font-size:30px;fill:#d6e6ff;text-anchor:middle}#fpsvg .tsig{font:900 22px 'Baloo 2',sans-serif;fill:#d6e6ff;text-anchor:middle}#fpsvg .ih{font:800 12px 'Baloo 2',sans-serif;fill:#ffe14d;text-anchor:middle}
 #ffing[aria-pressed="true"]{background:#9fe8ff;color:#0b071f}
 /* while a song is on: the buttons go above, the staff to the top, and the space under it is where the notes fall */
@@ -616,7 +620,7 @@ const MORPHS=[
  {id:'lav',n:'Lavender',body:'#ddcdff',shade:'#bca6f2',gill:'#8a63ff',eye:'#251845',cost:60},
  {id:'mel',n:'Midnight',body:'#4c4c62',shade:'#37374a',gill:'#7d68a6',eye:'#0b0b10',cost:80},
  {id:'copper',n:'Copper',body:'#e6a47c',shade:'#c8835c',gill:'#c9463a',eye:'#3a160f',cost:100},
- {id:'glow',n:'Glow',body:'#ccffb4',shade:'#a2e68c',gill:'#22d968',eye:'#0f3a1c',cost:150}];
+ {id:'glow',n:'mf Glow',body:'#ccffb4',shade:'#a2e68c',gill:'#22d968',eye:'#0f3a1c',cost:150}];
 const ACCS=[{id:'none',n:'Nothing',cost:0},{id:'bow',n:'Bow',cost:20},{id:'party',n:'Party hat',cost:30},{id:'phones',n:'Headphones',cost:50},{id:'baton',n:'Baton',cost:70},{id:'top',n:'Top hat',cost:90},{id:'crown',n:'Crown',cost:140}];
 const ACCSVG={
  bow:'<g transform="translate(140 34) rotate(18)"><path d="M0 0L-20-12V12ZM0 0L20-12V12Z" fill="#ff3d6e"/><circle r="5" fill="#d81b54"/></g>',
@@ -1332,58 +1336,60 @@ function neTick(t){const cv=NE.cv;if(!cv){NE.raf=0;return}const dt=Math.min(.05,
 /* Every tune here is in the public domain: traditional and folk tunes, classical pieces over a century old, and three
    tunes written for Piano Pond. No modern copyrighted songs. All of them fit the 32 keys C3 to G5.
    How a tune is written: notes like C4 or F#5. After a note: , an eighth  ; a sixteenth  - a dotted eighth  . a dotted
-   quarter  _ a half  ~ a dotted half  = a whole  (nothing: a quarter). R is a rest, C4+E4+G4 a chord, ! at the end loud. */
+   quarter  _ a half  ~ a dotted half  = a whole  (nothing: a quarter). R is a rest, C4+E4+G4 a chord. After that, ! an accent (louder), * a trill.
+   Loudness: pp p mp mf f ff on their own, before the note they start at; < before a note starts getting louder and
+   > softer, up to the next loudness mark (or one step by the end). A song with no marks is played mf. */
 const TUNE_SRC=[
  {id:'buns',k:'fun',t:'Hot Cross Buns',by:'Traditional',bpm:120,n:'E4 D4 C4_ E4 D4 C4_ C4, C4, C4, C4, D4, D4, D4, D4, E4 D4 C4_'},
  {id:'mary',k:'fun',t:'Mary Had a Little Lamb',by:'Traditional, 1830s',bpm:120,n:'E4 D4 C4 D4 E4 E4 E4_ D4 D4 D4_ E4 G4 G4_ E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4='},
- {id:'star',k:'fun',t:'Twinkle, Twinkle, Little Star',by:'French folk tune, 1761',bpm:110,n:'C4 C4 G4 G4 A4 A4 G4_ F4 F4 E4 E4 D4 D4 C4_ G4 G4 F4 F4 E4 E4 D4_ G4 G4 F4 F4 E4 E4 D4_ C4 C4 G4 G4 A4 A4 G4_ F4 F4 E4 E4 D4 D4 C4_'},
- {id:'row',k:'fun',t:'Row, Row, Row Your Boat',by:'Traditional, 1852',bpm:130,n:'C4. C4. C4 D4, E4. E4 D4, E4 F4, G4~ C5, C5, C5, G4, G4, G4, E4, E4, E4, C4, C4, C4, G4 F4, E4 D4, C4~'},
+ {id:'star',k:'fun',t:'Twinkle, Twinkle, Little Star',by:'French folk tune, 1761',bpm:110,n:'mp C4 C4 G4 G4 A4 A4 G4_ F4 F4 E4 E4 D4 D4 C4_ G4 G4 F4 F4 E4 E4 D4_ G4 G4 F4 F4 E4 E4 D4_ C4 C4 G4 G4 A4 A4 G4_ F4 F4 E4 E4 D4 D4 C4_'},
+ {id:'row',k:'fun',t:'Row, Row, Row Your Boat',by:'Traditional, 1852',bpm:130,n:'p C4. C4. C4 D4, E4. E4 D4, E4 F4, G4~ C5, C5, C5, G4, G4, G4, E4, E4, E4, C4, C4, C4, G4 F4, E4 D4, C4~'},
  {id:'bridge',k:'fun',t:'London Bridge',by:'Traditional',bpm:140,n:'G4. A4, G4 F4 E4 F4 G4_ D4 E4 F4_ E4 F4 G4_ G4. A4, G4 F4 E4 F4 G4_ D4_ G4_ E4 C4~'},
  {id:'frere',k:'fun',t:'Frère Jacques',by:'French folk song',bpm:120,n:'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4_ E4 F4 G4_ G4, A4, G4, F4, E4 C4 G4, A4, G4, F4, E4 C4 C4 G3 C4_ C4 G3 C4_'},
  {id:'farm',k:'fun',t:'Old MacDonald',by:'Traditional',bpm:150,n:'G4 G4 G4 D4 E4 E4 D4_ B4 B4 A4 A4 G4~ D4, D4, G4 G4 G4 D4, D4, G4 G4 G4_ G4, G4, G4 G4, G4, G4 G4, G4, G4, G4, G4 G4 G4 G4 G4 D4 E4 E4 D4_ B4 B4 A4 A4 G4='},
  {id:'oldman',k:'fun',t:'This Old Man',by:'Traditional',bpm:140,n:'G4 E4 G4_ G4 E4 G4_ A4 G4 F4 E4 D4 E4 F4_ E4, F4, G4 C4 C4 C4, C4, C4 C4, D4, E4, F4, G4_ G4 D4 D4 F4 E4 D4 C4_'},
  {id:'yankee',k:'fun',t:'Yankee Doodle',by:'Traditional, 1700s',bpm:170,n:'C4 C4 D4 E4 C4 E4 D4 G3 C4 C4 D4 E4 C4_ B3_ C4 C4 D4 E4 F4 E4 D4 C4 B3 G3 A3 B3 C4_ C4_'},
- {id:'saints',k:'fun',t:'When the Saints Go Marching In',by:'Traditional spiritual',bpm:170,n:'C4 E4 F4 G4= R C4 E4 F4 G4= R C4 E4 F4 G4_ E4_ C4_ E4_ D4~ R E4 E4 D4 C4~ C4 E4 G4_ G4 F4~ R E4 F4 G4_ E4_ C4_ D4_ C4~'},
+ {id:'saints',k:'fun',t:'When the Saints Go Marching In',by:'Traditional spiritual',bpm:170,n:'f C4 E4 F4 G4= R C4 E4 F4 G4= R C4 E4 F4 G4_ E4_ C4_ E4_ D4~ R E4 E4 D4 C4~ C4 E4 G4_ G4 F4~ R E4 F4 G4_ E4_ C4_ D4_ C4~'},
  {id:'bday',k:'fun',t:'Happy Birthday',by:'Patty and Mildred Hill, 1893',bpm:110,n:'G4- G4; A4 G4 C5 B4_ G4- G4; A4 G4 D5 C5_ G4- G4; G5 E5 C5 B4 A4_ F5- F5; E5 C5 D5 C5~'},
  {id:'boogie',k:'fun',t:'Axolotl Boogie',by:'Written for Piano Pond',bpm:150,n:'C4, E4, G4, A4, A#4, A4, G4, E4, C4, E4, G4, A4, A#4, A4, G4, E4, F4, A4, C5, D5, D#5, D5, C5, A4, C4, E4, G4, A4, A#4, A4, G4, E4, G4, B4, D5, B4, F4, A4, C5, A4, C4+E4+G4+C5_'},
  {id:'bubble',k:'fun',t:'Bubble Pop',by:'Written for Piano Pond',bpm:140,n:'C5, G4, E4, G4, C5, G4, E4, G4, D5, B4, G4, B4, D5_ E5, C5, G4, C5, E5, C5, G4, C5, F5, D5, B4, D5, C5_ G4, C5, E5, G5, E5 C5_'},
  {id:'parade',k:'fun',t:'Neon Pond Parade',by:'Written for Piano Pond',bpm:120,n:'G4 G4, A4, G4 E4 C4 E4 G4_ A4 A4, B4, C5 A4 G4_ E4_ F4 F4, G4, A4 F4 E4 G4 C5_ D5 C5 B4 A4 G4_ C4+E4+G4+C5_'},
- {id:'ode',k:'classic',t:'Ode to Joy',by:'Beethoven, 1824',bpm:120,n:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4. D4, D4_ E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4. C4, C4_'},
- {id:'minuet',k:'classic',t:'Minuet in G',by:'Christian Petzold, 1725',bpm:130,n:'D5 G4, A4, B4, C5, D5 G4 G4 E5 C5, D5, E5, F#5, G5 G4 G4 C5 D5, C5, B4, A4, B4 C5, B4, A4, G4, F#4 G4, A4, B4, G4, A4~* D5 G4, A4, B4, C5, D5 G4 G4 E5 C5, D5, E5, F#5, G5 G4 G4 C5 D5, C5, B4, A4, B4 C5, B4, A4, G4, A4 B4, A4, G4, F#4, G4~'},
- {id:'elise',k:'classic',t:'Für Elise',by:'Beethoven, 1810',bpm:70,n:'E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4_'},
- {id:'mozart',k:'classic',t:'Eine kleine Nachtmusik',by:'Mozart, 1787',bpm:130,n:'G4! R, D4, G4! R, D4, G4, D4, G4, B4, D5_ C5 R, A4, C5 R, A4, C5, A4, F#4, A4, D4_'},
- {id:'lullaby',k:'classic',t:'Lullaby',by:'Brahms, 1868',bpm:100,n:'E4, E4, G4_ E4, E4, G4_ E4, G4, C5 B4. A4, A4 G4 D4, E4, F4 D4 D4, E4, F4_ D4, F4, B4, A4, G4 B4 C5~'},
- {id:'morning',k:'classic',t:'Morning Mood',by:'Grieg, 1875',bpm:100,n:'G4, E4, D4, C4, D4, E4, G4, E4, D4, C4, D4, E4, D4, E4, G4, E4, G4, A4, E4, A4, G4, E4, D4, C4~'},
- {id:'hall',k:'classic',t:'In the Hall of the Mountain King',by:'Grieg, 1875',bpm:130,n:'A3, B3, C4, D4, E4, C4, E4 D#4, B3, D#4 D4, A#3, D4 A3, B3, C4, D4, E4, C4, E4, A4, G4, E4, C4, E4, G4_ A3, B3, C4, D4, E4, C4, E4 D#4, B3, D#4 D4, A#3, D4 A3, B3, C4, D4, E4, C4, E4, A4, G4, E4, C4, E4, G4_!'},
- {id:'cancan',k:'classic',t:'Can-Can',by:'Offenbach, 1858',bpm:150,n:'C4_ D4, F4, E4, D4, G4 G4 G4, A4, E4, F4, D4 D4 D4, F4, E4, D4, C4, C5, B4, A4, G4, F4, E4, D4, C4_ D4, F4, E4, D4, G4 G4 G4, A4, E4, F4, D4 D4 D4, F4, E4, D4, C4, G4, D4, E4, C4_'},
- {id:'spring',k:'classic',t:'Spring',by:'Vivaldi, 1725',bpm:110,n:'C4 E4 E4 E4 D4; C4; G4_ G4; F4; E4 E4 E4 D4; C4; G4_ G4; F4; E4 F4; G4; F4 E4 D4_*'},
- {id:'surprise',k:'classic',t:'Surprise Symphony',by:'Haydn, 1791',bpm:110,v:.4,n:'C4, C4, E4, E4, G4, G4, E4 F4, F4, D4, D4, B3, B3, G3 C4, C4, E4, E4, G4, G4, C5 R G3+B3+D4+G4_!'},
- {id:'turkish',k:'classic',t:'Turkish March',by:'Mozart, 1783',bpm:110,n:'E4; D4; C#4; D4; F4, R, G4; F4; E4; F4; A4, R, A#4; A4; G#4; A4; E5;! D5; C#5; D5; E5; D5; C#5; D5; F5_!'}];
+ {id:'ode',k:'classic',t:'Ode to Joy',by:'Beethoven, 1824',bpm:120,n:'mf E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4. D4, D4_ E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4. C4, C4_'},
+ {id:'minuet',k:'classic',t:'Minuet in G',by:'Christian Petzold, 1725',bpm:130,n:'mf D5 G4, A4, B4, C5, D5 G4 G4 E5 C5, D5, E5, F#5, G5 G4 G4 C5 D5, C5, B4, A4, B4 C5, B4, A4, G4, F#4 G4, A4, B4, G4, A4~* p D5 G4, A4, B4, C5, D5 G4 G4 E5 C5, D5, E5, F#5, G5 G4 G4 C5 D5, C5, B4, A4, B4 C5, B4, A4, G4, A4 B4, A4, G4, F#4, G4~'},
+ {id:'elise',k:'classic',t:'Für Elise',by:'Beethoven, 1810',bpm:70,n:'pp E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4_'},
+ {id:'mozart',k:'classic',t:'Eine kleine Nachtmusik',by:'Mozart, 1787',bpm:130,n:'f G4! R, D4, G4! R, D4, G4, D4, G4, B4, D5_ C5 R, A4, C5 R, A4, C5, A4, F#4, A4, D4_'},
+ {id:'lullaby',k:'classic',t:'Lullaby',by:'Brahms, 1868',bpm:100,n:'p E4, E4, G4_ E4, E4, G4_ E4, G4, C5 B4. A4, A4 G4 D4, E4, F4 D4 D4, E4, F4_ D4, F4, B4, A4, G4 B4 C5~'},
+ {id:'morning',k:'classic',t:'Morning Mood',by:'Grieg, 1875',bpm:100,n:'p G4, E4, D4, C4, D4, E4, G4, E4, D4, C4, D4, E4, < D4, E4, G4, E4, G4, f A4, E4, A4, > G4, E4, D4, p C4~'},
+ {id:'hall',k:'classic',t:'In the Hall of the Mountain King',by:'Grieg, 1875',bpm:130,n:'pp A3, B3, C4, D4, E4, C4, E4 D#4, B3, D#4 D4, A#3, D4 A3, B3, C4, D4, E4, C4, E4, A4, G4, E4, C4, E4, G4_ p < A3, B3, C4, D4, E4, C4, E4 D#4, B3, D#4 D4, A#3, D4 A3, B3, C4, D4, E4, C4, E4, A4, G4, E4, C4, E4, ff G4_!'},
+ {id:'cancan',k:'classic',t:'Can-Can',by:'Offenbach, 1858',bpm:150,n:'f C4_ D4, F4, E4, D4, G4 G4 G4, A4, E4, F4, D4 D4 D4, F4, E4, D4, C4, C5, B4, A4, G4, F4, E4, D4, C4_ D4, F4, E4, D4, G4 G4 G4, A4, E4, F4, D4 D4 D4, F4, E4, D4, C4, G4, D4, E4, C4_'},
+ {id:'spring',k:'classic',t:'Spring',by:'Vivaldi, 1725',bpm:110,n:'f C4 E4 E4 E4 D4; C4; G4_ G4; F4; p E4 E4 E4 D4; C4; G4_ G4; F4; mf E4 F4; G4; F4 E4 D4_*'},
+ {id:'surprise',k:'classic',t:'Surprise Symphony',by:'Haydn, 1791',bpm:110,n:'p C4, C4, E4, E4, G4, G4, E4 F4, F4, D4, D4, B3, B3, G3 C4, C4, E4, E4, G4, G4, C5 R ff G3+B3+D4+G4_!'},
+ {id:'turkish',k:'classic',t:'Turkish March',by:'Mozart, 1783',bpm:110,n:'p E4; D4; C#4; D4; F4, R, G4; F4; E4; F4; A4, R, < A#4; A4; G#4; A4; f E5;! D5; C#5; D5; E5; D5; C#5; D5; F5_!'}];
 /* Songs in three versions, easy to hard: Easy is the tune alone (right hand, a little slower), Medium adds one left-hand
    note on each chord, Hard a left-hand chord (struck again halfway through a long bar). ch gives the chords bar by bar
    (C, Am, G7; two in a bar as C/G); up is the length of a pick-up before the first bar; beats is beats a bar (4).
    Holiday songs: all traditional or from before 1900. Pop songs: written for Piano Pond (no copyrighted songs). */
 const ARR=[
  {g:'jingle',k:'holiday',t:'Jingle Bells',by:'James Lord Pierpont, 1857',bpm:170,ch:'C C C C F C G G C C C C F C G C',
-  n:'E4 E4 E4_ E4 E4 E4_ E4 G4 C4. D4, E4= F4 F4 F4. F4, F4 E4 E4 E4, E4, E4 D4 D4 E4 D4_ G4_ E4 E4 E4_ E4 E4 E4_ E4 G4 C4. D4, E4= F4 F4 F4 F4 F4 E4 E4 E4, E4, G4 G4 F4 D4 C4='},
+  n:'f E4 E4 E4_ E4 E4 E4_ E4 G4 C4. D4, E4= F4 F4 F4. F4, F4 E4 E4 E4, E4, E4 D4 D4 E4 D4_ G4_ E4 E4 E4_ E4 E4 E4_ E4 G4 C4. D4, E4= F4 F4 F4 F4 F4 E4 E4 E4, E4, G4 G4 F4 D4 C4='},
  {g:'deck',k:'holiday',t:'Deck the Halls',by:'Welsh carol',bpm:130,ch:'G G D G G G D G D7 G D D G G C D/G',
-  n:'D5. C5, B4 A4 G4 A4 B4 G4 A4, B4, C5, A4, B4. A4, G4 F#4 G4_ D5. C5, B4 A4 G4 A4 B4 G4 A4, B4, C5, A4, B4. A4, G4 F#4 G4_ A4. B4, C5 A4 B4. C5, D5 A4 B4, C#5, D5 E5, F#5, G5 F#5 E5 D5_ D5. C5, B4 A4 G4 A4 B4 G4 E5, E5, E5, D5, C5. B4, A4_ G4_'},
+  n:'f D5. C5, B4 A4 G4 A4 B4 G4 A4, B4, C5, A4, B4. A4, G4 F#4 G4_ D5. C5, B4 A4 G4 A4 B4 G4 A4, B4, C5, A4, B4. A4, G4 F#4 G4_ A4. B4, C5 A4 B4. C5, D5 A4 B4, C#5, D5 E5, F#5, G5 F#5 E5 D5_ D5. C5, B4 A4 G4 A4 B4 G4 E5, E5, E5, D5, C5. B4, A4_ G4_'},
  {g:'wish',k:'holiday',t:'We Wish You a Merry Christmas',by:'English carol',bpm:150,beats:3,up:1,ch:'G C D D G Em C/D G',
-  n:'D4 G4 G4, A4, G4, F#4, E4 E4 E4 A4 A4, B4, A4, G4, F#4 D4 D4 B4 B4, C5, B4, A4, G4 E4 D4, D4, E4 A4 F#4 G4_'},
+  n:'mf D4 G4 G4, A4, G4, F#4, E4 E4 E4 A4 A4, B4, A4, G4, F#4 D4 D4 B4 B4, C5, B4, A4, G4 E4 D4, D4, E4 A4 F#4 G4_'},
  {g:'silent',k:'holiday',t:'Silent Night',by:'Franz Gruber, 1818',bpm:100,beats:3,ch:'C C C C G G C C F F C C F F C C G G C C C G C',
-  n:'G4. A4, G4 E4~ G4. A4, G4 E4~ D5_ D5 B4~ C5_ C5 G4~ A4_ A4 C5. B4, A4 G4. A4, G4 E4~ A4_ A4 C5. B4, A4 G4. A4, G4 E4~ D5_ D5 F5. D5, B4 C5~ E5~ C5. G4, E4 G4. F4, D4 C4~'},
+  n:'p G4. A4, G4 E4~ G4. A4, G4 E4~ D5_ D5 B4~ C5_ C5 G4~ A4_ A4 C5. B4, A4 G4. A4, G4 E4~ A4_ A4 C5. B4, A4 G4. A4, G4 E4~ < D5_ D5 F5. D5, B4 mf C5~ E5~ > C5. G4, E4 G4. F4, D4 p C4~'},
  {g:'wenc',k:'holiday',t:'Good King Wenceslas',by:'Carol tune, 1582',bpm:120,ch:'G G C/D G G G C/D G G G C/D G',
-  n:'G4 G4 G4 A4 G4 G4 D4_ E4 D4 E4 F#4 G4_ G4_ G4 G4 G4 A4 G4 G4 D4_ E4 D4 E4 F#4 G4_ G4_ D5 C5 B4 A4 B4 A4 G4_ E4 D4 E4 F#4 G4_ G4_'},
+  n:'mf G4 G4 G4 A4 G4 G4 D4_ E4 D4 E4 F#4 G4_ G4_ G4 G4 G4 A4 G4 G4 D4_ E4 D4 E4 F#4 G4_ G4_ D5 C5 B4 A4 B4 A4 G4_ E4 D4 E4 F#4 G4_ G4_'},
  {g:'faith',k:'holiday',t:'O Come, All Ye Faithful',by:'John Francis Wade, 1740s',bpm:110,up:1,ch:'G D G G/D Em D D/A G',
-  n:'G4 G4_ D4 G4 A4_ D4_ B4 A4 B4 C5 B4_ A4 G4 G4_ F#4 E4 F#4 G4 A4 B4 F#4_ E4. D4, D4~'},
+  n:'mf G4 G4_ D4 G4 A4_ D4_ B4 A4 B4 C5 B4_ A4 G4 G4_ F#4 E4 F#4 G4 A4 B4 F#4_ E4. D4, D4~'},
  {g:'auld',k:'holiday',t:'Auld Lang Syne',by:'Scottish folk tune',bpm:100,up:1,ch:'G D G C G D Em/D G',
-  n:'D4 G4. G4, G4 B4 A4. G4, A4 B4, A4, G4. G4, B4 D5 E5~ E5 D5. B4, B4 G4 A4. G4, A4 B4, A4, G4. E4, E4 D4 G4~'},
+  n:'mp D4 G4. G4, G4 B4 A4. G4, A4 B4, A4, G4. G4, B4 D5 E5~ E5 D5. B4, B4 G4 A4. G4, A4 B4, A4, G4. E4, E4 D4 G4~'},
  {g:'glow',k:'pop',t:'Glow Stick Party',by:'Written for Piano Pond',bpm:112,ch:'C G Am F C G Am G/C',
-  n:'E4, G4, G4 G4, A4, G4 D4, G4, G4 B4, A4, G4 C5, B4, A4 E4 A4 A4, G4, F4 G4_ E4, G4, C5 C5, B4, C5 D5, C5, B4 G4 B4 C5, C5, E5 D5, C5, A4 D5_* C5_'},
+  n:'E4, G4, G4 G4, A4, G4 D4, G4, G4 B4, A4, G4 C5, B4, A4 E4 A4 A4, G4, F4 G4_ f E4, G4, C5 C5, B4, C5 D5, C5, B4 G4 B4 C5, C5, E5 D5, C5, A4 D5_* C5_'},
  {g:'rocket',k:'pop',t:'Rocket Skates',by:'Written for Piano Pond',bpm:128,ch:'G D Em C G D Em D/G',
-  n:'G4, G4, B4, D5, D5 B4 A4, A4, F#4, A4, D5 A4 B4, B4, G4, B4, E5 D5 C5 B4 A4_ G4, B4, D5 D5, E5, D5 C5 B4, A4, F#4 A4 G4, A4, B4 E5! D5 A4_ G4_!'},
+  n:'f G4, G4, B4, D5, D5 B4 A4, A4, F#4, A4, D5 A4 B4, B4, G4, B4, E5 D5 C5 B4 A4_ G4, B4, D5 D5, E5, D5 C5 B4, A4, F#4 A4 G4, A4, B4 E5! D5 A4_ G4_!'},
  {g:'starl',k:'pop',t:'Starlight Tonight',by:'Written for Piano Pond',bpm:96,ch:'Am F C G Am F C G/C',
-  n:'A4 A4, B4, C5 E5 D5 C5 A4_ G4 G4, A4, C5 E5 D5_ B4_ A4 A4, B4, C5 A4 F5 E5 D5 C5 E5, D5, C5 G4 C5 D5_* C5_'}];
+  n:'p A4 A4, B4, C5 E5 D5 C5 A4_ G4 G4, A4, C5 E5 D5_ B4_ < A4 A4, B4, C5 A4 F5 E5 D5 mf C5 E5, D5, C5 G4 C5 D5_* C5_'}];
 const LVN=['','Easy','Medium','Hard'],LVD=['','tune only','with left-hand notes','with left-hand chords'];
 ARR.forEach(a=>[1,2,3].forEach(lv=>TUNE_SRC.push({...a,id:a.g+lv,lv,bpm:lv==1?Math.round(a.bpm*.85):a.bpm})));
 /* the keys of one step of a tune: the tune's notes and any left-hand notes */
@@ -1393,17 +1399,26 @@ function arrLH(st,o){const B=o.beats||4,ts=[];let t=0;st.forEach(x=>{ts.push(t);
  o.ch.trim().split(/\s+/).forEach(bar=>{const p=bar.split('/');p.forEach((c,i)=>{const len=B/p.length;if(o.lv==3&&p.length==1&&B==4)evs.push({t,c,len:2},{t:t+2,c,len:2});else evs.push({t:t+i*len,c,len})});t+=B});
  evs.forEach(e=>{const k=ts.findIndex((s,i)=>s>e.t-1e-6&&s<e.t+e.len-1e-6&&st[i].ms.length);if(k<0)return;const r=/^([A-G][#b]?)(m|7)?$/.exec(e.c);if(!r)throw Error('bad chord '+e.c);
   const root=pc(N(r[1]+'3')),iv=o.lv==2?[0]:r[2]=='m'?[0,3,7]:r[2]=='7'?[0,4,10]:[0,4,7];st[k].lh=iv.map(i=>48+(root+i)%12).sort((a,b)=>a-b);st[k].ld=e.t+e.len-ts[k]})}
-function tune(s){return s.trim().split(/\s+/).map(tk=>{const r=/^([A-G][#b]?\d(?:\+[A-G][#b]?\d)*|R)([,;\-._~=]?)([!*]*)$/.exec(tk);if(!r)throw Error('bad note '+tk);
- return{ms:r[1]=='R'?[]:r[1].split('+').map(N),d:{'':1,',':.5,';':.25,'-':.75,'.':1.5,'_':2,'~':3,'=':4}[r[2]],loud:r[3].includes('!'),tr:r[3].includes('*')}})}
+function tune(s){const st=[];let dy=null,hp=null;s.trim().split(/\s+/).forEach(tk=>{if(DYV[tk]){dy=tk;return}if(tk=='<'||tk=='>'){hp=tk;return}
+ const r=/^([A-G][#b]?\d(?:\+[A-G][#b]?\d)*|R)([,;\-._~=]?)([!*]*)$/.exec(tk);if(!r)throw Error('bad note '+tk);
+ const x={ms:r[1]=='R'?[]:r[1].split('+').map(N),d:{'':1,',':.5,';':.25,'-':.75,'.':1.5,'_':2,'~':3,'=':4}[r[2]],loud:r[3].includes('!'),tr:r[3].includes('*')};
+ if(dy){x.dy=dy;dy=null}if(hp){x.hp=hp;hp=null}st.push(x)});if(dy||hp)throw Error('a loudness mark with no note after it');dynV(st);return st}
+/* loudness: how hard each step is played. A hairpin (< or >) runs from its note to the next loudness mark */
+const DYV={pp:.3,p:.42,mp:.56,mf:.7,f:.84,ff:1},DYO=Object.keys(DYV),DYW={pp:'very soft',p:'soft',mp:'medium soft',mf:'medium loud',f:'loud',ff:'very loud'};
+function dynV(st){let lv=DYV.mf,k=0;const tb=[];let t=0;st.forEach(x=>{tb.push(t);t+=x.d});tb.push(t);
+ while(k<st.length){const x=st[k];if(x.dy)lv=DYV[x.dy];if(!x.hp){x.v=lv;k++;continue}
+  let j=k+1;while(j<st.length&&!st[j].dy)j++;const near=DYO.reduce((a,b)=>Math.abs(DYV[b]-lv)<Math.abs(DYV[a]-lv)?b:a),q=DYO.indexOf(near),
+   to=j<st.length?DYV[st[j].dy]:DYV[DYO[Math.max(0,Math.min(5,q+(x.hp=='<'?1:-1)))]];x.he=j;
+  for(let i=k;i<j;i++)st[i].v=lv+(to-lv)*(tb[i]-tb[k])/(tb[j]-tb[k]);lv=to;k=j}}
 /* bars: beats a bar (4 if not given), a pick-up (up), and the time signature shown when it is not beats/4 */
 const META={row:{beats:3,ts:'6/8'},saints:{up:3},bday:{beats:3,up:1},minuet:{beats:3},elise:{beats:1.5,up:.5,ts:'3/8'},lullaby:{beats:3,up:1},morning:{beats:3,ts:'6/8'},surprise:{beats:2},turkish:{beats:2,up:1}};
 TUNE_SRC.forEach(o=>Object.assign(o,META[o.id]||{}));
 const TUNES=TUNE_SRC.map(o=>{const st=tune(o.n);if(o.lv>1)arrLH(st,o);const all=st.flatMap(kz);return{...o,st,min:Math.min(...all),max:Math.max(...all)}});
 /* a tune as timed events, the same shape as a recording: [ms, 'd', key, loudness] [ms, 'u', key] [ms, 'p', 0, pedal 1/0] */
-function tuneEv(o){const b=60000/o.bpm,ev=[],pcs=new Set(o.st.flatMap(x=>x.ms.map(pc)));let t=0;o.st.forEach(x=>{const d=x.d*b;x.ms.forEach(m=>{const v=x.loud?1:(o.v||.7);
+function tuneEv(o){const b=60000/o.bpm,ev=[],pcs=new Set(o.st.flatMap(x=>x.ms.map(pc)));let t=0;o.st.forEach(x=>{const d=x.d*b;x.ms.forEach(m=>{const v0=x.v??o.v??.7,v=x.loud?Math.min(1,v0+.25):v0;
   /* a trill: the note and the one above it in turn, quickly, ending on the note */
   if(x.tr){const u=pcs.has(pc(m+1))&&!pcs.has(pc(m+2))?m+1:m+2,q=Math.max(70,Math.min(110,b/4));let tt=0,k=0;while(tt+q<d*.85){const n=k%2?u:m;ev.push([Math.round(t+tt),'d',n,v*.85]);ev.push([Math.round(t+tt+q*.9),'u',n]);tt+=q;k++}ev.push([Math.round(t+tt),'d',m,v]);ev.push([Math.round(t+d*.88),'u',m]);return}
-  ev.push([Math.round(t),'d',m,v]);ev.push([Math.round(t+d*.88),'u',m])});(x.lh||[]).forEach(m=>{ev.push([Math.round(t),'d',m,(o.v||.7)*.75]);ev.push([Math.round(t+x.ld*b*.95),'u',m])});t+=d});
+  ev.push([Math.round(t),'d',m,v]);ev.push([Math.round(t+d*.88),'u',m])});(x.lh||[]).forEach(m=>{ev.push([Math.round(t),'d',m,(x.v??o.v??.7)*.75]);ev.push([Math.round(t+x.ld*b*.95),'u',m])});t+=d});
  return ev.sort((a,b)=>a[0]-b[0]||(a[1]=='u'?-1:1))}
 const mmss=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
@@ -1452,13 +1467,13 @@ function fingers(its){const run=(list,get,set)=>{let i=0;while(i<list.length){le
  run(its.filter(i=>i.lh.length==1),i=>i.lh[0],(i,lo,hi)=>{i.fl={[i.lh[0]]:Math.min(5,hi-dia(i.lh[0])+1)}});
  its.filter(i=>i.lh.length>1).forEach(i=>{const F=i.lh.length==2?[5,1]:[5,3,1];i.fl={};i.lh.forEach((m,q)=>i.fl[m]=F[q]??1)})}
 function pgPrep(o){if(o.pg)return o.pg;const B=o.beats||4,up=o.up||0,its=[];let t=0;
- o.st.forEach((x,k)=>{its.push({k,b:t,d:x.d,ms:[...x.ms].sort((a,b)=>a-b),lh:x.lh||[],acc:x.loud,tr:x.tr});t+=x.d});fingers(its);
+ o.st.forEach((x,k)=>{its.push({k,b:t,d:x.d,ms:[...x.ms].sort((a,b)=>a-b),lh:x.lh||[],acc:x.loud,tr:x.tr,dy:x.dy,hp:x.hp,he:x.he});t+=x.d});fingers(its);
  const notes=its.filter(i=>i.ms.length),minD=Math.min(...notes.map(i=>i.d)),W=FPW-PGX-16;let bpl=B>=4?2:B>=3?3:4,la=B;
  const fit=()=>W/(bpl*B+la)*minD;while(bpl>1&&fit()<24)bpl--;if(fit()<24)la=Math.max(1,B/2);
  const lines=[];let s=0;while(s<t-1e-6){const e=s==0?up+bpl*B:s+bpl*B;lines.push([s,Math.min(e,t)]);s=e}
- let y0=60,y1=196;its.forEach(i=>[...i.ms,...i.lh].forEach(m=>{const y=ny(m);y0=Math.min(y0,y);y1=Math.max(y1,y)}));const marks=its.some(i=>i.acc||i.tr);
+ let y0=60,y1=196;its.forEach(i=>[...i.ms,...i.lh].forEach(m=>{const y=ny(m);y0=Math.min(y0,y);y1=Math.max(y1,y)}));const marks=its.some(i=>i.acc||i.tr),dyn=its.some(i=>i.dy||i.hp);
  const starts=new Set(its.map(i=>+i.b.toFixed(3)));starts.add(+t.toFixed(3));
- return o.pg={B,up,its,len:t,bpl,la,lines,ts:o.ts||`${B}/4`,y0,y1,marks,starts}}
+ return o.pg={B,up,its,len:t,bpl,la,lines,ts:o.ts||`${B}/4`,y0,y1,marks,dyn,starts}}
 function pgOn(o,opt){if(o.min<FP.lo||o.max>FP.lo+31){FP.lo=Math.max(21,Math.min(77,o.min-pc(o.min)));fpKeys()}
  Object.assign(PG,{o,cur:-1,tl:null,line:-1,names:'all',hint:false},opt||{});document.body.classList.add('pg');pgDraw()}
 function pgOff(){document.body.classList.remove('pg');if(!PG.o)return;PG.o=null;PG.tl=null;fpStaff()}
@@ -1474,6 +1489,13 @@ function pgDraw(){const g=$('#fpn'),sv=$('#fpsvg');if(!g||!PG.o)return;const P_=
  for(let bb=P_.up||P_.B;bb<=b+la+1e-6;bb+=P_.B){if(bb<=a+1e-6||!P_.starts.has(+bb.toFixed(3)))continue;const x=X(bb)-Math.min(16,ppb*.38);
   s+=bb>=P_.len-1e-6?`<line class="bl" x1="${x}" x2="${x}" y1="60" y2="196"/><line class="bl end" x1="${x+5}" x2="${x+5}" y1="60" y2="196"/>`:`<line class="bl${bb>b+1e-6?' la':''}" x1="${x}" x2="${x}" y1="60" y2="196"/>`}
  const prev=k=>{for(let q=k-1;q>=0;q--)if(its[q].ms.length)return its[q];return null};
+ /* loudness under the bass staff: the mark (and while helpers show, what it means), and hairpins as wedges */
+ const DY=P_.y1+(FP.fing?54:28),hw=PG.names!='none',vis=(t0,t1)=>t1>a+1e-6&&t0<b+la-1e-6,ww=w=>w.length*6.3+6;
+ if(P_.dyn)its.forEach(i=>{let x0=X(i.b)-8;if(i.dy&&vis(i.b,i.b+.01)){s+=`<text class="dy${i.b>=b-1e-6?' dl':''}" x="${X(i.b)}" y="${DY+7}">${i.dy}</text>`;x0=X(i.b)+6+i.dy.length*6;
+   if(hw){s+=`<text class="dyw${i.b>=b-1e-6?' dl':''}" x="${x0+4}" y="${DY+5}">${DYW[i.dy]}</text>`;x0+=ww(DYW[i.dy])+4}}
+  if(!i.hp)return;const e=i.he<its.length?its[i.he].b:P_.len;if(!vis(i.b,e))return;const o=i.hp=='<',x1=Math.min(FPW-6,X(e)-(i.he<its.length?22:4));x0=Math.max(PGX+4,x0+6);
+  const word=o?'getting louder':'getting softer';if(hw&&x1-x0>ww(word)+40){s+=`<text class="dyw" x="${x0}" y="${DY+5}">${word}</text>`;x0+=ww(word)+6}if(x1-x0<14)return;
+  const open=o?x1:x0,shut=o?x0:x1;s+=`<path class="hpn" d="M${open} ${DY-9} L${shut} ${DY} L${open} ${DY+9}"/>`});
  its.forEach(i=>{if(i.b<a-1e-6||i.b>=b+la-1e-6)return;const x=X(i.b),past=now!=null?i.b+i.d<=now+1e-6:PG.cur>=0&&i.k<PG.cur,cur=now!=null?now>=i.b&&now<i.b+i.d:i.k==PG.cur,ahead=i.b>=b-1e-6;
   let t=`<g class="it${past?' ps':cur?' cu':ahead?' la':''}">`;
   if(!i.ms.length&&!i.lh.length){t+=`<text class="rst" x="${x}" y="${i.d>=4?80:i.d>=2?86:92}">${i.d>=4?'𝄻':i.d>=2?'𝄼':i.d>=1?'𝄽':i.d>=.5?'𝄾':'𝄿'}</text></g>`;s+=t;return}
@@ -1498,7 +1520,7 @@ function pgDraw(){const g=$('#fpn'),sv=$('#fpsvg');if(!g||!PG.o)return;const P_=
   s+=t+'</g>'});
  const cx=now!=null?X(Math.max(a,Math.min(now,b+la))):PG.cur>=0?X(its[PG.cur].b):null;
  if(cx!=null)s+=`<rect id="pgcur" x="${cx-15}" y="52" width="30" height="152" rx="10"/>`;
- g.innerHTML=s;g.style.transform='';const vy0=P_.y0-34-(FP.fing?26:0)-(P_.marks?18:0),vy1=P_.y1+20+(FP.fing?26:0);sv.setAttribute('viewBox',`0 ${vy0} ${FPW} ${vy1-vy0}`)}
+ g.innerHTML=s;g.style.transform='';const vy0=P_.y0-34-(FP.fing?26:0)-(P_.marks?18:0),vy1=P_.y1+20+(FP.fing?26:0)+(P_.dyn?22:0);sv.setAttribute('viewBox',`0 ${vy0} ${FPW} ${vy1-vy0}`)}
 /* the notes falling from the staff to their keys, timed to the music (drawn on the neon layer) */
 function pgFall(c,top,cr){const tl=PG.tl,P_=pgPrep(PG.o),now=AC.currentTime,sr=$('.stf.fpst')?.getBoundingClientRect(),sb=sr?sr.bottom-cr.top+4:top*.4,dist=Math.max(40,top-sb),FALL=Math.min(3,Math.max(1.4,2*tl.spb));
  c.textAlign='center';tl.ks.forEach(k=>{const i=P_.its[k],ts=tl.t0+i.b*tl.spb,te=ts+i.d*tl.spb*.9;if(ts-now>FALL||te<now)return;
