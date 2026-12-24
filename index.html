@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-24 09:26';</script>
+<script>window.PP_BUILD='2026-12-24 09:31';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1057,14 +1057,15 @@ function renderIn(){const es=EAR?EAR.state:'',ks=KEYS?KEYS.state:'',on=es=='on',
    +(FIX||IN.tr?'<div class="tpr">'+(FIX?B('fix',FIX.t,'class="hot"'):'')+(IN.tr?B('untr',`This piano is set as ${Math.abs(IN.tr)} ${Math.abs(IN.tr)>1?'keys':'key'} ${IN.tr<0?'low':'high'}. Undo`):'')+'</div>':'')
    +`<p class="note" id="ipst">${earNote()}</p><p class="note">Put this device on the piano or close to it, and let each note ring. If I miss notes while I am talking, turn my volume down a little or wear headphones.${EAR.iOS?' On an iPhone or iPad the game sounds quieter while I listen, so turn the volume up.':''}</p>`
    +'<div class="note">For grown-ups</div><div class="tpr">'+B('soft','Never mark a note I hear as wrong',pr(IN.soft))+B('rec',REC?'Recording…':'Record 30 seconds to send')+'</div>'}
- h+='</div><div class="tps"><h3>A USB piano keyboard</h3>';
- if(!KEYS||!KEYS.supported)h+=`<p class="note">${EAR?.iOS?'An iPhone or iPad cannot reach a USB keyboard from a web page. The microphone works instead.':'This browser cannot reach USB keyboards. Chrome or Edge on a computer can.'}</p>`;
- else if(ks!='on'||!USB.length){h+='<p class="note">Plug the keyboard into a USB port and switch it on. It tells me exactly which key you press.</p><div class="tpr">'+B('usb',ks=='asking'?'Asking…':ks=='waiting'||ks=='on'?'Looking for a keyboard…':'Connect a USB keyboard',pr(ks=='waiting'||ks=='on'))+'</div>';
-  const why={asking:'Say yes when the browser asks about MIDI devices.',waiting:'I do not see a keyboard yet. Check the cable and that it is switched on.',denied:'USB keyboards are blocked. A grown-up can allow MIDI devices for this page in the browser settings.',error:'The browser could not reach USB keyboards. Tap to try again.'}[ks];if(why)h+=`<p class="note${ks=='denied'||ks=='error'?' warn':''}">${why}</p>`}
- else USB.forEach(d=>{h+=`<p class="iph"><b>${esc(d.name)}</b> is connected.</p><div class="note">${d.asked?'Who makes the sound?':'Press a key on it. Do you hear the keyboard itself?'}</div><div class="tpr">`+B('own1',d.asked?'The keyboard does':'Yes, I hear it',d.asked?pr(d.own):'class="hot"',d.id)+B('own0',d.asked?'The game does':'No, it is silent',d.asked?pr(!d.own):'class="hot"',d.id)+'</div>'
+ h+='</div>';let u='<div class="tps"><h3>A USB piano keyboard</h3>';const ANDR=/Android/i.test(navigator.userAgent);
+ if(!KEYS||!KEYS.supported)u+=`<p class="note warn">${EAR?.iOS?'An iPhone or iPad cannot reach a USB keyboard from a web page. The microphone works instead.':ANDR?'This browser cannot reach a USB keyboard. Open the game in Chrome on this phone (Firefox cannot), then tap Connect.':'This browser cannot reach USB keyboards. Open the game in Chrome or Edge.'}</p>`;
+ else if(ks!='on'||!USB.length){u+=`<p class="note">${ANDR?'Plug the keyboard into the phone (a USB-C cable, or an adapter for its USB plug). It tells me exactly which key you press.':'Plug the keyboard into a USB port and switch it on. It tells me exactly which key you press.'}</p><div class="tpr">`+B('usb',ks=='asking'?'Asking…':ks=='waiting'||ks=='on'?'Looking for a keyboard…':'Connect a USB keyboard',pr(ks=='waiting'||ks=='on'))+'</div>';
+  const why={asking:'Say yes (Allow) when the browser asks about MIDI devices.',waiting:ANDR?'I do not see a keyboard yet. Check that the cable is pushed in at both ends. If the phone asks about the USB device, say yes. Still nothing? Unplug it and plug it back in.':'I do not see a keyboard yet. Check the cable and that it is switched on.',denied:ANDR?'USB keyboards are blocked for this game. A grown-up can fix it: open the Chrome app, tap ⋮, then Settings, Site settings, MIDI devices, and allow this game. Then tap Connect again.':'USB keyboards are blocked. A grown-up can allow MIDI devices for this page: click the icon at the left of the address bar. Then tap Connect again.',error:'The browser could not reach USB keyboards. Tap to try again.'}[ks];if(why)u+=`<p class="note${ks=='denied'||ks=='error'?' warn':''}">${why}</p>`}
+ else USB.forEach(d=>{u+=`<p class="iph"><b>${esc(d.name)}</b> is connected.</p><div class="note">${d.asked?'Who makes the sound?':'Press a key on it. Do you hear the keyboard itself?'}</div><div class="tpr">`+B('own1',d.asked?'The keyboard does':'Yes, I hear it',d.asked?pr(d.own):'class="hot"',d.id)+B('own0',d.asked?'The game does':'No, it is silent',d.asked?pr(!d.own):'class="hot"',d.id)+'</div>'
   +(d.keys>=88&&!d.fit?'':'<div class="note">A small keyboard can be lined up with the keys in the picture.</div><div class="tpr">'+B('fit','Line it up with the picture',pr(d.fit),d.id)+(d.fit?B('line',d.learning?'Now press its first key on the left…':'Find its first key',d.learning?'class="hot"':'',d.id):'')+'</div>'
    +(d.fit?`<p class="note">${d.low!=null?'Its first key on the left is '+nn(d.low)+'. ':''}If notes land in the wrong place (the OCTAVE buttons move every key), tap Find its first key, then press the key at the far left.</p>`:''))});
- $('#ipb').innerHTML=h+'</div>';meter()}
+ u+='</div>';const i=h.indexOf('<div class="tps"><h3>A real piano');
+ $('#ipb').innerHTML=KEYS?.supported?h.slice(0,i)+u+h.slice(i):h+u;meter()}
 /* sound check: the game's own sound coming back, then Middle C three times (is the piano heard, and is it in tune?) */
 async function soundCheck(){if(!EAR||EAR.state!='on'||CHK)return;const c=CHK={n:[],stop:false,note(e){if(e.type=='note')this.n.push(e)}},nap=ms=>new Promise(r=>setTimeout(r,ms)),msg=t=>{CHKT=t;const e=$('#ipc');if(e)e.textContent=t};
  FIX=null;renderIn();wantSync();
@@ -1096,11 +1097,18 @@ $('#ipb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(a=='fit'&&d)KEYS.set(v,{fit:!d.fit});
  if(a=='line'&&d)KEYS.lineUp(v,!d.learning);
  renderIn()});
+/* a keyboard plugged in or pulled out is said in a toast (on a phone nothing else shows it) */
+function usbSay(a,b){const ia=new Set(a.map(d=>d.id)),ib=new Set(b.map(d=>d.id));b.filter(d=>!ia.has(d.id)).forEach(d=>toast(`🎹 ${d.name} is connected. Play away!`));a.filter(d=>!ib.has(d.id)).forEach(d=>toast(`${d.name} was unplugged.`))}
+/* nobody touches the screen while playing a USB keyboard, so the screen is kept on while one is connected (let go when the game is hidden) */
+let USBW=null,USBWP=false;async function usbWake(){const want=USB.length>0&&document.visibilityState=='visible';
+ if(want&&!USBW&&!USBWP&&navigator.wakeLock){USBWP=true;try{USBW=await navigator.wakeLock.request('screen');USBW.addEventListener('release',()=>{USBW=null})}catch{}USBWP=false}
+ else if(!want&&USBW){const w=USBW;USBW=null;try{w.release()}catch{}}}
 /* at start: a USB keyboard the browser already allows connects by itself; the microphone, if it was on last time, comes
    back with the first tap (a browser gives a page no sound before that) */
 function inBoot(){if(!EAR&&!KEYS){$('#goIn').hidden=$('#inb').hidden=true;return}
- KEYS?.start({onNote:usbEv,onOff:m=>fpUp(m),onPedal:on=>{if(G?.free)fpPedal('cc',on)},onState(s,l){USB=l||[];MIDI=USB.length>0;inPaint();if(G?.free&&SCREEN=='play')fpRefit()},onLearn(d,raw){toast(`Got it! Its first key is ${nn(raw)}.`)},ctx:()=>AC||null,range:()=>G?.free?null:[KB.lo,KB.hi]});
- const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(IN.mic&&EAR?.supported&&EAR.state=='off')earOn()};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
+ KEYS?.start({onNote:usbEv,onOff:m=>fpUp(m),onPedal:on=>{if(G?.free)fpPedal('cc',on)},onState(s,l){const was=USB;USB=l||[];MIDI=USB.length>0;usbSay(was,USB);inPaint();usbWake();if(G?.free&&SCREEN=='play')fpRefit()},onLearn(d,raw){toast(`Got it! Its first key is ${nn(raw)}.`)},ctx:()=>AC||null,range:()=>G?.free?null:[KB.lo,KB.hi]});
+ const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(IN.mic&&EAR?.supported&&EAR.state=='off')earOn();if(KEYS?.supported&&KEYS.wasOn&&KEYS.state=='off')KEYS.connect().then(inPaint)};
+ document.addEventListener('visibilitychange',usbWake);addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
  setInterval(wantSync,250);inPaint()}
 
 /* ---------- the axolotl's voice ----------

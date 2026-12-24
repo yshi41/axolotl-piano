@@ -117,6 +117,24 @@ test('unplug and plug back in: followed live, keys held down are let go', async 
   assert.deepEqual(keys(w), [60, 62]);
 });
 
+test('a phone keeps the same port when the keyboard is unplugged and plugged back in: it works again', async () => {
+  const w = world({ granted: true }); await w.midi.start(w.opts); const p = w.plug('k', 'Keystation Mini 32 MK3'); let opened = 0; p.open = () => { opened++; return Promise.resolve(p); };
+  w.access.onstatechange(); w.send('k', [0x90, 60, 90]); w.send('k', [0x80, 60, 0]);
+  p.state = 'disconnected'; w.access.onstatechange(); assert.equal(w.midi.state, 'waiting'); assert.equal(p.onmidimessage, null);
+  p.state = 'connected'; w.access.onstatechange(); assert.equal(w.midi.state, 'on'); assert.ok(p.onmidimessage); assert.ok(opened >= 1);
+  w.send('k', [0x90, 62, 90]); assert.equal(w.notes.length, 2);
+});
+
+test('plugged in before the page asked: found as soon as the player taps Connect', async () => {
+  const w = world(); w.plug('k', 'Keystation Mini 32 MK3'); await w.midi.start(w.opts); assert.equal(w.midi.state, 'off'); assert.equal(w.midi.wasOn, false);
+  assert.equal(await w.midi.connect(), 'on'); assert.equal(w.midi.list()[0].kind, 'mini32'); assert.equal(w.midi.wasOn, true);
+});
+
+test('the Keystation found by other names a phone may give it', async () => {
+  for (const n of ['Keystation Mini 32 MK3 MIDI 1', 'M-Audio Keystation Mini', 'Keystation Mini 32']) { const w = world({ granted: true }); w.plug('k', n, 'M-Audio'); await w.midi.start(w.opts); assert.equal(w.midi.list()[0].kind, 'mini32', n); }
+  const w = world({ granted: true }); w.plug('k', 'Keystation 49 MK3', 'M-Audio'); await w.midi.start(w.opts); assert.equal(w.midi.list()[0].kind, 'other');
+});
+
 test('a browser that never announces new keyboards (Firefox): found by looking again', async () => {
   const w = world(); await w.midi.start(w.opts); await w.midi.connect();
   w.access.onstatechange = null; w.access.inputs.set('p', { id: 'p', name: 'Digital Piano', state: 'connected', onmidimessage: null });

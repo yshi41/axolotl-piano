@@ -764,7 +764,36 @@ async function phone(browser, url) {
   const ps = await page.evaluate(() => ({ pw: __t.PG.o?.pg?.pw, vb: document.querySelector('#fpsvg').getAttribute('viewBox').split(' ')[2], its: document.querySelectorAll('#fpsvg .it').length }));
   check('phone upright: sight reading draws a narrower page, several notes in a row', ps.pw === 420 && ps.vb === '420' && ps.its >= 4, JSON.stringify(ps));
   check('phone upright: the staff and keys fit', await fits('#fpsvg') && await fits('#kb'));
+  /* a USB keyboard on the phone (Yan 12/24: "Make sure the midi input works on my phone"; a Keystation Mini 32 on an Android phone) */
+  await page.evaluate(() => { window.__wl = 0; Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { __wl++; const s = { released: false, addEventListener() {}, release: async () => { s.released = true; __wl--; } }; return s; } } }); });
+  await page.click('#fsong').catch(() => {}); await sleep(200);
+  await page.click('#inb'); await T.until(() => document.querySelector('#ip').open); await T.shot('phone-portrait-usb');
+  const pu = await page.evaluate(() => { const hs = [...document.querySelectorAll('#ipb h3')].map(h => h.textContent), b = document.querySelector('#ipb [data-a="usb"]'); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return { hs, h: Math.round(r.height), w: Math.round(r.width), on: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
+  check('phone: the USB keyboard comes right after the on-screen keys, with a big Connect button on screen', pu.hs[1] === 'A USB piano keyboard' && pu.h >= 40 && pu.w >= 120 && pu.on, JSON.stringify(pu));
+  await page.click('#ipb [data-a="usb"]'); await T.until(() => __t.KEYS.state === 'waiting');
+  check('phone: a tap asks for USB keyboards; with none plugged in it says what to check', await page.evaluate(() => __midi.asked) === 1 && /do not see a keyboard yet/.test(await page.textContent('#ipb')));
+  await page.click('#ipx');
+  const toasts = () => page.evaluate(() => [...document.querySelectorAll('.toast')].map(e => e.textContent).join(' | '));
+  let kp = await page.evaluate(() => __midi.plug('Keystation Mini 32 MK3'));
+  check('phone: plugged in after the page opened, it is found and the game says so', await T.until(() => __t.USB.length === 1 && __t.USB[0].kind === 'mini32') && /Keystation Mini 32 is connected/.test(await toasts()), await toasts());
+  check('phone: the screen is kept on while a keyboard is connected', await T.until(() => __wl === 1, 2000));
+  const n0 = await page.evaluate(() => __t.FP.n);
+  for (const m of [60, 64, 67]) { await page.evaluate(([id, m]) => { __midi.send(id, [0x90, m, 90]); }, [kp, m]); await sleep(120); await page.evaluate(([id, m]) => __midi.send(id, [0x80, m, 0]), [kp, m]); await sleep(60); }
+  check('phone: its keys play in free play', await page.evaluate(() => __t.FP.n) >= n0 + 3, String(await page.evaluate(() => __t.FP.n) - n0));
+  await page.evaluate(id => __midi.unplug(id), kp);
+  check('phone: unplugged, the game says so and lets the screen sleep again', await T.until(() => __t.USB.length === 0) && await T.until(() => __wl === 0, 2000) && /was unplugged/.test(await toasts()), await toasts());
+  kp = await page.evaluate(() => __midi.plug('Keystation Mini 32 MK3'));
+  const n1 = await page.evaluate(() => __t.FP.n); await T.until(() => __t.USB.length === 1);
+  await page.evaluate(id => { __midi.send(id, [0x90, 62, 90]); __midi.send(id, [0x80, 62, 0]); }, kp); await sleep(150);
+  check('phone: plugged back in, it works again', await page.evaluate(() => __t.FP.n) > n1);
+  /* next visit: the browser may not say it is still allowed; the first tap connects again, and a keyboard already plugged in is found */
+  await page.reload(); await page.waitForFunction(() => window.__t && (__t.SCREEN === 'map' || document.querySelectorAll('#plist .pc').length >= 1)); await sleep(300);
+  await page.evaluate(() => __midi.plug('Keystation Mini 32 MK3')); check('phone: nothing is asked before the first tap', await page.evaluate(() => __midi.asked) === 0);
+  if (await page.evaluate(() => __t.SCREEN !== 'map')) await page.click('#plist .pc[data-id="yan"]'); else await page.click('#goJam'); await T.until(() => __t.SCREEN === 'map' || (__t.G && __t.G.free));
+  check('phone: next time, the first tap connects again and finds the keyboard already plugged in', await T.until(() => __t.USB.length === 1, 3000) && await page.evaluate(() => __midi.asked) === 1);
+  if (await page.evaluate(() => __t.SCREEN === 'map')) { check('phone upright: the Real piano button on the map is on screen', await fits('#goIn')); await page.click('#goJam'); } await T.until(() => __t.G && __t.G.free); await sleep(300);
   await page.setViewportSize({ width: 740, height: 360 }); await sleep(400);
+  await page.evaluate(() => __t.srLesson('1.1')); await sleep(900);
   check('phone back on its side: landscape layout again, full-width page', await page.evaluate(() => !document.body.classList.contains('port') && __t.PG.o?.pg?.pw > 420), await page.evaluate(() => String(__t.PG.o?.pg?.pw)));
   check('phone: no script errors', T.errs.length === 0, T.errs.slice(0, 4).join(' | '));
   await T.ctx.close();

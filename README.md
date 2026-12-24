@@ -49,6 +49,10 @@ Plug it in, tap **Real piano**, then **Connect a USB keyboard**. Chrome and Edge
 
 While a USB keyboard is being played the microphone is ignored, so a digital piano's speakers are not counted twice.
 
+**On an Android phone** (12/24): use Chrome (Firefox on a phone has no USB keyboards). Plug the keyboard in with a USB-C cable or an adapter (OTG), before or after opening the game. Tap **Real piano**: the USB keyboard comes first in the panel, and **Connect a USB keyboard** asks once. A toast says when a keyboard connects or is unplugged; plugging it back in just works. The screen is kept on while a keyboard is connected, since nobody touches it while playing. Once allowed, the game connects again by itself at the next visit (at the first tap). The home-screen app and offline play work the same way: the browser handles the keyboard, and midi.js is kept for offline. If USB keyboards were blocked, the panel says how to allow them in Chrome's Site settings.
+
+Tested only with a stand-in keyboard in a test browser (test/midi.test.mjs, and the phone part of test/ear-e2e.mjs). A real phone with the Keystation has not been tried.
+
 ## Free play
 
 **Free play** on the map is a plain piano: no questions, no axolotl, no spoken intro, and no letters on the keys. Short messages (recording saved, song finished) show in a line above the staff.

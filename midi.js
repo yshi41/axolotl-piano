@@ -37,10 +37,10 @@
 })(typeof self !== 'undefined' ? self : this, function (win) {
   'use strict';
   const nav = win.navigator || {}, perf = win.performance || { now: () => Date.now() };
-  const STORE = 'apond.midi';
+  const STORE = 'apond.midi', OK = 'apond.midi.ok';   /* OK: USB keyboards were allowed on this device before */
 
   const PROFILES = [
-    { kind: 'mini32', test: /keystation\s*mini\s*32/i, label: 'M-Audio Keystation Mini 32', keys: 32, lowPc: 0, lowGuess: 48, own: false, fit: true },
+    { kind: 'mini32', test: /keystation\s*mini\s*32|^(m-?audio\s*)?keystation\s*mini\b(?!.*\b(49|61|88)\b)/i, label: 'M-Audio Keystation Mini 32', keys: 32, lowPc: 0, lowGuess: 48, own: false, fit: true },
     { kind: 'p71', test: /p-?71|p-?45|digital piano|yamaha/i, label: 'Digital piano', keys: 88, own: true, fit: false }
   ];
   /* ports that are not keyboards: the system's own loop-back and software synth */
@@ -168,6 +168,7 @@
       const dev = deviceFor(name, inp.manufacturer), port = { id: inp.id, inp, dev, rs: 0 };
       ports.set(inp.id, port); dev.ports++; changed = true;
       inp.onmidimessage = e => { try { parse(e.data, port, e.timeStamp); } catch (err) { /* one bad message must not stop the keyboard */ } };
+      try { const o = inp.open && inp.open(); if (o && o.catch) o.catch(() => {}); } catch (e) { /* opened by the handler anyway */ }
     });
     ports.forEach((port, id) => {
       if (seen.has(id)) return;
@@ -185,7 +186,7 @@
     if (access) { scan(); return Promise.resolve(state); }
     setState('asking');
     return nav.requestMIDIAccess({ sysex: false }).then(a => {
-      access = a; a.onstatechange = scan;
+      access = a; a.onstatechange = scan; try { win.localStorage.setItem(OK, '1'); } catch (e) { /* private window */ }
       timer = win.setInterval(scan, 2000);                                       /* Firefox never says when a keyboard is plugged in */
       scan(); return state;
     }, err => {
@@ -223,6 +224,9 @@
 
   return {
     supported, start, connect, stop, set, lineUp, forget, list,
+    /* were USB keyboards allowed on this device before? Then the page connects again at the first tap, even where the
+       browser cannot say whether it is still allowed */
+    get wasOn() { try { return win.localStorage.getItem(OK) === '1'; } catch (e) { return false; } },
     get state() { return state; }, get why() { return why; },
     /* was a key pressed on a USB keyboard within the last few seconds? (the microphone is ignored then: a digital piano's
        own speakers would count every press twice) */
