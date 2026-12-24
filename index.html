@@ -11,7 +11,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-24 17:06';</script>
+<script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
+   improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
+   number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
+window.PP_VERSION='12.1';</script>
+<script>window.PP_BUILD='2026-12-24 17:29';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -513,6 +517,7 @@ body.nlnav #fpsvg .it{cursor:pointer}body.nlk #fpsvg .rpt{font-size:16px}body.nl
 .sg .lvs{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}.sg .lvs button{min-height:28px;padding:0 10px;font-size:13px;border-color:var(--line);color:var(--soft)}.sg .lvs button.on{background:#ffe14d;border-color:#ffe14d;color:#1a1030}
 .sg{flex-wrap:wrap;align-items:flex-start}.sg>div{flex:1 1 100%}.sg .lvs{flex-direction:row}
 body.port.fp #kb{height:170px}body.port.fp .btn{min-height:34px!important;padding:3px 12px!important;font-size:14px!important}body.port.fp .tsl{min-height:34px!important}
+.ver{margin:18px 0 6px;text-align:center;font-size:13px;opacity:.6}
 #offl{position:fixed;left:10px;bottom:10px;z-index:40;padding:4px 12px;border-radius:999px;background:rgba(10,8,40,.8);border:1.5px solid #8ff3ff;color:#8ff3ff;font:800 13px 'Baloo 2',sans-serif}#offl.ok{border-color:#7dff9b;color:#7dff9b}
 .nwt{display:inline-block;vertical-align:2px;margin-left:4px;padding:0 8px;border-radius:999px;background:#ff4fd8;color:#fff;font:800 12px 'Baloo 2',sans-serif}
 .kfit .kz{display:inline!important;font:inherit!important;font-weight:800!important;margin:0 6px 0 0!important;padding:0!important}.kfit .kz.no{opacity:.45;text-decoration:line-through}
@@ -558,6 +563,7 @@ body.port.fp #kb{height:170px}body.port.fp .btn{min-height:34px!important;paddin
    <div><button class="btn" type="submit">Hatch my egg</button></div>
    <p class="note" id="saveNote">Progress saves on this device.</p>
   </form>
+  <p class="ver" id="ver"></p>
  </div>
 </section>
 
@@ -2191,6 +2197,9 @@ $('#tpb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  if(a=='open')P.skip=!P.skip;if(a=='all')WORLDS.forEach((_,w)=>setWorld(w,!!v));if(a=='won')setWorld(v,true);if(a=='wclr')setWorld(v,false);
  save(P,true);renderTools();if(SCREEN=='map')renderMap();if(SCREEN=='clo')renderClo()});
 
+/* the version line under the player list; after an update loaded by itself, a short note says which version it is now */
+(()=>{const v=window.PP_VERSION,e=$('#ver');if(e&&v)e.textContent=`Version ${v}${window.PP_BUILD&&window.PP_BUILD!='dev'?' · '+window.PP_BUILD:''}`;
+ if(v&&new URLSearchParams(location.search).get('b'))setTimeout(()=>toast(`Updated to version ${v}`),1200)})();
 /* a newer copy of the game on the server: load it when nobody is in the middle of a level (tools/stamp.mjs sets the two stamps) */
 (()=>{if(!/^https?:$/.test(location.protocol)||!window.PP_BUILD||window.PP_BUILD=='dev')return;let last=0;const idle=()=>(SCREEN=='map'||SCREEN=='prof')&&!dlg();
  const look=async()=>{if(document.hidden||Date.now()-last<300000||!idle())return;last=Date.now();

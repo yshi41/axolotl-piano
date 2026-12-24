@@ -13,7 +13,8 @@ const build = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} $
 const file = path.join(root, 'index.html'), html = fs.readFileSync(file, 'utf8'), re = /window\.PP_BUILD='[^']*';/;
 if (!re.test(html)) throw new Error('index.html has no PP_BUILD line');
 fs.writeFileSync(file, html.replace(re, () => `window.PP_BUILD='${build}';`));
-fs.writeFileSync(path.join(root, 'version.json'), JSON.stringify({ build }) + '\n');
+const vm = html.match(/window\.PP_VERSION='([0-9]+\.[0-9]+)';/); if (!vm) throw new Error('index.html has no PP_VERSION line');
+fs.writeFileSync(path.join(root, 'version.json'), JSON.stringify({ build, version: vm[1] }) + '\n');
 /* the offline worker */
 const media = ['piano', 'voice'].flatMap(dir => fs.readdirSync(path.join(root, dir)).filter(f => /\.(mp3|json)$/.test(f)).sort().map(f => `${dir}/${f}`));
 const h = crypto.createHash('sha256'); media.forEach(f => { h.update(f); h.update(fs.readFileSync(path.join(root, f))); });
@@ -22,4 +23,4 @@ for (const [k, v] of [['BUILD', `'${build}'`], ['MEDIA_V', `'${h.digest('hex').s
   const r = new RegExp(`^const ${k} = .*;$`, 'm'); if (!r.test(sw)) throw new Error('sw.js has no ' + k + ' line'); sw = sw.replace(r, () => `const ${k} = ${v};`);
 }
 fs.writeFileSync(swf, sw);
-console.log('build', build, '·', media.length, 'recordings for offline');
+console.log('version', vm[1], '· build', build, '·', media.length, 'recordings for offline');

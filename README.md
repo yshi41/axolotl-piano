@@ -180,10 +180,44 @@ node test/offline-e2e.mjs        the game opened online, then the server shut do
 
 Never test by opening a child's player on the live page: it writes to their real save.
 
+## Version numbers
+
+Every change raises the version number (Yan 12/24: the same rules as YChat, for all his apps). A fix, or an improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the number before it (12.4 → 13.0). The number is `window.PP_VERSION` near the top of `index.html`; change it in the same commit as the change, and add a line below. `tools/stamp.mjs` copies it into `version.json`. The player list shows it ("Version 12.1 · build time"), and after a device loads a new copy by itself a note says "Updated to version …".
+
+Earlier versions were numbered afterwards from the commit history:
+
+| Version | Date | What changed |
+|---|---|---|
+| 1.0 | 12/15 | The game at its own address: answer on a real piano (microphone) or a USB keyboard, own save service, home-screen icon |
+| 1.1 | 12/16 | The axolotl stays quiet while a level waits for an answer |
+| 2.0 | 12/21 | Free play: notes ring while held, sustain, chords, a scrolling grand staff, 32 keys that follow the Keystation |
+| 3.0 | 12/21 | Free play in neon: glowing bars, sparks, chord flares, combo |
+| 4.0 | 12/21 | Neon everywhere; record and play back; a shelf of songs with play-along |
+| 4.1 | 12/22 | Tap the rhythm: a longer, visible count-in |
+| 4.2 | 12/22 | More time before the first note in rhythm and bubble levels |
+| 5.0 | 12/22 | Learn a song; holiday and pop songs in three versions; sight-reading helps |
+| 6.0 | 12/22 | Loudness marks (pp to ff, wedges) on the page and in playback |
+| 7.0 | 12/22 | Recital mode |
+| 8.0 | 12/22 | Piano sound, Sheet music view, more songs (Für Elise in full) |
+| 8.1 | 12/23 | Sheet music as a whole page, speed slider, 32/88-key labels |
+| 9.0 | 12/23 | Learn from the music (two lines, notes then tempo), metronome |
+| 10.0 | 12/23 | Sight-reading course: 21 lessons in 7 units |
+| 10.1 | 12/23 | Learn: move around the song; wrong-octave hint; computer keys start at Middle C |
+| 10.2 | 12/23 | Learn's tempo step waits for a missing or wrong note |
+| 10.3 | 12/23 | Choose 32, 44, 49 or 88 keys |
+| 10.4 | 12/24 | 23 more songs, First songs shelf, 32/49/88-key marks |
+| 11.0 | 12/24 | Play offline |
+| 11.1 | 12/24 | Sight-reading flash cards read like a page |
+| 11.2 | 12/24 | Portrait mode on phones |
+| 11.3 | 12/24 | USB keyboard on an Android phone |
+| 11.4 | 12/24 | Sight reading: no pause before the next block |
+| 12.0 | 12/24 | Rhythm course; Sight reading and Rhythm on the main menu |
+| 12.1 | 12/24 | The version number, on the player list and in version.json |
+
 ## Publishing
 
 ```
-node tools/stamp.mjs             new version stamp (index.html, version.json, sw.js)
+node tools/stamp.mjs             new version stamp (index.html, version.json, sw.js); raise PP_VERSION first
 git push                         GitHub Pages serves the main branch
 cd worker && npx wrangler deploy only when the save service changed
 ```

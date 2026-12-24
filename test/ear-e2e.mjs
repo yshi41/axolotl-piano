@@ -129,6 +129,8 @@ async function open(browser, url, { real = false, saves, local = null, down = fa
 async function main(browser, url) {
   const saves = { charlie: blank('charlie', 'Charlie'), riley: blank('riley', 'Riley'), yan: blank('yan', 'Yan', { skip: true, xp: 40, lv: { hilo: { stars: 2, plays: 1 } } }) };
   const T = lastT = await open(browser, url, { saves }), { page, cloud } = T;
+  const ver = await page.evaluate(() => [document.querySelector('#ver')?.textContent, window.PP_VERSION]);
+  check('the player list shows the version number (YChat\'s rules: x.y)', /^\d+\.\d+$/.test(ver[1]) && ver[0].startsWith('Version ' + ver[1]), JSON.stringify(ver));
 
   /* saves: the three players come from the service, nothing is written yet */
   await T.until(() => document.querySelectorAll('#plist .pc').length === 3);
