@@ -20,7 +20,8 @@ The game is one page, `index.html`, plus two helper files it loads if they are t
 | `voice/` | The axolotl's recorded lines, one mp3 per level, made by `tools/make-voice.py` |
 | `worker/` | The save service (a Cloudflare Worker with a D1 database) |
 | `test/` | Tests (below) |
-| `tools/stamp.mjs` | Marks a new version so open devices pick it up |
+| `sw.js` | The offline worker: keeps the game, its recordings and fonts on the device (below) |
+| `tools/stamp.mjs` | Marks a new version so open devices pick it up, and writes the offline worker's file list |
 | `manifest.webmanifest`, `icon*.png`, `icon.svg` | So the game can sit on a phone's home screen, full screen |
 
 ## Playing on a real piano
@@ -142,6 +143,12 @@ All of it is in `ear.js`, written by hand, no libraries and nothing to download.
 
 What it does not do: chords, and pianos more than about a key away from standard pitch without the sound check.
 
+## Playing offline
+
+Once the game has been opened online, it plays with no internet (12/24). `sw.js`, a service worker, keeps the page, `ear.js`, `midi.js`, the icons, all the piano and voice recordings (about 11 MB) and the fonts on the device. The page comes from the network first, so a new version shows up as soon as there is a connection; with none (or after 6 seconds of a bad one) the kept copy is used. Recordings and fonts come from the kept copy first and are downloaded in the background after the first visit; the map and the player list show "Saving for offline… N%", then "✓ Ready to play offline". The recordings are downloaded again only when one of them changes (`tools/stamp.mjs` stamps their contents into `sw.js`).
+
+Offline, progress saves on the device; the named players' saves go to the save service when the connection comes back (or at the next start). The worker runs only at the game's own address (or when a test sets `window.PP_SW`), so local copies and the other tests are never cached.
+
 ## Saves
 
 At the game's own address, the three named players are kept by the save service in `worker/` (the same database as Math Worlds, in its own tables). A save sent there is merged with the stored copy, so two devices can never undo each other: stars, plays and XP never drop; colors, outfits and badges from every device are kept. Every stored save also goes into a history table. An axolotl hatched on a device stays on that device.
@@ -157,6 +164,7 @@ node test/ear-real.test.mjs      the ear on those real recordings
 node --test test/midi.test.mjs   the USB keyboard layer with stand-in keyboards
 node --test test/worker.test.mjs the save service and its merge rules
 node test/ear-e2e.mjs            the whole game in a real browser, answered by "playing" into a virtual room
+node test/offline-e2e.mjs        the game opened online, then the server shut down: it must load and play; then a new version is picked up
 ```
 
 `ear-e2e.mjs` needs Playwright (set `PW_HOME` to a folder where it is installed). It serves the page locally, replaces the save service with a stand-in, and replaces the microphone with a virtual room: piano notes the test plays, room noise, and the game's own sound coming back delayed. Nothing reaches the network.
@@ -166,7 +174,7 @@ Never test by opening a child's player on the live page: it writes to their real
 ## Publishing
 
 ```
-node tools/stamp.mjs             new version stamp (index.html and version.json)
+node tools/stamp.mjs             new version stamp (index.html, version.json, sw.js)
 git push                         GitHub Pages serves the main branch
 cd worker && npx wrangler deploy only when the save service changed
 ```

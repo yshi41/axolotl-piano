@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-24 08:12';</script>
+<script>window.PP_BUILD='2026-12-24 08:27';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -512,6 +512,7 @@ body.nlnav #fpsvg .it{cursor:pointer}body.nlk #fpsvg .rpt{font-size:16px}body.nl
 .sg button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:2px solid var(--cy);background:transparent;color:var(--ink);font-weight:800;font-size:15px}
 .sg .lvs{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}.sg .lvs button{min-height:28px;padding:0 10px;font-size:13px;border-color:var(--line);color:var(--soft)}.sg .lvs button.on{background:#ffe14d;border-color:#ffe14d;color:#1a1030}
 .sg{flex-wrap:wrap;align-items:flex-start}.sg>div{flex:1 1 100%}.sg .lvs{flex-direction:row}
+#offl{position:fixed;left:10px;bottom:10px;z-index:40;padding:4px 12px;border-radius:999px;background:rgba(10,8,40,.8);border:1.5px solid #8ff3ff;color:#8ff3ff;font:800 13px 'Baloo 2',sans-serif}#offl.ok{border-color:#7dff9b;color:#7dff9b}
 .nwt{display:inline-block;vertical-align:2px;margin-left:4px;padding:0 8px;border-radius:999px;background:#ff4fd8;color:#fff;font:800 12px 'Baloo 2',sans-serif}
 .kfit .kz{display:inline!important;font:inherit!important;font-weight:800!important;margin:0 6px 0 0!important;padding:0!important}.kfit .kz.no{opacity:.45;text-decoration:line-through}
 .kfit{display:inline-block;margin-top:3px;padding:1px 9px;border-radius:999px;font:800 12.5px 'Baloo 2',sans-serif;border:1.5px solid #8ff3ff;color:#8ff3ff}.kfit.full,.kfit.big{border-color:#ffb347;color:#ffb347}
@@ -538,6 +539,7 @@ body.nlnav #fpsvg .it{cursor:pointer}body.nlk #fpsvg .rpt{font-size:16px}body.nl
 <i class="bb" style="left:6%;--s:12px;--d:11s;--dl:-2s"></i><i class="bb" style="left:18%;--s:8px;--d:8s;--dl:-5s"></i><i class="bb" style="left:33%;--s:16px;--d:14s;--dl:-9s"></i><i class="bb" style="left:52%;--s:10px;--d:10s;--dl:-1s"></i><i class="bb" style="left:67%;--s:14px;--d:12s;--dl:-7s"></i><i class="bb" style="left:81%;--s:9px;--d:9s;--dl:-3s"></i><i class="bb" style="left:93%;--s:13px;--d:13s;--dl:-11s"></i>
 </div>
 <main id="app">
+<div id="offl" hidden></div>
 <section id="s-prof" class="scr on">
  <div class="wrap">
   <div class="hero">
@@ -2061,7 +2063,7 @@ function spdShow(){spdPos();if(LRN.o)lsMark()}
 ans.addEventListener('input',e=>{if(e.target.id=='fspd')spdSet(+e.target.value)});ans.addEventListener('change',e=>{if(e.target.id=='fspd'){spdSet(+e.target.value,1);e.target.value=SPD}});
 
 /* ---------- screens ---------- */
-function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id=='s-'+id));SCREEN=id;{const on=id=='play'&&!!G?.free;document.body.classList.toggle('fp',on);if(id=='play')neOn();else neOff()}if(id!='play')$('#tc')?.remove();document.body.classList.toggle('tester',isT());$('#tblock').hidden=!!G?.free;if($('#tp').open)$('#tp').close();if($('#ip').open)$('#ip').close();if(id!='play'){clearT();songsOff();fpAll();if(G){G.live=false;G.rt=null}G=null}
+function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id=='s-'+id));SCREEN=id;offShow();{const on=id=='play'&&!!G?.free;document.body.classList.toggle('fp',on);if(id=='play')neOn();else neOff()}if(id!='play')$('#tc')?.remove();document.body.classList.toggle('tester',isT());$('#tblock').hidden=!!G?.free;if($('#tp').open)$('#tp').close();if($('#ip').open)$('#ip').close();if(id!='play'){clearT();songsOff();fpAll();if(G){G.live=false;G.rt=null}G=null}
  if(id=='map')renderMap();if(id=='prof')renderProf();if(id=='clo')renderClo()}
 function totalStars(p){return Object.values(p.lv).reduce((a,b)=>a+(b.stars||0),0)}
 let pick='pink';
@@ -2155,6 +2157,19 @@ $('#tpb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;
    if(v&&v!==window.PP_BUILD&&new URLSearchParams(location.search).get('b')!==v&&idle())location.replace(location.pathname+'?b='+encodeURIComponent(v))}catch{}};
  document.addEventListener('visibilitychange',look);setInterval(look,600000);setTimeout(look,5000)})();
+
+/* offline: sw.js keeps the game, its recordings and fonts on the device. Only on the real site (or when a test sets
+   window.PP_SW), so local copies and tests are never cached. The map and the player list show how much is kept,
+   then "Ready to play offline". Back online, the players' saves go to the save service again. */
+let OFF=null;
+function offShow(){const e=$('#offl');if(!e)return;e.hidden=!OFF||!(SCREEN=='map'||SCREEN=='prof');if(!OFF)return;
+ e.classList.toggle('ok',!!OFF.ready);e.textContent=OFF.ready?'✓ Ready to play offline':`Saving for offline… ${Math.floor(100*OFF.have/Math.max(1,OFF.total))}%`;
+ e.title=OFF.ready?'Everything the game needs is kept on this device: it plays with no internet.':'The piano and voice recordings are being kept on this device so the game plays with no internet.'}
+(()=>{if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)||!(window.PP_SW||/\.github\.io$/i.test(location.hostname)))return;
+ const sw=navigator.serviceWorker;sw.addEventListener('message',e=>{if(e.data?.t=='offline'){OFF=e.data;offShow()}});
+ const ask=()=>sw.ready.then(r=>r.active?.postMessage({t:'status'})).catch(()=>{});
+ sw.register('sw.js').then(ask).catch(()=>{});const iv=setInterval(()=>{if(OFF?.ready)return clearInterval(iv);ask()},5000)})();
+addEventListener('online',()=>{if(CLOUD)cloudLoad().catch(()=>{})});
 
 /* ---------- boot ---------- */
 function start(data){loadLocal();try{const c=JSON.parse(localStorage.getItem(LS)||'{}').cur;const id=data?.pid||c;if(id&&PROFS[id])P=PROFS[id]}catch{}
