@@ -500,10 +500,10 @@ async function main(browser, url) {
   /* sheet music: just the music, no cursor and no marks; the page turns at the end of a line, or with Back / Next line */
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   const sm_shelf = await page.evaluate(() => document.querySelectorAll('#spb [data-a="sheet"]').length);
-  const kf = await page.evaluate(() => { const ls = [...document.querySelectorAll('#spb .kfit')]; __t.TUNES.push({ id: 'qa88', k: 'fun', t: 'Wide test', by: 'test', bpm: 100, st: [], min: 36, max: 84 }); document.querySelector('#fsong').click(); document.querySelector('#fsong').click();
+  const kf = await page.evaluate(() => { const ls = [...document.querySelectorAll('#spb .kfit')]; __t.TUNES.push({ id: 'qa88', k: 'fun', t: 'Wide test', by: 'test', bpm: 100, st: [], min: 33, max: 84 }); document.querySelector('#fsong').click(); document.querySelector('#fsong').click();
     const wide = [...document.querySelectorAll('#spb .kfit')].find(e => e.closest('.sg').textContent.includes('Wide test')); __t.TUNES.pop(); document.querySelector('#fsong').click(); document.querySelector('#fsong').click();
     return { n: ls.length, all32: ls.every(e => /^32 keys · [A-G][#♯]?\d–[A-G][#♯]?\d$/.test(e.textContent)), lv: [...document.querySelectorAll('#spb button.lv')].every(b => /fits the 32-key keyboard/.test(b.title)), wide: wide?.textContent, wcls: wide?.className, left: document.querySelectorAll('#spb .kfit').length, open: document.querySelector('#sp').open }; });
-  check('every song says which keyboard it fits: all of them the 32 keys (C3 to G5), and a song wider than that says 88 keys', kf.n === sm_shelf && kf.all32 && kf.lv && /^88 keys · C2–C6 · needs a full piano$/.test(kf.wide) && /full/.test(kf.wcls) && kf.left === kf.n && kf.open, JSON.stringify(kf));
+  check('every song says which keyboard it fits: all of them the 32 keys (C3 to G5), and a song wider than that says 88 keys', kf.n === sm_shelf && kf.all32 && kf.lv && /^88 keys · A1–C6 · needs a full piano$/.test(kf.wide) && /full/.test(kf.wcls) && kf.left === kf.n && kf.open, JSON.stringify(kf));
   await page.click('#spb [data-a="sheet"][data-id="green"]');
   const sm_play = (which) => page.evaluate(([id, which]) => new Promise(res => { const P_ = __t.SM.o.pg, y = __t.SM.lay, s0 = y.lines[__t.SM.L][0], s1 = y.lines[Math.min(y.lines.length, __t.SM.L + y.n) - 1][1], its = P_.its.filter(i => i.b >= s0 - 1e-6 && i.b < s1 - 1e-6 && i.ms.length), list = which === 'last' ? [its.at(-1)] : its; let q = 0;
     const go = () => { if (q >= list.length) return setTimeout(() => res(list.length), 600); const m = list[q++].ms[0]; __midi.send(id, [0x90, m, 80]); setTimeout(() => { __midi.send(id, [0x80, m, 0]); setTimeout(go, 60); }, 60); }; go(); }), [k1, which]);
@@ -577,6 +577,10 @@ async function main(browser, url) {
   const nl6 = await page.evaluate(() => ({ star: document.querySelector('#spb [data-id="buns"]').closest('.sg').querySelector('.lst')?.textContent, nl: __t.NL.o, lit: document.querySelectorAll('#kb .insong').length }));
   check('the shelf shows ★★ for it; Stop song put the lit keys back', /★★/.test(nl6.star) && !nl6.nl && !nl6.lit, JSON.stringify(nl6));
   await page.click('#spx'); await sleep(100);
+  /* how many keys the piano on the screen shows */
+  const ks_look = () => page.evaluate(() => ({ n: document.querySelectorAll('#kb [data-m]').length, lo: Math.min(...[...document.querySelectorAll('#kb [data-m]')].map(e => +e.dataset.m)), b: document.querySelector('#fkeys').textContent, ls: localStorage.getItem('apond.keys') }));
+  const ks = []; for (let q = 0; q < 4; q++) { await page.click('#fkeys'); await sleep(450); ks.push(await ks_look()); }
+  check('the keys button picks 44, 49, 88, then 32 keys, kept on this device', ks.map((k, q) => k.n + '@' + (q < 3 ? k.lo : '') + ':' + k.b + ':' + k.ls).join() === '44@36:44 keys:44,49@36:49 keys:49,88@21:88 keys:88,32@:32 keys:32', JSON.stringify(ks));
   /* the metronome */
   await page.click('#fmet'); const mt0 = await page.evaluate(() => ({ on: __t.MT.on, k: __t.MT.k, p: document.querySelector('#fmet').getAttribute('aria-pressed') })); await sleep(1600);
   const mt1 = await page.evaluate(() => __t.MT.k); await page.click('#fmet'); const mt2 = await page.evaluate(() => ({ on: __t.MT.on, k: __t.MT.k })); await sleep(700); const mt3 = await page.evaluate(() => __t.MT.k);
@@ -603,6 +607,8 @@ async function main(browser, url) {
   await page.click('#fnext'); await sleep(150); const sr6a = await sr_look(); const sr6 = await sr_cards(), sr6s = await page.evaluate(() => { const S = __t.srGet(); return { e: S.les['1.1'], streak: S.streak, miss: S.miss }; });
   check('a second pass masters the lesson: stars, the next lesson named, a day streak; the miss is kept for review; letters fade on the second run', sr6.st === 'done' && sr6s.e.pass === 2 && /Lesson mastered! ★★★/.test(sr6.raw) && /Next: 1.2/.test(sr6.raw) && sr6s.streak === 1 && sr6s.miss[sr_w] === 1 && /Next lesson/.test(sr6.next[1]) && sr6a.lit.length === 2, JSON.stringify([sr6, sr6s]));
   /* steps and skips: short patterns read at the player's pace, then played back */
+  await send([0x90, 36, 80]); await sleep(60); await send([0x80, 36, 0]); await sleep(60); const srOct = await page.evaluate(() => ({ lo: __t.FP.lo, n: document.querySelectorAll('#kb [data-m]').length }));
+  check('sight reading never moves the piano on the screen, even for a key outside it', srOct.lo === 48 && srOct.n === 32, JSON.stringify(srOct));
   await page.evaluate(() => __t.srLesson('2.1', true)); await sleep(150);
   const sr_nl = () => page.evaluate(() => ({ st: __t.NL.st, sr: !!__t.NL.sr, o: __t.NL.o?.id, srst: __t.SR.st, pi: __t.SR.pi, parts: __t.SR.parts, notes: __t.NL.o ? __t.NL.o.st.flatMap(x => x.ms) : [], pb: !!__t.PB.ev, p: document.querySelector('#fwp').textContent, raw: __t.RAW, lit: document.querySelectorAll('#kb .insong').length }));
   const sr7 = await sr_nl();
