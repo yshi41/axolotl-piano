@@ -593,7 +593,7 @@ async function main(browser, url) {
   /* Sight reading: the course */
   await page.evaluate(() => localStorage.removeItem('apond.sight.' + __t.P.id));
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
-  const sr0 = await page.evaluate(() => { const c = [...document.querySelectorAll('#spb [data-a="srl"]')]; return { n: c.length, L: __t.SRL.length, open: c.filter(b => !b.disabled).map(b => b.dataset.id), start: !!document.querySelector('#spb [data-a="sr"]'), place: !!document.querySelector('#spb [data-a="srplace"]'),
+  const sr0 = await page.evaluate(() => { const c = [...document.querySelectorAll('#spb [data-a="srl"]')].filter(b => !/^r/.test(b.dataset.id)); return { n: c.length, L: __t.SRL.length, open: c.filter(b => !b.disabled).map(b => b.dataset.id), start: !!document.querySelector('#spb [data-a="sr"]'), place: !!document.querySelector('#spb [data-a="srplace"]'),
     bad: __t.SRL.filter(L => L.pool && L.pool.some(m => m < 48 || m > 79)).map(L => L.id) }; });
   check('Sight reading: a course of 21 lessons in 7 units on the shelf, only the first open, a Start and a placement check, every note in the 32 keys', sr0.n === 21 && sr0.L === 21 && sr0.open.join() === '1.1' && sr0.start && sr0.place && !sr0.bad.length, JSON.stringify(sr0));
   await page.click('#spb [data-a="sr"]'); await sleep(150);
@@ -634,6 +634,26 @@ async function main(browser, url) {
     setTimeout(() => { __midi.send(id, [0x90, 50, 80]); setTimeout(() => __midi.send(id, [0x80, 50, 0]), 90); }, Math.max(0, (t - AC.currentTime) * 1000 + 15)); }); }, [k1]);
   await T.until(() => __t.SR.st === 'done', 30000); const sr12 = await page.evaluate(() => ({ e: __t.srGet().les['4.1'], raw: __t.RAW }));
   check('tapping the rhythm on time on a different key passes', sr12.e?.pass === 1 && /notes tapped on time/.test(sr12.raw), JSON.stringify(sr12));
+  /* the main menu (Yan 12/24): Sight reading and Rhythm buttons open their course; the Rhythm course runs like unit 4 */
+  await page.click('#back'); await T.until(() => __t.SCREEN === 'map');
+  await page.click('#goRh'); await T.until(() => document.querySelector('#sp').open && __t.G && __t.G.free);
+  const rh0 = await page.evaluate(() => ({ t: document.querySelector('#spt').textContent, n: document.querySelectorAll('#spb [data-a="srl"]').length, open: [...document.querySelectorAll('#spb [data-a="srl"]:not([disabled])')].map(b => b.dataset.id), songs: document.querySelectorAll('#spb [data-a="listen"]').length, start: document.querySelector('#spb [data-a="rh"]')?.textContent }));
+  check('main menu: Rhythm opens free play with only the rhythm course: 15 lessons, the first open', rh0.t === 'Rhythm' && rh0.n === 15 && rh0.open.join() === 'r1.1' && !rh0.songs && /Start/.test(rh0.start), JSON.stringify(rh0));
+  await page.click('#spb [data-a="rh"]'); await T.until(() => __t.NL.st === 'tplay', 5000);
+  const rh1 = await page.evaluate(() => ({ id: __t.SR.L?.id, any: __t.NL.any, force: __t.MT.force, p: document.querySelector('#fwp').textContent, d: [...new Set(__t.NL.o.st.map(x => x.d))] }));
+  check('Rhythm 1.1: steady quarter notes, tapped on any key with the metronome', rh1.id === 'r1.1' && rh1.any && rh1.force && /^Rhythm · 1\.1 Quarter notes on the beat/.test(rh1.p) && rh1.d.join() === '1', JSON.stringify(rh1));
+  await page.evaluate(([id]) => { const w = __t.NL.win, its = __t.NL.o.pg.its, AC = __t.AC; w.ks.forEach(k => { const t = w.start + (its[k].b - w.s0) * w.spb;
+    setTimeout(() => { __midi.send(id, [0x90, 57, 80]); setTimeout(() => __midi.send(id, [0x80, 57, 0]), 90); }, Math.max(0, (t - AC.currentTime) * 1000 + 15)); }); }, [k1]);
+  await T.until(() => __t.SR.st === 'done', 30000); const rh2 = await page.evaluate(() => ({ e: __t.srGet().les['r1.1'], raw: __t.RAW, next: document.querySelector('#fnext').textContent }));
+  check('on time: the rhythm run passes and counts toward the lesson', rh2.e?.pass === 1 && /^1\.1 Quarter notes on the beat, run 1: .*notes tapped on time/.test(rh2.raw) && /Next run/.test(rh2.next), JSON.stringify(rh2));
+  await page.click('#back'); await T.until(() => __t.SCREEN === 'map');
+  await page.click('#goSR'); await T.until(() => document.querySelector('#sp').open);
+  const sm0x = await page.evaluate(() => ({ t: document.querySelector('#spt').textContent, n: document.querySelectorAll('#spb [data-a="srl"]').length, rh: !!document.querySelector('#spb [data-a="rh"]') }));
+  check('main menu: Sight reading opens its course on its own', sm0x.t === 'Sight reading' && sm0x.n === 21 && !sm0x.rh, JSON.stringify(sm0x));
+  await page.click('#spx'); await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  const sp2 = await page.evaluate(() => ({ t: document.querySelector('#spt').textContent, sr: !!document.querySelector('#spb [data-a="sr"]'), rh: !!document.querySelector('#spb [data-a="rh"]'), songs: document.querySelectorAll('#spb [data-a="listen"]').length }));
+  check('the Songs button still shows everything: both courses and the songs', sp2.t === 'Songs' && sp2.sr && sp2.rh && sp2.songs > 40, JSON.stringify(sp2));
+  await page.click('#spx');
   /* key signatures, read-ahead, hands together */
   await page.evaluate(() => __t.srLesson('7.2', true)); await sleep(150);
   const sr13 = await page.evaluate(() => ({ ks: [...document.querySelectorAll('#fpsvg .ksig')].map(e => e.textContent), acc: [...document.querySelectorAll('#fpsvg .acc:not(.ksig)')].length, notes: __t.NL.o.st.flatMap(x => x.ms) }));

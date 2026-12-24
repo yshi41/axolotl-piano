@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-24 16:56';</script>
+<script>window.PP_BUILD='2026-12-24 17:06';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -566,7 +566,7 @@ body.port.fp #kb{height:170px}body.port.fp .btn{min-height:34px!important;paddin
   <button class="av" id="mav" aria-label="Closet"></button>
   <div class="who"><b id="mname"></b><small id="mstage"></small><div class="xpb"><i id="mxpb"></i></div><small id="mxp"></small></div>
   <div class="shl" id="mshl"></div>
-  <div class="mnav"><button class="btn sm alt ic fsb" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn sm" id="goClo">Closet</button><button class="btn sm alt" id="goJam">Free play</button><button class="btn sm alt" id="goProf">Players</button><button class="btn sm alt" id="goIn">Real piano</button><button class="btn sm alt tt ttopen">Test tools</button><claude-share></claude-share></div>
+  <div class="mnav"><button class="btn sm alt ic fsb" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn sm" id="goClo">Closet</button><button class="btn sm alt" id="goJam">Free play</button><button class="btn sm alt" id="goSR">Sight reading</button><button class="btn sm alt" id="goRh">Rhythm</button><button class="btn sm alt" id="goProf">Players</button><button class="btn sm alt" id="goIn">Real piano</button><button class="btn sm alt tt ttopen">Test tools</button><claude-share></claude-share></div>
  </div></div></div>
  <div class="wrap" id="mapw"></div>
 </section>
@@ -1890,37 +1890,54 @@ const SRL=[{id:'1.1',t:'Middle C and treble G',kind:'flash',pool:[60,67]},{id:'1
  {id:'6.1',t:'Eyes ahead',kind:'ahead',pool:[60,62,64,65,67,69,71,72],start:60,r:2,bpm:66},{id:'6.2',t:'Eyes ahead, faster',kind:'ahead',pool:[53,55,57,59,60,62,64,65,67,69,71,72],start:60,r:4,bpm:72},
  {id:'7.1',t:'Hands together',kind:'wait',pool:[60,62,64,65,67],start:60,bars:4,lh:[48,55]},{id:'7.2',t:'G major: F sharp',kind:'wait',pool:[66,67,69,71,72,74],start:67,bars:4,key:'G'},{id:'7.3',t:'F major: B flat',kind:'wait',pool:[65,67,69,70,72],start:65,bars:4,key:'F'}]
  .map(L=>({...L,u:+L.id[0]}));
-const SRR={1:[[1,1,1,1],[2,1,1],[1,1,2],[2,2]],2:[[1,1,1,1],[2,1,1],[1,1,2],[2,2],[4],[3,1],[1,3]],3:[[1,1,1,1],[2,1,1],[1,-1,1,1],[2,-2],[1,1,-2],[3,-1],[1,1,2]],4:[[1,1,1,1],[.5,.5,1,1,1],[1,.5,.5,2],[.5,.5,.5,.5,2],[2,1,-1],[1,1,.5,.5,1]]};
+/* ---- Rhythm (Yan 12/24: "add a section on rhythm exercises"): a course of its own, run by the same engine as the
+   sight-reading rhythm lessons: read a fresh four-bar rhythm, tap it on any key with the metronome after a count-in; early,
+   late and missed notes are marked; two runs at 90% with a steady beat (no rushing or dragging) master a lesson and open the
+   next. From a steady beat through rests, eighths, dotted rhythms, syncopation and sixteenths to waltz time and a review. ---- */
+const RHU=['Steady beat','Long and short notes','Rests','Eighth notes','Dotted rhythms and syncopation','Sixteenth notes','Waltz time (3/4)','Mixed review'];
+const RHL=[{id:'r1.1',t:'Quarter notes on the beat',r:5,bpm:66},{id:'r1.2',t:'A steady beat, faster',r:5,bpm:88},
+ {id:'r2.1',t:'Quarter and half notes',r:1,bpm:72},{id:'r2.2',t:'Whole and dotted half notes',r:2,bpm:72},
+ {id:'r3.1',t:'Quarter and half rests',r:3,bpm:72},{id:'r3.2',t:'Rests, faster',r:3,bpm:88},
+ {id:'r4.1',t:'Eighth notes',r:4,bpm:66},{id:'r4.2',t:'Eighth notes, faster',r:4,bpm:80},
+ {id:'r5.1',t:'Dotted quarter and eighth',r:6,bpm:66},{id:'r5.2',t:'Syncopation: off the beat',r:7,bpm:66},
+ {id:'r6.1',t:'Sixteenth notes',r:8,bpm:56},
+ {id:'r7.1',t:'Waltz time',r:9,bpm:80,beats:3},{id:'r7.2',t:'Waltz time with eighths',r:10,bpm:80,beats:3},
+ {id:'r8.1',t:'Mixed review',r:11,bpm:72},{id:'r8.2',t:'Mixed review, faster',r:11,bpm:88}].map(L=>({...L,kind:'tap',c:'rh',u:+L.id[1]}));
+const SRR={5:[[1,1,1,1]],6:[[1.5,.5,1,1],[1,1,1.5,.5],[1.5,.5,2],[.5,.5,1,1.5,.5],[2,1.5,.5],[1,1,1,1]],7:[[.5,1,.5,2],[.5,1,.5,1,1],[1,.5,1,.5,1],[1,1,1,1],[.5,1,.5,.5,1,.5]],
+ 8:[[.25,.25,.25,.25,1,1,1],[1,.25,.25,.25,.25,2],[.5,.25,.25,1,2],[.25,.25,.5,1,1,1],[1,1,1,1]],9:[[1,1,1],[2,1],[1,2],[3],[1,-1,1]],10:[[1,1,1],[2,1],[.5,.5,1,1],[1,.5,.5,1],[3],[1,-1,1],[.5,.5,.5,.5,1]],1:[[1,1,1,1],[2,1,1],[1,1,2],[2,2]],2:[[1,1,1,1],[2,1,1],[1,1,2],[2,2],[4],[3,1],[1,3]],3:[[1,1,1,1],[2,1,1],[1,-1,1,1],[2,-2],[1,1,-2],[3,-1],[1,1,2]],4:[[1,1,1,1],[.5,.5,1,1,1],[1,.5,.5,2],[.5,.5,.5,.5,2],[2,1,-1],[1,1,.5,.5,1]]};
+SRR[11]=[...SRR[3],...SRR[4],...SRR[6],...SRR[7]];
+const lid=L=>L.c=='rh'?L.id.slice(1):L.id,cName=L=>L?.c=='rh'?'Rhythm':'Sight reading',cList=L=>L?.c=='rh'?RHL:SRL,srFind=id=>SRL.find(L=>L.id==id)||RHL.find(L=>L.id==id);
 const SR={L:null,st:'',kind:'',run:0,ci:0,cards:[],ok:0,times:[],missed:[],tries:0,t0:0,parts:1,pi:0,agg:null,sess:0,tm:0};
 const srKey=()=>'apond.sight.'+(P?.id||'x');
 function srGet(){let a={};try{a=JSON.parse(localStorage.getItem(srKey())||'{}')||{}}catch{}a.les=a.les||{};a.miss=a.miss||{};return a}
 function srPut(a){try{localStorage.setItem(srKey(),JSON.stringify(a))}catch{}}
-const srDone=(S,id)=>(S.les[id]?.pass||0)>=2,srOpen=(S,L)=>{const i=SRL.indexOf(L);return i==0||srDone(S,SRL[i-1].id)||!!S.les[L.id]},srNextL=S=>SRL.find(L=>!srDone(S,L.id))||null;
+const srDone=(S,id)=>(S.les[id]?.pass||0)>=2,srOpen=(S,L)=>{const A=cList(L),i=A.indexOf(L);return i==0||srDone(S,A[i-1].id)||!!S.les[L.id]},srNextL=(S,A=SRL)=>A.find(L=>!srDone(S,L.id))||null;
 const srStars=e=>!e?.pass?0:e.best>=97?3:e.best>=92?2:1,yday=()=>{const d=new Date(Date.now()-864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* helpers fade: 0 letters and lit keys, 1 lit keys only (landmark letters), 2 nothing */
 const srHelp=L=>Math.min(2,(L.u>=5?1:0)+(srGet().les[L.id]?.pass||0));
-function srShelf(row){const S=srGet(),nx=srNextL(S),started=Object.keys(S.les).length,stars=Object.values(S.les).reduce((q,e)=>q+srStars(e),0),strk=S.day==today()||S.day==yday()?S.streak||0:0;
- let h=`<div class="sgl">${row('Sight-reading course',`${nx?`Next: ${nx.id} ${nx.t}`:'Every lesson mastered!'} · 🔥 ${strk} day${strk==1?'':'s'} in a row · ★ ${stars}. Short lessons, 5 to 10 minutes a day; fresh music every time.`,
-  `<button class="pl" data-a="sr">▶ ${started?'Continue':'Start'}</button>${!started&&!S.placed?'<button data-a="srplace">Placement check</button>':''}`)}</div><div class="srl">`;
- SRU.forEach((u,q)=>{h+=`<div class="sru"><b>${q+1}. ${u}</b>${SRL.filter(L=>L.u==q+1).map(L=>{const e=S.les[L.id],ok=srOpen(S,L);return `<button data-a="srl" data-id="${L.id}"${ok?'':' disabled'} class="${srDone(S,L.id)?'on':''}${nx===L?' cur':''}" title="${L.t}">${L.id} ${L.t}${srStars(e)?' '+'★'.repeat(srStars(e)):''}</button>`}).join('')}</div>`});
+function srShelf(row,c='sr'){const rh=c=='rh',A=rh?RHL:SRL,U=rh?RHU:SRU,S=srGet(),nx=srNextL(S,A),started=A.some(L=>S.les[L.id]),stars=A.reduce((q,L)=>q+srStars(S.les[L.id]),0),strk=S.day==today()||S.day==yday()?S.streak||0:0;
+ let h=`<div class="sgl">${row(rh?'Rhythm course':'Sight-reading course',`${nx?`Next: ${lid(nx)} ${nx.t}`:'Every lesson mastered!'} · 🔥 ${strk} day${strk==1?'':'s'} in a row · ★ ${stars}. ${rh?'Read the rhythm, then tap it on any key with the metronome. A fresh rhythm every time.':'Short lessons, 5 to 10 minutes a day; fresh music every time.'}`,
+  `<button class="pl" data-a="${rh?'rh':'sr'}">▶ ${started?'Continue':'Start'}</button>${!rh&&!started&&!S.placed?'<button data-a="srplace">Placement check</button>':''}`)}</div><div class="srl">`;
+ U.forEach((u,q)=>{h+=`<div class="sru"><b>${q+1}. ${u}</b>${A.filter(L=>L.u==q+1).map(L=>{const e=S.les[L.id],ok=srOpen(S,L);return `<button data-a="srl" data-id="${L.id}"${ok?'':' disabled'} class="${srDone(S,L.id)?'on':''}${nx===L?' cur':''}" title="${L.t}">${lid(L)} ${L.t}${srStars(e)?' '+'★'.repeat(srStars(e)):''}</button>`}).join('')}</div>`});
  return h+'</div>'}
+function rhGo(){const S=srGet();srLesson((srNextL(S,RHL)||RHL.at(-1)).id)}
 function srLit(ms){SR.lit=ms;kbEl.querySelectorAll('.insong').forEach(e=>e.classList.remove('insong'));document.body.classList.toggle('nlk',!!ms);(ms||[]).forEach(m=>keyEl(m)?.classList.add('insong'))}
 function srStop(){if(!SR.L)return;clearTimeout(SR.tm);SR.L=null;SR.st='';if(NL.sr)nlStop();if(PB.done)pbStop();srLit(null);kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));if(PG.o?.id=='srcard'){pgOff();if(!NL.o)document.body.classList.remove('smv')}srMark();songBtn()}
 function srBegin(L){pbStop();fwStop();recStop();lsStop();rtStop();shStop();nlStop();if(FP.lo!=KLO[FP.kn]){FP.lo=KLO[FP.kn];fpKeys()}clearTimeout(SR.tm);if(!SR.sess)SR.sess=Date.now();Object.assign(SR,{L,st:'',kind:L.kind,run:(srGet().les[L.id]?.runs||0)+1,pi:0,parts:1,agg:{N:0,bad:0,missed:[]}});songBtn()}
 function srGo(){const S=srGet(),miss=Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).map(e=>+e[0]);if(miss.length&&S.rv!=today()){S.rv=today();srPut(S);return srReview(miss.slice(0,6))}const L=srNextL(S)||SRL.at(-1);srLesson(L.id)}
-function srLesson(id,force){const S=srGet(),L=SRL.find(L=>L.id==id);if(!L)return;if(!force&&!srOpen(S,L))return coach('That lesson opens when the one before it is mastered.');srBegin(L);const h=srHelp(L);
- coach(`Sight reading ${L.id}: ${L.t}. ${{flash:'Play each note you see.',pat:'Read each short pattern and play it, at your own pace. Then listen to how it sounds.',wait:'Read the music and play it at your own pace. A wrong key shows in red; find the right one.',tap:'Tap the rhythm on any key, with the metronome.',time:'Play it in time with the metronome. Keep going, even after a wrong note!',ahead:"Keep your eyes one bar ahead: the next bar shows up just before you need it."}[L.kind]}`);
+function srLesson(id,force){const S=srGet(),L=srFind(id);if(!L)return;if(!force&&!srOpen(S,L))return coach('That lesson opens when the one before it is mastered.');srBegin(L);const h=srHelp(L);
+ coach(`${cName(L)} ${lid(L)}: ${L.t}. ${{flash:'Play each note you see.',pat:'Read each short pattern and play it, at your own pace. The next one comes straight after.',wait:'Read the music and play it at your own pace. A wrong key shows in red; find the right one.',tap:'Tap the rhythm on any key, with the metronome.',time:'Play it in time with the metronome. Keep going, even after a wrong note!',ahead:"Keep your eyes one bar ahead: the next bar shows up just before you need it."}[L.kind]}`);
  if(L.kind=='flash'){const c=[];for(let q=0;q<10;q++){let m;do m=L.pool[Math.floor(Math.random()*L.pool.length)];while(L.pool.length>1&&(L.pool.length>2?m===c.at(-1):m===c.at(-1)&&m===c.at(-2)));c.push(m)}return srFlash(c)}
  SR.parts=L.kind=='pat'?4:L.kind=='wait'?2:1;srPart()}
-function srGen(L){const R=SRR[L.r||1],pick=a=>a[Math.floor(Math.random()*a.length)],pool=L.pool||[71],mv=L.mv||[.15,.6,.25],st=[],tap=L.kind=='tap';let q=Math.max(0,pool.indexOf(L.start??pool[0]));
+function srGen(L){const B=L.beats||4,R=SRR[L.r||1],pick=a=>a[Math.floor(Math.random()*a.length)],pool=L.pool||[71],mv=L.mv||[.15,.6,.25],st=[],tap=L.kind=='tap';let q=Math.max(0,pool.indexOf(L.start??pool[0]));
  const cells=L.kind=='pat'?(()=>{const a=pick([[1,1,2],[1,1,1,1]]);return a.length==4&&Math.random()<.5?[a,[4]]:[a]})():null,bars=cells?cells.length:L.bars||4;
- for(let bar=0;bar<bars;bar++){const rh=cells?cells[bar]:bar==bars-1&&bars>1?(R.some(c=>c.length==1)&&Math.random()<.4?[4]:[2,2]):pick(bar==0?R.filter(c=>c[0]>0):R),b0=st.length;
+ for(let bar=0;bar<bars;bar++){const rh=cells?cells[bar]:bar==bars-1&&bars>1?(R.length==1?R[0]:B==3?pick([[3],[2,1]]):R.some(c=>c.length==1)&&Math.random()<.4?[4]:[2,2]):pick(bar==0?R.filter(c=>c[0]>0):R),b0=st.length;
   rh.forEach(d=>{if(d<0)return st.push({ms:[],d:-d,lh:[],loud:false});
    if(!tap&&st.some(x=>x.ms.length)){const r=Math.random(),k=r<mv[0]?0:r<mv[0]+mv[1]?1:2;let nq=q+(Math.random()<.5?-k:k);if(nq<0||nq>=pool.length)nq=2*q-nq;q=Math.max(0,Math.min(pool.length-1,nq))}
    st.push({ms:[tap?71:pool[q]],d,lh:[],loud:false})});
   if(L.lh&&st[b0]?.ms.length){st[b0].lh=[pick(L.lh)];st[b0].ld=rh.reduce((a,d)=>a+Math.abs(d),0)}}
  const all=st.flatMap(x=>[...x.ms,...x.lh]),pass=srGet().les[L.id]?.pass||0;
- return{id:'sr',k:'sr',t:`${L.id} ${L.t}`,by:'Sight reading',bpm:(L.bpm||72)+(L.kind=='ahead'?8*Math.min(4,pass):0),beats:4,st,min:Math.min(...all),max:Math.max(...all),key:L.key}}
+ return{id:'sr',k:'sr',t:`${lid(L)} ${L.t}`,by:cName(L),bpm:(L.bpm||72)+(L.kind=='ahead'?8*Math.min(4,pass):0),beats:B,st,min:Math.min(...all),max:Math.max(...all),key:L.key}}
 /* flash cards: the whole run is up as a line of music, read left to right like a real page (Yan 12/24: "mimic reading
    actual sheet music by showing multiple notes"). The cursor marks the note to play; played notes turn green (or keep
    their red ring); the page moves on a line when the cursor gets to the end of one, with the next line faded below. */
@@ -1945,7 +1962,7 @@ function srPlace(){srBegin({id:'P',u:0,t:'Placement check',kind:'flash'});coach(
 /* patterns, phrases and timed lessons run on the Learn engine */
 function srPart(){const L=SR.L,o=srGen(L),h=srHelp(L),timed=['tap','time','ahead'].includes(L.kind);SR.st='play';SR.o=o;
  nlStart(o,{sr:{done:r=>srPartDone(r)},nolit:h>=2||L.kind=='tap',names:L.kind=='tap'?'none':h==0?'all':h==1?'land':'none',tempo:timed,any:L.kind=='tap',ahead:L.kind=='ahead',
-  msg:timed?`${L.id} ${L.t}: after the count-in, ${L.kind=='tap'?'tap the rhythm on any key':'play with the metronome. Keep going'}. ${tName(spd(o))} ♩=${Math.round(spd(o))}. Get ready…`:''});if(h<2&&L.pool&&L.kind!='tap')srLit(L.pool);srMark()}
+  msg:timed?`${lid(L)} ${L.t}: after the count-in, ${L.kind=='tap'?'tap the rhythm on any key':'play with the metronome. Keep going'}. ${tName(spd(o))} ♩=${Math.round(spd(o))}. Get ready…`:''});if(h<2&&L.pool&&L.kind!='tap')srLit(L.pool);srMark()}
 function srPartDone(r){const L=SR.L,a=SR.agg;if(!L)return;
  if(r.nE!=null){const pct=Math.round(100*(L.kind=='tap'?r.on:r.ok)/Math.max(1,r.nE)),steady=!r.tempo;return srRunDone({pct,pass:pct>=90&&steady,missed:L.kind=='tap'?[]:r.missed,
   txt:L.kind=='tap'?`${r.on} of ${r.nE} notes tapped on time${r.tempo=='rush'?'; you rushed (sped up)':r.tempo=='drag'?'; you dragged (slowed down)':''}`:`${r.ok} of ${r.nE} notes right, ${r.nE-r.miss} of ${r.nE} played (you kept going)${r.tempo=='rush'?'; you rushed (sped up)':r.tempo=='drag'?'; you dragged (slowed down)':''}`})}
@@ -1954,12 +1971,12 @@ function srPartDone(r){const L=SR.L,a=SR.agg;if(!L)return;
  coach(r.bad?`Done! ${r.N-r.bad} of ${r.N} right the first time.`:'All right the first time!');SR.tm=setTimeout(next,250)}
 function srRunDone(r){const S=srGet(),L=SR.L,e=S.les[L.id]||{runs:0,pass:0,best:0},was=srDone(S,L.id);e.runs++;if(r.pass)e.pass++;e.best=Math.max(e.best,r.pct);if(r.avg&&r.pass)e.avg=+Math.min(e.avg||99,r.avg).toFixed(1);S.les[L.id]=e;
  r.missed.forEach(m=>S.miss[m]=(S.miss[m]||0)+1);const d=today();if(S.day!=d){S.streak=S.day==yday()?(S.streak||0)+1:1;S.day=d}srPut(S);
- const now=srDone(S,L.id),nx=srNextL(S),mins=(Date.now()-SR.sess)/60000;SR.st='done';srLit(null);srMark();if(r.pass)sfx.good(3);if(now&&!was)neParty();
- coach([`${L.id} ${L.t}, run ${SR.run}: ${r.txt}.`,r.pass?'Passed ✓':'Not passed yet: 90% passes.',now&&!was?`Lesson mastered! ${'★'.repeat(srStars(e))}${nx?` Next: ${nx.id} ${nx.t}.`:' That was the last lesson!'}`:!now&&r.pass?'One more pass masters it.':'',`🔥 ${S.streak} day${S.streak==1?'':'s'} in a row.`,mins>=8?`That's about ${Math.round(mins)} minutes: a good session. Stop here, or keep going!`:''].filter(Boolean).join(' '),r.pass?'yay':null)}
-function srNext(){if(!SR.L||SR.st!='done')return;const S=srGet();if(SR.L.id=='P'){SR.L=null;return srGo()}srLesson(srDone(S,SR.L.id)?(srNextL(S)||SR.L).id:SR.L.id)}
+ const now=srDone(S,L.id),nx=srNextL(S,cList(L)),mins=(Date.now()-SR.sess)/60000;SR.st='done';srLit(null);srMark();if(r.pass)sfx.good(3);if(now&&!was)neParty();
+ coach([`${lid(L)} ${L.t}, run ${SR.run}: ${r.txt}.`,r.pass?'Passed ✓':'Not passed yet: 90% passes.',now&&!was?`Lesson mastered! ${'★'.repeat(srStars(e))}${nx?` Next: ${lid(nx)} ${nx.t}.`:' That was the last lesson!'}`:!now&&r.pass?'One more pass masters it.':'',`🔥 ${S.streak} day${S.streak==1?'':'s'} in a row.`,mins>=8?`That's about ${Math.round(mins)} minutes: a good session. Stop here, or keep going!`:''].filter(Boolean).join(' '),r.pass?'yay':null)}
+function srNext(){if(!SR.L||SR.st!='done')return;const S=srGet();if(SR.L.id=='P'){SR.L=null;return srGo()}srLesson(srDone(S,SR.L.id)?(srNextL(S,cList(SR.L))||SR.L).id:SR.L.id)}
 function srMark(){const p=$('#fwp'),n=$('#fnext'),g=$('#fagain'),L=SR.L;if(!L){if(!NL.o&&!RT.o){if(n)n.hidden=true;if(g)g.hidden=true}return}
  if(n){n.hidden=SR.st!='done';if(SR.st=='done')n.textContent=L.id=='P'?'Start ▶':srDone(srGet(),L.id)?'Next lesson ▶':'Next run ▶'}if(g)g.hidden=true;
- if(p)p.textContent=`Sight reading · ${L.id=='P'||L.id=='R'?L.t:`${L.id} ${L.t}`}${SR.kind=='flash'&&SR.st!='done'?` · note ${Math.min(SR.ci+1,SR.cards.length)} of ${SR.cards.length}`:SR.parts>1&&SR.st!='done'?` · part ${Math.min(SR.pi+1,SR.parts)} of ${SR.parts}`:''}${L.u?` · run ${SR.run}`:''}`}
+ if(p)p.textContent=`${cName(L)} · ${L.id=='P'||L.id=='R'?L.t:`${lid(L)} ${L.t}`}${SR.kind=='flash'&&SR.st!='done'?` · note ${Math.min(SR.ci+1,SR.cards.length)} of ${SR.cards.length}`:SR.parts>1&&SR.st!='done'?` · part ${Math.min(SR.pi+1,SR.parts)} of ${SR.parts}`:''}${L.u?` · run ${SR.run}`:''}`}
 
 /* ---- Learn (12/23, Yan): from the music, two lines at a time (the line being played on top, the next one below), and
    only the song's own keys lit. Step 1, the notes: no clock; the music waits on each note, a wrong key is marked in red
@@ -2054,8 +2071,11 @@ function nlMark(){const p=$('#fwp'),o=NL.o,n=$('#fnext'),g=$('#fagain');if(NL.sr
 function songsBtn(){if(PB.ev||FW.o||LRN.o||RT.o||SM.o||NL.o||SR.L){srStop();pbStop();fwStop();lsStop();rtStop();shStop();nlStop();pgOff();return coach('Stopped. Pick another song any time!')}renderSongs();const d=$('#sp');if(!d.open)d.show();d.scrollTop=0}
 function songsOff(){srStop();pbStop();fwStop();lsStop();rtStop();shStop();nlStop();pgOff();recStop();if($('#sp').open)$('#sp').close()}
 const SPL={};
-function renderSongs(){const mine=recList(),row=(t,sm,btns,x='')=>`<div class="sg"><div><b>${t}</b><small>${sm}</small>${x}</div>${btns}</div>`;
- const dr=drGet();let h=`<div class="tps"><h3>Sight reading</h3>${srShelf(row)}${OLDM()?`<div class="sgl">${row("Today's drill",`A new short tune each time, from the notes you know: ${DRT[dr.tier].n}. Scored on keeping going, not on every note.${dr.n?` Today: ${dr.n} played, best ${dr.best}%.`:''}`,`<button class="pl" data-a="drill">▶ Start drill</button>`)}</div>`:''}<h3>My songs</h3>`;
+const spRow=(t,sm,btns,x='')=>`<div class="sg"><div><b>${t}</b><small>${sm}</small>${x}</div>${btns}</div>`;
+/* one course on its own (from the main menu); the Songs button shows everything */
+function coursePanel(c){$('#spt').textContent=c=='rh'?'Rhythm':'Sight reading';$('#spb').innerHTML=`<div class="tps">${srShelf(spRow,c)}</div>`;const d=$('#sp');if(!d.open)d.show();d.scrollTop=0}
+function renderSongs(){$('#spt').textContent='Songs';const mine=recList(),row=spRow;
+ const dr=drGet();let h=`<div class="tps"><h3>Sight reading</h3>${srShelf(row)}<h3>Rhythm</h3>${srShelf(row,'rh')}${OLDM()?`<div class="sgl">${row("Today's drill",`A new short tune each time, from the notes you know: ${DRT[dr.tier].n}. Scored on keeping going, not on every note.${dr.n?` Today: ${dr.n} played, best ${dr.best}%.`:''}`,`<button class="pl" data-a="drill">▶ Start drill</button>`)}</div>`:''}<h3>My songs</h3>`;
  h+=mine.length?`<div class="sgl">${mine.map(s=>row(s.n,`${mmss(s.ev.at(-1)?.[0]||0)} · ${new Date(s.at).toLocaleDateString()}`,`<button class="pl" data-a="mine" data-id="${s.id}">▶ Play</button><button data-a="del" data-id="${s.id}">Delete</button>`)).join('')}</div>`
   :'<p class="note">Press <b>● Record</b>, play your song, then <b>Stop recording</b>. Your songs are kept on this device.</p>';
  const lr=lrGet();h+=`<p class="note"><b>Learn</b> works from the music, two lines at a time, with only the song's keys lit. First the notes: take your time; a wrong key shows in red and the music waits for the right one; tap any note, or use the arrow keys, to move around the song (★ at 90% right the first time). Then the tempo, with the metronome; it still waits for a wrong note, but only notes in time count (★★ at 90% right and on time). <b>Recital</b> is a performance: play from the music, line by line, with no help and no word until the end of each line; then see the wrong or missed notes and the timing. <b>Sheet music</b> just puts the music up: no help and no marks; the page turns when you get to the end of it (or use Back and Next page). Speed: <b>${SPD?`${tName(SPD)} ♩=${SPD}`:'as written'}</b> (change it with the Speed slider).</p><p class="note">🎹 Each song says which keyboard it fits: <b>32 keys</b> means the small USB keyboard (Keystation Mini 32, C3 to G5) plays all of it at its usual octave; <b>88 keys</b> means it needs a full piano.</p>`;
@@ -2070,7 +2090,7 @@ $('#spb').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;co
  if(a=='del'){b.textContent='Delete it?';b.dataset.a='del2';return}
  if(a=='del2'){recSave(recList().filter(s=>s.id!=id));return renderSongs()}
  if(a=='lv'){SPL[b.dataset.g]=+b.dataset.lv;return renderSongs()}
- $('#sp').close();srStop();rtStop();shStop();nlStop();if(a=='sr')return srGo();if(a=='srplace')return srPlace();if(a=='srl')return srLesson(id);if(a=='drill')return drStart();if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)pbPlay(s.ev,s.n);return}
+ $('#sp').close();srStop();rtStop();shStop();nlStop();if(a=='sr')return srGo();if(a=='rh')return rhGo();if(a=='srplace')return srPlace();if(a=='srl')return srLesson(id);if(a=='drill')return drStart();if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)pbPlay(s.ev,s.n);return}
  const o=TUNES.find(o=>o.id==id);if(!o)return;if(a=='listen')songListen(o);else if(a=='learn')nlStart(o);else if(a=='learnc')lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else fwStart(o)};
 /* the Speed button: as written, or a tempo by name; the Fingering button shows the finger numbers on the page */
 /* the speed slider: slow on the left, quick on the right, named the way musicians name speeds (it clicks onto each name);
@@ -2105,7 +2125,9 @@ function renderMap(){if(!P)return show('prof');const st=stageOf(P.xp),nx=STAGES[
  $('#mapw').innerHTML=h+'<p class="note" id="mtip" style="color:var(--hd);text-align:center;padding:10px 0 40px">'+tipText()+'</p>';
  const c=$('.pad.cur');if(c)c.scrollIntoView({block:'center'})}
 $('#mapw').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b)return;const i=+b.dataset.l;if(!unlocked(i))return toast('Finish the level before this one to unlock it!');ac();startLevel(i)});
-$('#goClo').onclick=$('#mav').onclick=()=>show('clo');$('#goJam').onclick=()=>{ac();startFree()};$('#goProf').onclick=()=>{P=null;show('prof')};
+$('#goClo').onclick=$('#mav').onclick=()=>show('clo');$('#goJam').onclick=()=>{ac();startFree()};
+/* the two courses have their own buttons on the main menu (Yan 12/24: "sight reading should be on the main menu", "also add a section on rhythm exercises"): free play opens with that course's list */
+$('#goSR').onclick=()=>{ac();startFree();coursePanel('sr')};$('#goRh').onclick=()=>{ac();startFree();coursePanel('rh')};$('#goProf').onclick=()=>{P=null;show('prof')};
 let armed=null;
 function renderClo(){const st=stageOf(P.xp);
  $('#clow').innerHTML=`<div class="pbar" style="padding-left:0;padding-right:0"><button class="btn sm alt" id="cback">Map</button><h1>${esc(P.name)}'s closet</h1><button class="btn sm alt tt ttopen">Test tools</button><div class="shl pill">${shellSVG}<span>${P.shells}</span></div></div>
