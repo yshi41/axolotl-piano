@@ -605,13 +605,13 @@ async function main(browser, url) {
   await nl_key(sr_w + 12); const sr3 = await sr_look();
   check('the right letter in the wrong octave says so, and the right key glows', sr3.glow.join() === String(sr_w) && /Right letter, wrong octave! .* too high: play the [CG] lower down/.test(sr3.raw), JSON.stringify(sr3));
   await nl_key(sr_w); const sr4 = await sr_look();
-  check('the right key turns the note green, with a chime, then the next card', sr4.st === 'shown' && sr4.gr === 1 && !sr4.glow.length, JSON.stringify(sr4));
+  check('the right key turns the note green, with a chime, and the cursor is on the next note at once (no pause)', sr4.st === 'card' && sr4.ci === sr1.ci + 1 && sr4.gr === 1 && !sr4.glow.length, JSON.stringify(sr4));
   const sr_cards = async () => { for (let q = 0; q < 300; q++) { const s = await sr_look(); if (s.st === 'done') return s; if (s.st === 'card') await nl_key(s.want); await sleep(120); } return sr_look(); };
   const sr5 = await sr_cards(), sr5s = await page.evaluate(() => __t.srGet().les['1.1']);
   check('nine of ten right the first time passes a run (90%), with the time per note; one more pass masters it', sr5.st === 'done' && sr5s.runs === 1 && sr5s.pass === 1 && /9 of 10 right the first time, [\d.]+ s a note/.test(sr5.raw) && /One more pass/.test(sr5.raw) && !sr5.next[0] && /Next run/.test(sr5.next[1]), JSON.stringify([sr5, sr5s]));
   await page.click('#fnext'); await sleep(150); const sr6a = await sr_look(); const sr6 = await sr_cards(), sr6s = await page.evaluate(() => { const S = __t.srGet(); return { e: S.les['1.1'], streak: S.streak, miss: S.miss }; });
   check('a second pass masters the lesson: stars, the next lesson named, a day streak; the miss is kept for review; letters fade on the second run', sr6.st === 'done' && sr6s.e.pass === 2 && /Lesson mastered! ★★★/.test(sr6.raw) && /Next: 1.2/.test(sr6.raw) && sr6s.streak === 1 && sr6s.miss[sr_w] === 1 && /Next lesson/.test(sr6.next[1]) && sr6a.lit.length === 2, JSON.stringify([sr6, sr6s]));
-  /* steps and skips: short patterns read at the player's pace, then played back */
+  /* steps and skips: short patterns read at the player's pace, the next one straight after (no playback pause, Yan 12/24) */
   await send([0x90, 36, 80]); await sleep(60); await send([0x80, 36, 0]); await sleep(60); const srOct = await page.evaluate(() => ({ lo: __t.FP.lo, n: document.querySelectorAll('#kb [data-m]').length }));
   check('sight reading never moves the piano on the screen, even for a key outside it', srOct.lo === 48 && srOct.n === 32, JSON.stringify(srOct));
   await page.evaluate(() => __t.srLesson('2.1', true)); await sleep(150);
@@ -619,10 +619,10 @@ async function main(browser, url) {
   const sr7 = await sr_nl();
   check('2.1: a fresh pattern from Middle C, by step, inside C to G, part 1 of 4, keys lit', sr7.sr && sr7.st === 'notes' && sr7.notes[0] === 60 && sr7.notes.every(m => [60, 62, 64, 65, 67].includes(m)) && sr7.notes.every((m, i) => !i || Math.abs([60, 62, 64, 65, 67].indexOf(m) - [60, 62, 64, 65, 67].indexOf(sr7.notes[i - 1])) <= 2) && sr7.lit === 5 && /part 1 of 4/.test(sr7.p), JSON.stringify(sr7));
   const sr_pat = async () => { for (let q = 0; q < 60; q++) { if ((await page.evaluate(() => __t.NL.st)) !== 'notes') break; for (const m of await nl_want()) await nl_key(m); } };
-  await sr_pat(); await sleep(100); const sr8 = await sr_nl();
-  check('after the pattern is read, it is played back to hear it', sr8.st === 'srdone' && sr8.srst === 'listen' && sr8.pb, JSON.stringify(sr8));
-  await T.until(() => __t.NL.st === 'notes' && __t.SR.pi === 1, 15000); const sr9 = await sr_nl();
-  check('then a new pattern, part 2 of 4', sr9.pi === 1 && /part 2 of 4/.test(sr9.p), JSON.stringify(sr9));
+  await sr_pat(); const sr8t = Date.now(); const sr8 = await sr_nl();
+  check('after the pattern is read, nothing is played back', !sr8.pb && sr8.srst !== 'listen', JSON.stringify(sr8));
+  await T.until(() => __t.NL.st === 'notes' && __t.SR.pi === 1, 15000); const sr8w = Date.now() - sr8t, sr9 = await sr_nl();
+  check('the next pattern, part 2 of 4, is ready to play within half a second', sr9.pi === 1 && /part 2 of 4/.test(sr9.p) && sr8w < 600, sr8w + ' ms');
   for (let q = 0; q < 3; q++) { await sr_pat(); await T.until(() => __t.SR.st === 'done' || (__t.NL.st === 'notes' && __t.SR.st === 'play'), 15000); }
   const sr10 = await sr_nl(), sr10s = await page.evaluate(() => __t.srGet().les['2.1']);
   check('four patterns all right: the run passes', sr10.srst === 'done' && sr10s.pass === 1 && /notes right the first time/.test(sr10.raw), JSON.stringify([sr10, sr10s]));

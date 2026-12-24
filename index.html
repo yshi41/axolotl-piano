@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-24 09:31';</script>
+<script>window.PP_BUILD='2026-12-24 16:56';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1872,7 +1872,7 @@ function shMark(){const o=SM.o,y=o?smLay():null,nl=y?y.lines.length:0,k=y?.n||1,
    the notes learned so far, so the music is read, not remembered:
    1 Landmarks: flash cards (one note; green and a chime when right; red, with the key played drawn as a faded note,
      when wrong; the right key glows after two misses; time to answer kept). 2 Steps and skips from a landmark: short
-     patterns read at the player's pace, then played back so the ear hears what the eye read. 3 Five-finger positions:
+     patterns read at the player's pace, one straight after another (no playback pause, Yan 12/24). 3 Five-finger positions:
      C, G, and Middle C (hands split). 4 Rhythm: tap it on any key with the metronome; early / late marked. 5 Notes in time:
      the cursor never stops; wrong notes are marked. 6 Read ahead: the next bar fades in before it comes and played bars
      dim; the speed rises with each pass. 7 Hands together, then G major (F♯) and F major (B♭) key signatures.
@@ -1931,13 +1931,14 @@ function srCard(){if(PG.o!==SR.fo)return;PG.cur=SR.ci;PG.rep=SR.rep;pgDraw();SR.
 function srHit(m){if(!SR.L||SR.kind!='flash'||SR.st!='card'||m==null)return;const want=SR.cards[SR.ci];
  if(m!==want){SR.tries++;SR.rep[SR.ci]={w:'wrong',got:[m]};pgDraw();const oc=pc(m)==pc(want);if(SR.tries>=2||oc)keyOn(want,'next');return coach(oc?octMsg(m,want):R(['Not that one. Look at the note again.','Nearly! Read the note once more.']))}
  kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));const dt=(performance.now()-SR.t0)/1000;SR.rep[SR.ci]=SR.tries?{w:'right',late:1}:{w:'right'};pgDraw();sfx.good(1);
- if(!SR.tries){SR.ok++;SR.times.push(dt)}else SR.missed.push(want);SR.st='shown';const L=SR.L;
- SR.tm=setTimeout(()=>{if(SR.L!==L)return;SR.ci++;if(SR.ci<SR.cards.length)return srCard();srFlashDone()},650)}
+ if(!SR.tries){SR.ok++;SR.times.push(dt)}else SR.missed.push(want);
+ /* straight on to the next note: no wait after a right one (Yan 12/24: a pause before going on, "i hate this"); the played note stays green */
+ SR.ci++;if(SR.ci<SR.cards.length)return srCard();srFlashDone()}
 function srFlashDone(){const n=SR.cards.length,pct=Math.round(100*SR.ok/n),avg=SR.times.length?SR.times.reduce((a,b)=>a+b,0)/SR.times.length:0,L=SR.L;
  if(L.id=='P'){const S=srGet(),c=SR.ok,to=c>=11?'3.3':c>=8?'1.3':null;if(to)SRL.slice(0,SRL.findIndex(x=>x.id==to)+1).forEach(x=>S.les[x.id]=S.les[x.id]||{runs:0,pass:2,best:90,placed:1});S.placed=1;srPut(S);SR.st='done';srLit(null);pgOff();document.body.classList.remove('smv');srMark();
   return coach(`Placement check: ${c} of ${n} right the first time${avg?`, ${avg.toFixed(1)} s a note`:''}. ${to?`You can start at ${srNextL(S).id} ${srNextL(S).t}.`:'Start at the beginning: 1.1 Middle C and treble G.'} Tap Start ▶.`)}
  if(L.id=='R'){const S=srGet();SR.cards.forEach(m=>{if(!SR.missed.includes(m)&&S.miss[m]){if(--S.miss[m]<=0)delete S.miss[m]}});srPut(S);srLit(null);pgOff();document.body.classList.remove('smv');SR.st='';
-  coach(`Warm-up done: ${SR.ok} of ${n} right the first time.`);const nx=srNextL(S)||SRL.at(-1);SR.tm=setTimeout(()=>{if(SR.L===L)srLesson(nx.id)},1600);return}
+  coach(`Warm-up done: ${SR.ok} of ${n} right the first time.`);const nx=srNextL(S)||SRL.at(-1);SR.tm=setTimeout(()=>{if(SR.L===L)srLesson(nx.id)},800);return}
  srRunDone({pct,pass:pct>=90,avg,missed:SR.missed,txt:`${SR.ok} of ${n} right the first time, ${avg.toFixed(1)} s a note on average`})}
 function srReview(ms){srBegin({id:'R',u:0,t:'Warm-up: notes to look at again',kind:'flash'});coach('Warm-up: a few notes from last time.');srFlash(ms.flatMap(m=>[m,m]).sort(()=>Math.random()-.5).slice(0,Math.max(4,ms.length)))}
 function srPlace(){srBegin({id:'P',u:0,t:'Placement check',kind:'flash'});coach("Placement check: 12 notes, from easy to harder. Play each note you see; I'll find the right lesson to start with.");srFlash([60,67,53,62,59,65,55,64,72,50,69,76])}
@@ -1949,8 +1950,8 @@ function srPartDone(r){const L=SR.L,a=SR.agg;if(!L)return;
  if(r.nE!=null){const pct=Math.round(100*(L.kind=='tap'?r.on:r.ok)/Math.max(1,r.nE)),steady=!r.tempo;return srRunDone({pct,pass:pct>=90&&steady,missed:L.kind=='tap'?[]:r.missed,
   txt:L.kind=='tap'?`${r.on} of ${r.nE} notes tapped on time${r.tempo=='rush'?'; you rushed (sped up)':r.tempo=='drag'?'; you dragged (slowed down)':''}`:`${r.ok} of ${r.nE} notes right, ${r.nE-r.miss} of ${r.nE} played (you kept going)${r.tempo=='rush'?'; you rushed (sped up)':r.tempo=='drag'?'; you dragged (slowed down)':''}`})}
  a.N+=r.N;a.bad+=r.bad;a.missed.push(...r.missed);SR.pi++;const fin=SR.pi>=SR.parts,next=()=>{if(SR.L!==L)return;if(fin)return srRunDone({pct:Math.round(100*(a.N-a.bad)/a.N),pass:(a.N-a.bad)/a.N>=.9,missed:a.missed,txt:`${a.N-a.bad} of ${a.N} notes right the first time`});srPart()};
- if(L.kind=='pat'){SR.st='listen';const o=SR.o;srMark();return pbPlay(tuneEv({...o,bpm:84}),'the pattern',()=>{SR.tm=setTimeout(next,500)},350)}
- coach(r.bad?`Done! ${r.N-r.bad} of ${r.N} right the first time.`:'All right the first time!');SR.tm=setTimeout(next,1100)}
+ /* the next block comes straight away (Yan 12/24 hated the pause: patterns used to be played back first, 4-7 s, and other blocks waited 1.1 s) */
+ coach(r.bad?`Done! ${r.N-r.bad} of ${r.N} right the first time.`:'All right the first time!');SR.tm=setTimeout(next,250)}
 function srRunDone(r){const S=srGet(),L=SR.L,e=S.les[L.id]||{runs:0,pass:0,best:0},was=srDone(S,L.id);e.runs++;if(r.pass)e.pass++;e.best=Math.max(e.best,r.pct);if(r.avg&&r.pass)e.avg=+Math.min(e.avg||99,r.avg).toFixed(1);S.les[L.id]=e;
  r.missed.forEach(m=>S.miss[m]=(S.miss[m]||0)+1);const d=today();if(S.day!=d){S.streak=S.day==yday()?(S.streak||0)+1:1;S.day=d}srPut(S);
  const now=srDone(S,L.id),nx=srNextL(S),mins=(Date.now()-SR.sess)/60000;SR.st='done';srLit(null);srMark();if(r.pass)sfx.good(3);if(now&&!was)neParty();

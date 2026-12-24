@@ -88,7 +88,7 @@ Tested only with a stand-in keyboard in a test browser (test/midi.test.mjs, and 
 - **Computer keys in Free play** start at Middle C (A = C4); Z and X move them down or up an octave.
 - **Sight-reading course** (12/23, top of the Songs shelf; code `SR`, `SRL`, `sr*` in index.html): 21 short lessons in 7 units, every note inside the 32 keys (C3 to G5), and fresh music made for every run, so it is read, not remembered.
   1. Landmarks: flash cards, one note at a time. Right is a green note and a chime; wrong is a red ring with the key played drawn as a faded red note; after two misses the right key glows. Time per note is kept.
-  2. Steps and skips from a landmark: four short patterns read at the player's pace, each played back afterwards so the ear hears what the eye read.
+  2. Steps and skips from a landmark: four short patterns read at the player's pace, one straight after another (12/24: no playback or pause between them; flash cards also move on the moment a note is right).
   3. Five-finger positions: C, G, and Middle C with the hands split.
   4. Rhythm: tapped on any key with the metronome; early and late notes are marked.
   5. Notes in time: the cursor keeps going; scored on keeping going.
