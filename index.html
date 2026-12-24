@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-24 08:27';</script>
+<script>window.PP_BUILD='2026-12-24 08:32';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1907,13 +1907,16 @@ function srGen(L){const R=SRR[L.r||1],pick=a=>a[Math.floor(Math.random()*a.lengt
   if(L.lh&&st[b0]?.ms.length){st[b0].lh=[pick(L.lh)];st[b0].ld=rh.reduce((a,d)=>a+Math.abs(d),0)}}
  const all=st.flatMap(x=>[...x.ms,...x.lh]),pass=srGet().les[L.id]?.pass||0;
  return{id:'sr',k:'sr',t:`${L.id} ${L.t}`,by:'Sight reading',bpm:(L.bpm||72)+(L.kind=='ahead'?8*Math.min(4,pass):0),beats:4,st,min:Math.min(...all),max:Math.max(...all),key:L.key}}
-/* flash cards: one note at a time on the grand staff */
-function srFlash(cards){Object.assign(SR,{kind:'flash',cards,ci:0,ok:0,times:[],missed:[]});const h=SR.L.id=='P'?2:srHelp(SR.L);srLit(h<2&&SR.L.pool?SR.L.pool:null);srCard()}
-function srCard(){const m=SR.cards[SR.ci],o={id:'srcard',k:'sr',t:'',by:'',bpm:60,beats:4,st:[{ms:[m],d:4,lh:[],loud:false}],min:m,max:m};const h=SR.L.id=='P'||SR.L.id=='R'?2:srHelp(SR.L);
- pgOn(o,{names:h==0?'all':h==1?'land':'none',hint:false,ln:0,rep:{}});document.body.classList.add('smv');SR.st='card';SR.tries=0;SR.t0=performance.now();srMark()}
+/* flash cards: the whole run is up as a line of music, read left to right like a real page (Yan 12/24: "mimic reading
+   actual sheet music by showing multiple notes"). The cursor marks the note to play; played notes turn green (or keep
+   their red ring); the page moves on a line when the cursor gets to the end of one, with the next line faded below. */
+function srFlash(cards){Object.assign(SR,{kind:'flash',cards,ci:0,ok:0,times:[],missed:[],rep:{}});const h=SR.L.id=='P'?2:srHelp(SR.L);srLit(h<2&&SR.L.pool?SR.L.pool:null);
+ SR.fo={id:'srcard',k:'sr',t:'',by:'',bpm:60,beats:4,st:cards.map(m=>({ms:[m],d:1,lh:[],loud:false})),min:Math.min(...cards),max:Math.max(...cards)};
+ const hh=SR.L.id=='P'||SR.L.id=='R'?2:h;pgOn(SR.fo,{names:hh==0?'all':hh==1?'land':'none',hint:false,ln:-1,rep:SR.rep,cur:0});document.body.classList.add('smv');srCard()}
+function srCard(){if(PG.o!==SR.fo)return;PG.cur=SR.ci;PG.rep=SR.rep;pgDraw();SR.st='card';SR.tries=0;SR.t0=performance.now();srMark()}
 function srHit(m){if(!SR.L||SR.kind!='flash'||SR.st!='card'||m==null)return;const want=SR.cards[SR.ci];
- if(m!==want){SR.tries++;PG.rep={0:{w:'wrong',got:[m]}};pgDraw();const oc=pc(m)==pc(want);if(SR.tries>=2||oc)keyOn(want,'next');return coach(oc?octMsg(m,want):R(['Not that one. Look at the note again.','Nearly! Read the note once more.']))}
- kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));const dt=(performance.now()-SR.t0)/1000;PG.rep={0:{w:'right'}};pgDraw();sfx.good(1);
+ if(m!==want){SR.tries++;SR.rep[SR.ci]={w:'wrong',got:[m]};pgDraw();const oc=pc(m)==pc(want);if(SR.tries>=2||oc)keyOn(want,'next');return coach(oc?octMsg(m,want):R(['Not that one. Look at the note again.','Nearly! Read the note once more.']))}
+ kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));const dt=(performance.now()-SR.t0)/1000;SR.rep[SR.ci]=SR.tries?{w:'right',late:1}:{w:'right'};pgDraw();sfx.good(1);
  if(!SR.tries){SR.ok++;SR.times.push(dt)}else SR.missed.push(want);SR.st='shown';const L=SR.L;
  SR.tm=setTimeout(()=>{if(SR.L!==L)return;SR.ci++;if(SR.ci<SR.cards.length)return srCard();srFlashDone()},650)}
 function srFlashDone(){const n=SR.cards.length,pct=Math.round(100*SR.ok/n),avg=SR.times.length?SR.times.reduce((a,b)=>a+b,0)/SR.times.length:0,L=SR.L;
