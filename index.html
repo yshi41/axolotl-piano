@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>window.PP_BUILD='2026-12-24 08:32';</script>
+<script>window.PP_BUILD='2026-12-24 09:26';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}html{background:var(--w2);overflow:hidden}
 body{container:app/size;position:relative}
-/* an upright phone: turn the whole game a quarter turn, so it is always played sideways */
+/* (before 12/24) an upright phone turned the whole game a quarter turn; fitScreen no longer sets body.rot, the game has its own portrait layout (body.port) */
 body.rot{position:absolute;left:100vw;top:0;width:100vh;height:100vw;width:100dvh;transform-origin:0 0;transform:rotate(90deg)}
 body{background:linear-gradient(180deg,var(--w1),var(--w2));color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.bal{font-family:'Baloo 2',Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
@@ -332,7 +332,7 @@ svg.lotl .eyes{animation:blink 4.6s infinite;transform-box:fill-box;transform-or
 /* short PC window: the drum sits beside the rhythm */
 @container app (min-height:521px) and (max-height:900px) and (min-width:900px){#stage{flex-direction:row;gap:20px}#stage .note{display:none}.rh{flex:1 1 0}.rh svg{max-height:calc(100cqh - 20px)}.drum{flex:none;width:200px}}
 @container app (max-height:350px){#ans{gap:3px 6px!important}#ans .btn{min-height:35px!important;font-size:15px}}
-/* ---- phone, always sideways ---- */
+/* ---- phone held sideways (a phone held upright gets body.port, below) ---- */
 @container app (max-height:520px){
  #bt{font-size:clamp(16px,2.5cqw,20px);line-height:1.25;text-wrap:balance}#coach{width:64px}.bub{border-radius:18px}
  #bb .btn,#ans .btn,.pbar .btn.sm{min-height:40px}#ans #again{grid-column:1/-1}#kb{height:clamp(90px,30cqh,130px)}
@@ -512,6 +512,7 @@ body.nlnav #fpsvg .it{cursor:pointer}body.nlk #fpsvg .rpt{font-size:16px}body.nl
 .sg button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:2px solid var(--cy);background:transparent;color:var(--ink);font-weight:800;font-size:15px}
 .sg .lvs{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}.sg .lvs button{min-height:28px;padding:0 10px;font-size:13px;border-color:var(--line);color:var(--soft)}.sg .lvs button.on{background:#ffe14d;border-color:#ffe14d;color:#1a1030}
 .sg{flex-wrap:wrap;align-items:flex-start}.sg>div{flex:1 1 100%}.sg .lvs{flex-direction:row}
+body.port.fp #kb{height:170px}body.port.fp .btn{min-height:34px!important;padding:3px 12px!important;font-size:14px!important}body.port.fp .tsl{min-height:34px!important}
 #offl{position:fixed;left:10px;bottom:10px;z-index:40;padding:4px 12px;border-radius:999px;background:rgba(10,8,40,.8);border:1.5px solid #8ff3ff;color:#8ff3ff;font:800 13px 'Baloo 2',sans-serif}#offl.ok{border-color:#7dff9b;color:#7dff9b}
 .nwt{display:inline-block;vertical-align:2px;margin-left:4px;padding:0 8px;border-radius:999px;background:#ff4fd8;color:#fff;font:800 12px 'Baloo 2',sans-serif}
 .kfit .kz{display:inline!important;font:inherit!important;font-weight:800!important;margin:0 6px 0 0!important;padding:0!important}.kfit .kz.no{opacity:.45;text-decoration:line-through}
@@ -1135,12 +1136,15 @@ $('#vbtn').onclick=()=>{VO=!VO;try{localStorage.setItem('apond.voice',VO?'on':'o
 /* ---------- helpers ---------- */
 const ROT=()=>document.body.classList.contains('rot');
 /* typing a name opens the phone's keyboard, which shrinks the window: leave the layout alone until it closes */
-function fitScreen(){if(document.activeElement?.tagName=='INPUT')return;document.body.classList.toggle('rot',matchMedia('(pointer:coarse)').matches&&innerWidth<=520&&innerHeight>innerWidth)}
+/* portrait (Yan 12/24): the game is laid out for a phone held upright too, so it is never turned sideways any more.
+   body.port marks a tall, narrow screen for the portrait layout below. */
+function fitScreen(){if(document.activeElement?.tagName=='INPUT')return;document.body.classList.remove('rot');const was=document.body.classList.contains('port');document.body.classList.toggle('port',innerHeight>innerWidth*1.15&&innerWidth<=760);
+ if(was!==document.body.classList.contains('port'))setTimeout(()=>{try{if(PG.o)pgDraw()}catch{}},50)}
 fitScreen();addEventListener('resize',fitScreen);
-/* full screen: hides the Claude app's bars; on Android it also locks the phone sideways */
+/* full screen: hides the browser bars; the phone can be held either way */
 const FSE=document.documentElement,fsOK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 function fsSync(){const on=fsOn();for(const b of $$('.fsb')){b.hidden=!fsOK;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Leave full screen':'Full screen');const t=b.querySelector('.t');if(t)t.textContent=on?'Leave full screen':'Full screen'}}
-async function fsToggle(){try{if(fsOn())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{await(FSE.requestFullscreen||FSE.webkitRequestFullscreen).call(FSE,{navigationUI:'hide'});try{await screen.orientation?.lock?.('landscape')}catch{}}}catch{toast("This screen can't go full screen here.")}}
+async function fsToggle(){try{if(fsOn())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{await(FSE.requestFullscreen||FSE.webkitRequestFullscreen).call(FSE,{navigationUI:'hide'});}}catch{toast("This screen can't go full screen here.")}}
 $$('.fsb').forEach(b=>b.addEventListener('click',fsToggle));for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{fsSync();fitScreen()});fsSync();document.addEventListener('focusout',()=>setTimeout(fitScreen,300));
 
 let TM=[];const later=(f,ms)=>{if(MUTE)return;const id=setTimeout(()=>{TM=TM.filter(x=>x!==id);f()},ms);TM.push(id);return id};const clearT=()=>{TM.forEach(clearTimeout);TM=[];hush();stopV()};
@@ -1582,14 +1586,16 @@ function fingers(its){const run=(list,get,set)=>{let i=0;while(i<list.length){le
  run(its.filter(i=>i.ms.length),i=>i.ms.at(-1),(i,lo)=>{i.f={};if(i.ms.length>1){const F=i.ms.length==2?[1,5]:i.ms.length==3?[1,3,5]:[1,2,3,5];i.ms.forEach((m,q)=>i.f[m]=F[q]??5)}else i.f[i.ms[0]]=Math.min(5,dia(i.ms[0])-lo+1)});
  run(its.filter(i=>i.lh.length==1),i=>i.lh[0],(i,lo,hi)=>{i.fl={[i.lh[0]]:Math.min(5,hi-dia(i.lh[0])+1)}});
  its.filter(i=>i.lh.length>1).forEach(i=>{const F=i.lh.length==2?[5,1]:[5,3,1];i.fl={};i.lh.forEach((m,q)=>i.fl[m]=F[q]??1)})}
-function pgPrep(o){if(o.pg)return o.pg;const B=o.beats||4,up=o.up||0,its=[];let t=0;
+/* page width in staff units: narrower on a phone held upright, so the music is drawn bigger (fewer bars a line) */
+const PGW=()=>document.body.classList.contains('port')?420:FPW;
+function pgPrep(o){if(o.pg&&o.pg.pw===PGW())return o.pg;const B=o.beats||4,up=o.up||0,its=[];let t=0;
  o.st.forEach((x,k)=>{its.push({k,b:t,d:x.d,ms:[...x.ms].sort((a,b)=>a-b),lh:x.lh||[],acc:x.loud,tr:x.tr,dy:x.dy,hp:x.hp,he:x.he});t+=x.d});fingers(its);
- const notes=its.filter(i=>i.ms.length),minD=Math.min(...notes.map(i=>i.d)),W=FPW-PGX-16;let bpl=B>=4?2:B>=3?3:4,la=B;
+ const notes=its.filter(i=>i.ms.length),minD=Math.min(...notes.map(i=>i.d)),W=PGW()-PGX-16;let bpl=B>=4?2:B>=3?3:4,la=B;
  const fit=()=>W/(bpl*B+la)*minD;while(bpl>1&&fit()<24)bpl--;if(fit()<24)la=Math.max(1,B/2);
  const lines=[];let s=0;while(s<t-1e-6){const e=s==0?up+bpl*B:s+bpl*B;lines.push([s,Math.min(e,t)]);s=e}
  let y0=60,y1=196;its.forEach(i=>[...i.ms,...i.lh].forEach(m=>{const y=ny(m);y0=Math.min(y0,y);y1=Math.max(y1,y)}));const marks=its.some(i=>i.acc||i.tr),dyn=its.some(i=>i.dy||i.hp);
  const starts=new Set(its.map(i=>+i.b.toFixed(3)));starts.add(+t.toFixed(3));
- return o.pg={B,up,its,len:t,bpl,la,lines,ts:o.ts||`${B}/4`,y0,y1,marks,dyn,starts,key:o.key}}
+ return o.pg={pw:PGW(),B,up,its,len:t,bpl,la,lines,ts:o.ts||`${B}/4`,y0,y1,marks,dyn,starts,key:o.key}}
 /* spelling in a key: G major's F♯ and F major's B♭ are in the key signature (B♭ sits on the B line); other black keys are sharps */
 const spD=(m,k)=>k=='F'&&pc(m)==10?dia(m)+1:dia(m),spA=(m,k)=>!isB(m)||(k=='G'&&pc(m)==6)||(k=='F'&&pc(m)==10)?'':'♯',spN=(m,k)=>k=='F'&&pc(m)==10?'B♭':letter(m)+(isB(m)?'♯':'');
 function pgOn(o,opt){if(!SR.L&&FP.kn!=88&&(o.min<FP.lo||o.max>kHi())){FP.lo=Math.max(21,Math.min(109-FP.kn,o.min-pc(o.min)));fpKeys()}
@@ -1600,7 +1606,7 @@ function pgTime(ks,bpm,t,b0){const spb=60/bpm;PG.tl={t0:t-b0*spb,spb,ks};if(PG.o
 const pgName=m=>FP.lab&&(PG.names=='all'||(PG.names=='land'&&LAND.has(m)));
 function pgDraw(){if(SM.o&&PG.o===SM.o)return smDraw();if(NL.o&&PG.o===NL.o)return nlDraw();fpRestore();const g=$('#fpn'),sv=$('#fpsvg');if(!g||!PG.o)return;const P_=pgPrep(PG.o),its=P_.its,tl=PG.tl,now=tl&&AC?(AC.currentTime-tl.t0)/tl.spb:null;
  const at=now!=null?Math.max(0,now):PG.cur>=0?its[PG.cur].b:0;let L=PG.ln>=0?Math.min(PG.ln,P_.lines.length-1):P_.lines.findIndex(([a,b])=>at<b-1e-6);if(L<0)L=P_.lines.length-1;
- const [a,b]=P_.lines[L];PG.line=L;g.innerHTML=pgSys(P_,a,b,FPW,L<P_.lines.length-1?P_.la:0,P_.la,now);g.style.transform='';const [vy0,vy1]=pgV(P_);sv.setAttribute('viewBox',`0 ${vy0} ${FPW} ${vy1-vy0}`)}
+ const [a,b]=P_.lines[L];PG.line=L;g.innerHTML=pgSys(P_,a,b,PGW(),L<P_.lines.length-1?P_.la:0,P_.la,now);g.style.transform='';const [vy0,vy1]=pgV(P_);sv.setAttribute('viewBox',`0 ${vy0} ${PGW()} ${vy1-vy0}`)}
 /* how far above and below the staff this song's page reaches */
 const pgV=P_=>[P_.y0-34-(FP.fing?26:0)-(P_.marks?18:0)-(PG.rep?(NL.o&&PG.o===NL.o?28:40):0),P_.y1+20+(FP.fing?26:0)+(P_.dyn?22:0)];
 /* one line of music (beats a to b) W wide: la beats of the next line shown faded at the end, sp beats of room kept for them */
@@ -1836,7 +1842,7 @@ function smBreak(P_,W){const B=P_.B,ds=P_.its.filter(i=>i.ms.length||i.lh.length
 /* S is the mode's state (Sheet music or Learn): S.o the song, S.L the line at the top, S.lay the lines for this width.
    nmax: the most lines on the page (Learn: -1, two lines when they fit at a readable size, else one) */
 function pageLay(S,nmax){const P_=pgPrep(S.o),r=$('.stf.fpst')?.getBoundingClientRect(),bw=Math.max(240,(r?.width||FPW)-16),bh=Math.max(80,(r?.height||200)-16);
- const [v0,v1]=pgV(P_),h=v1-v0,n=nmax<0?(bh/(2*h)>=.5?2:1):Math.max(1,Math.min(nmax,Math.floor(bh/(h*.85)))),sc=Math.min(1.1,bh/(n*h)),W=Math.round(Math.max(FPW,bw/sc));
+ const [v0,v1]=pgV(P_),h=v1-v0,n=nmax<0?(bh/(2*h)>=.5?2:1):Math.max(document.body.classList.contains('port')?2:1,Math.min(nmax,Math.floor(bh/(h*.85)))),sc=Math.min(1.1,bh/(n*h)),W=Math.round(Math.max(document.body.classList.contains('port')?300:FPW,bw/sc));
  if(S.lay?.W!==W){const a0=S.lay?S.lay.lines[S.L]?.[0]??0:0,lines=smBreak(P_,W);S.L=Math.max(0,lines.findIndex(([a,b])=>a0<b-1e-6));S.lay={W,lines}}
  return Object.assign(S.lay,{n,v0,h})}
 const smLay=()=>pageLay(SM,4);

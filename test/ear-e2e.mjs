@@ -755,6 +755,17 @@ async function phone(browser, url) {
   for (const m of [48, 52, 55, 60, 64, 67, 72, 76, 79]) { const b = await page.locator(`#kb [data-m="${m}"]`).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.85); await sleep(160); }
   await sleep(400); await T.shot('phone-free');
   check('phone: free play shows 32 keys, the staff and its buttons on screen', await page.evaluate(() => document.querySelectorAll('#kb [data-m]').length === 32) && await fits('#fpsvg') && await fits('#fped') && await fits('#kb [data-m="79"]'));
+  /* the phone turned upright (Yan 12/24): no "turn your phone" cover, the music drawn on a narrower page, everything on screen */
+  await page.setViewportSize({ width: 412, height: 915 }); await sleep(500); await T.shot('phone-portrait-free');
+  const pt = await page.evaluate(() => ({ port: document.body.classList.contains('port'), rot: document.body.classList.contains('rot'), vb: document.querySelector('#fpsvg')?.getAttribute('viewBox'), sw: document.documentElement.scrollWidth, w: innerWidth }));
+  check('phone upright: portrait layout, no turn-the-phone cover, no sideways scrolling', pt.port && !pt.rot && pt.sw <= pt.w + 1, JSON.stringify(pt));
+  check('phone upright: the staff, the song button and the keys are on screen', await fits('#fpsvg') && await fits('#fsong') && await fits('#kb'));
+  await page.evaluate(() => __t.srLesson('1.1')); await sleep(900); await T.shot('phone-portrait-sight');
+  const ps = await page.evaluate(() => ({ pw: __t.PG.o?.pg?.pw, vb: document.querySelector('#fpsvg').getAttribute('viewBox').split(' ')[2], its: document.querySelectorAll('#fpsvg .it').length }));
+  check('phone upright: sight reading draws a narrower page, several notes in a row', ps.pw === 420 && ps.vb === '420' && ps.its >= 4, JSON.stringify(ps));
+  check('phone upright: the staff and keys fit', await fits('#fpsvg') && await fits('#kb'));
+  await page.setViewportSize({ width: 740, height: 360 }); await sleep(400);
+  check('phone back on its side: landscape layout again, full-width page', await page.evaluate(() => !document.body.classList.contains('port') && __t.PG.o?.pg?.pw > 420), await page.evaluate(() => String(__t.PG.o?.pg?.pw)));
   check('phone: no script errors', T.errs.length === 0, T.errs.slice(0, 4).join(' | '));
   await T.ctx.close();
 }

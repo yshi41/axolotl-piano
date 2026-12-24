@@ -22,7 +22,7 @@ The game is one page, `index.html`, plus two helper files it loads if they are t
 | `test/` | Tests (below) |
 | `sw.js` | The offline worker: keeps the game, its recordings and fonts on the device (below) |
 | `tools/stamp.mjs` | Marks a new version so open devices pick it up, and writes the offline worker's file list |
-| `manifest.webmanifest`, `icon*.png`, `icon.svg` | So the game can sit on a phone's home screen, full screen |
+| `manifest.webmanifest`, `icon*.png`, `icon.svg` | So the game can sit on a phone's home screen, full screen, held either way up |
 
 ## Playing on a real piano
 
@@ -142,6 +142,10 @@ All of it is in `ear.js`, written by hand, no libraries and nothing to download.
 6. **What the game is waiting for.** The game tells the ear which keys would be right. Those are reported at once (about 50 ms after the strike from Middle C up). Any other key could only be a wrong answer, so it waits for the second look.
 
 What it does not do: chords, and pianos more than about a key away from standard pitch without the sound check.
+
+## Phones held upright
+
+The game plays with the phone held either way (12/24). It used to turn itself sideways on an upright phone; now a tall, narrow screen gets its own layout: the buttons wrap, the keyboard is a little shorter, and sheet music, Learn and sight reading draw the music on a narrower page, so the notes stay big (fewer bars a line, more lines). Turning the phone redraws the music for the new shape. The home-screen app is no longer locked to landscape, and full screen no longer locks it either.
 
 ## Playing offline
 
