@@ -53,7 +53,7 @@ await page.evaluate(() => { localStorage.setItem('apond.sound', 'piano'); });
 const snd = await page.evaluate(async () => { const r = await fetch('piano/C4.mp3').catch(() => null); const v = await fetch('voice/index.json').catch(() => null); return { piano: r?.ok && (await r.arrayBuffer()).byteLength > 1000, voice: v?.ok }; });
 check('offline: the grand piano and voice recordings are there', snd.piano && snd.voice, JSON.stringify(snd));
 await page.click('#fsong'); await sleep(300);
-await page.click('#spb [data-a="listen"][data-id="rocky"]'); await sleep(1500);
+await page.click('#spb .sgn[data-id="rocky"]'); await page.click('#spb [data-a="listen"][data-id="rocky"]'); await sleep(1500);
 check('offline: a song from the shelf plays', await page.evaluate(() => /Stop song/.test(document.querySelector('#fsong').textContent)));
 await page.click('#fsong'); await sleep(200);
 check('offline: no script errors', !errs.length, errs.join(' | '));
