@@ -66,7 +66,7 @@ Tested only with a stand-in keyboard in a test browser (test/midi.test.mjs, and 
 - Everything played runs along a large grand staff, newest on the right; notes from middle C up are on the treble staff. Note heads are solid white with no letters (14.3, Yan: "Make the notes on the scales cleaner and easier to read and see. Don't add a ton of extraneous stuff"); **⚙ More → Letters** puts each letter inside its note head, in Free play and every lesson. The note to play next is pink, held notes yellow, right notes green, wrong ones a red ring.
 - Each note rises out of its key as a glowing bar in the letter's own colour (C red, round the colour wheel to B), with the note's name inside. The bar grows while the key is held and floats away when it is let go. Notes on the staff are drawn solid and crisp, without glow. Every key throws sparks and a ring of light, harder when played harder on a USB keyboard. A named chord flares and chimes softly two octaves up. The notes ring in a small hall. A combo counter runs while the notes keep coming, and every 50 notes brings a sparkle run and fireworks. With "reduce motion" switched on in the device, the sparks and fireworks stay off.
 
-- **The buttons** (14.2, Yan: "make the interface make a little bit more sense"): **♫ Songs**, **📖 Lessons**, **● Record**, **Sustain**, the Speed button, **Metronome** and **⚙ More**. More opens the ones used less often: Hide letters, Fingering, Piano sound and the keys button (32/44/49/88). While a song or lesson runs, Songs reads **■ Stop song** and stops it.
+- **The buttons** (14.2, Yan: "make the interface make a little bit more sense"): **♫ Songs**, **📖 Lessons**, **● Record**, **Sustain**, the Speed button, **Metronome** and **⚙ More**. More opens the ones used less often: Hide letters, Fingering, Piano sound and the keys button (32/44/49/88). While a song or lesson runs, Songs reads **■ Stop song**: it stops it and opens the menu it came from (15.4).
 - **📖 Lessons** (14.2): both courses, Sight reading (with Cascade, Weak notes and the placement check) and Rhythm, moved here from the Songs shelf. The main menu's Sight reading and Rhythm buttons open one course each.
 - **Record**: press Record, play, press Stop recording. The song is kept on this device for that player (up to 24 songs; they do not go to the save service). **Songs → My recordings** plays them back or deletes them.
 - **Songs** (14.2, Yan: "a lot of stuff that doesn't belong in that menu") holds songs only: a tab for each group (First songs, Holiday, Fun, Pop, Folk, Classical) and **My recordings**. Each song is one line (its name, who wrote it, stars, New, and a warning if it needs more keys than the piano on the screen shows); tapping it opens its choices: its versions, Listen, Learn, Recital, Sheet music, its speed and which keyboards it fits. The notes on how Learn, Recital and Sheet music work are behind **?**. The open tab is kept while the game is open (`SPK`, `SPO`, `SPH`). Before 14.2 the shelf showed both courses and every song with all its buttons at once. A song's choices: each with **Listen** (it plays itself on the keys), **Play along** (the next key glows and waits; the right letter in any octave counts; where a step has several keys, each of its letters must be played) and **Learn** (below).
@@ -106,7 +106,7 @@ Tested only with a stand-in keyboard in a test browser (test/midi.test.mjs, and 
   - **Points**: 10 for a bubble read at the sand up to 30 for one read the moment it shows; ×2 from 10 in a row, ×3 from 20, ×4 from 30. About 1 bubble in 20 (after the first 10) is **golden**, ×3. Every 10 in a row gets a banner and a little tune.
   - **The pond comes alive** with right notes (+1 each; a miss or wrong key takes 2 or 3 away, never below dark): fireflies at 5, flowers on the lily pads at 12, fish at 20, light through the water at 30, sparkling bubbles at 45.
   - **Pond friends**: a snail after 20 bubbles popped (counted across sessions), then a fish, frog, turtle and so on every 50 more (12 in all). They stay in that player's pond for good.
-  - **Rounds of 30 bubbles**: then a card with the score ("New best!" when it is), 1 to 3 stars (9 in 10 right gives 3, 3 in 4 gives 2), best streak, and how many bubbles to the next friend. **Play again** or any key (after 1.5 s, so a child at a real piano never has to touch the screen) starts the next round; Done stops. The HUD shows the score, the streak, bubble x/30 and the best score.
+  - **Rounds of 30 bubbles**: then a card with the score ("New best!" when it is), 1 to 3 stars (9 in 10 right gives 3, 3 in 4 gives 2), best streak, and how many bubbles to the next friend. **Play again** or any key (after 1.5 s, so a child at a real piano never has to touch the screen) starts the next round; Pick another goes back to the menu. The HUD shows the score, the streak, bubble x/30 and the best score.
   - A quiet "Get ready…" of 2.4 s first; no lives and no game over. With reduced motion the bubbles do not wobble or bloop and pops send no droplets.
   - The pace rules are 14.0's, counted per bubble:
   - Starts at **20 notes a minute**; never below **14** or above **72**.
@@ -141,6 +141,32 @@ Learn goes part by part (a part ends at a rest or a long note, three to eight no
 4. **On your own**: a key glows only after a wrong note or a 4.5 s pause.
 
 Then the whole song by itself, still untimed (no help 3 stars, a little 2, more 1), and finally **in time**: the whole song with the beat, scored on keeping going rather than on every note (♪ on the shelf at 70% or better). **Hear it** plays the current part again.
+
+## How every mode ends
+
+**The rule (15.4).** Yan, 12/25: "a lot of the Modes go to free play once they finish. There's no reason for it to go to the free play when they're done … This is really bad game design. Please fix this and don't do the same kind of mistake again. Finishing one block should progress to the next block, not completely change the mode."
+
+- **Finished or passed**: a short result, then the next block, lesson or round of the same mode starts by itself. After the last one the card says the course is finished and offers to repeat it or pick another in the same mode.
+- **Not passed**: the same block again, by itself.
+- **After a song**: the next song or this one again; the player chooses. The next song is the next one on the same tab, in the same version (Easy, Medium, Hard).
+- **Stopped**: back to the menu the mode was opened from. A course menu opened from the map closes to the map.
+- **Free play shows only when the player picked Free play on the map.**
+
+| Mode | Finished or passed | Not passed | Stopped |
+|---|---|---|---|
+| Cascade | next round after 4.5 s, a good one with a new note; with every note known, "Cascade finished" once, then rounds for as long as wanted | another round, same notes | its menu |
+| Sight-reading and rhythm lessons | second run, then the next lesson | same lesson | its menu |
+| Weak notes | another round until none are weak | another round | its menu |
+| Placement check, warm-up | the lesson that follows | – | its menu |
+| Learn | notes, then the tempo, then next song or again | the same step | Songs |
+| Listen, Recital, Sheet music (last note of the last page), Play along, Cascading learn | next song or again ("again" first after a Recital under 80%) | – | Songs |
+| My recordings | next recording or again | – | Songs |
+| Today's drill | next drill | same drill | the menu it came from (Test tools or Lessons) |
+| Pond levels | next level after 8 s; after the last, again or the map | levels have no fail: every finish earns a star | the map |
+
+The card counts down 4.5 s, or 8 s where there are marks on the music to look at; it waits while a dialog is open or the page is hidden. Its main button (or Middle C) goes on at once.
+
+**In the code** it is all in one place, above `songsBtn`: `modeEnd` (the card), `songEnd` (after a song), `modeStop` (stopped), `modeMenu` (the menu it came from). `modeWatch` runs at every start and stop: a mode that ends without a card is sent to its menu, so a new mode can't fall into Free play. **A new mode must** be added to `modeOn` and `modeStopAll`, call `songBtn()` when it starts and stops, end with `modeEnd` or `songEnd`, and get its endings in `test/modes-e2e.mjs`, which fails if a mode in `modeOn` is not covered or if Free play shows for even two frames.
 
 ## The neon look
 
@@ -194,6 +220,7 @@ node test/ear-real.test.mjs      the ear on those real recordings
 node --test test/midi.test.mjs   the USB keyboard layer with stand-in keyboards
 node --test test/worker.test.mjs the save service and its merge rules
 node test/ear-e2e.mjs            the whole game in a real browser, answered by "playing" into a virtual room
+node test/modes-e2e.mjs          ends every mode in every way; fails if Free play shows
 node test/offline-e2e.mjs        the game opened online, then the server shut down: it must load and play; then a new version is picked up
 ```
 
@@ -247,6 +274,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 15.1 | 12/25 | Microphone listening switched off (code kept); the panel button is now USB keyboard; microphone checks only in the `mic` test run |
 | 15.2 | 12/25 | Cascade progression: starts on C D E (players saved on Middle C move up), a new note when 11 of the last 12 are right and 16 bubbles since the last (about one or two a round reading well), no note more than twice in a row; rounds flow on by themselves after 4.5 s, a good round brings the next note; version shown small in the top corner of every screen |
 | 15.3 | 12/25 | Piano keys work the menus (dialogs, the Cascade round card, results, map, player list): Middle C = OK, the B below = back, D / E move the highlight; ignored within 0.6 s of a played note or of the menu appearing; shown in small print |
+| 15.4 | 12/25 | No mode ends in Free play: a short result, then the next block, lesson, round or level by itself (the same one if not passed); after a song, the next or again; Stop goes back to the menu it was opened from; one shared place in the code and a test that ends every mode |
 
 ## Publishing
 

@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='15.3';</script>
-<script>window.PP_BUILD='2026-12-25 17:30';</script>
+window.PP_VERSION='15.4';</script>
+<script>window.PP_BUILD='2026-12-25 17:59';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -464,7 +464,7 @@ body.csm #fpsvg{visibility:hidden}
 #cssv .csw{font:800 24px 'Baloo 2',sans-serif;fill:#ffe14d;text-anchor:middle;stroke:#0b071f;stroke-width:4;paint-order:stroke}
 #csaxo .axb{animation:csbob 2.4s ease-in-out infinite}@keyframes csbob{50%{transform:translateY(-5px)}}
 #cshud{position:absolute;top:4px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 22px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45);pointer-events:none}
-.kfocus{outline:3px solid #ffe14d!important;outline-offset:3px}.mkh{font-size:12px;opacity:.7;margin:8px 0 0;text-align:center}#csend .mkh{margin:2px 0 0}@media (max-height:500px){#csend .mkh{display:none}}#vtag{position:fixed;top:1px;right:6px;z-index:60;font:700 10px/1.2 'Baloo 2',sans-serif;color:#9fe8ff;opacity:.6;pointer-events:none}body.csm .fwp{display:none}body.csm #ans>:not(#fsong){display:none!important}
+.kfocus{outline:3px solid #ffe14d!important;outline-offset:3px}.mkh{font-size:12px;opacity:.7;margin:8px 0 0;text-align:center}#csend .mkh{margin:2px 0 0}@media (max-height:500px){#csend .mkh,#mend .mkh{display:none}}#vtag{position:fixed;top:1px;right:6px;z-index:60;font:700 10px/1.2 'Baloo 2',sans-serif;color:#9fe8ff;opacity:.6;pointer-events:none}body.csm .fwp{display:none}body.csm #ans>:not(#fsong){display:none!important}
 @container app (max-height:520px){body.csm #ans{position:absolute;top:4px;right:8px;z-index:9;width:auto}#cshud{font-size:17px}#cstop,#csstreak{font-size:14px}}#cshud b{font-weight:800}#csstreak{color:#ffe14d;font-style:normal;font-size:18px}#cstop{font-size:16px;opacity:.85}
 #csend{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#fff;background:rgba(6,14,36,.66);border-radius:22px;font-family:'Baloo 2',sans-serif;animation:csin .4s ease-out}
 #csend b{font-size:clamp(22px,5vmin,34px);line-height:1.1}#csend .cse-s{font:800 clamp(36px,9vmin,64px)/1 'Baloo 2',sans-serif;color:#ffe14d}#csend .cse-nb{color:#ff8ae6;font-weight:800;font-size:22px;line-height:1.1}
@@ -532,6 +532,13 @@ body.fp.pg.smv .stf.fpst svg{position:absolute;left:8px;top:8px;width:calc(100% 
 .tsl{display:inline-flex;align-items:center;gap:10px;padding:0 14px;min-height:44px;border:3px solid var(--cy);border-radius:999px;background:rgba(21,14,60,.84);box-shadow:0 0 14px rgba(46,242,255,.35);font:800 16px 'Baloo 2',sans-serif;color:#ffe14d;white-space:nowrap}
 #ftempo{min-width:8.6em;color:#ffe14d}#fmorep:not([hidden]){display:contents}#fmore[aria-expanded="true"]{background:rgba(46,242,255,.18)}@container app (max-height:520px){body.fp:not(.smv) #ans:has(#fmorep:not([hidden])){grid-template-columns:repeat(3,auto)}}
 body.csm #ftempo{display:none}
+/* the result card every mode ends on (modeEnd): over the whole staff, or a strip along its foot (.strip) when the marked music stays up */
+.stf.fpst{position:relative}#mend{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 14px;text-align:center;color:#fff;background:#0a1230;border-radius:22px;font-family:'Baloo 2',sans-serif;overflow:auto}
+#mend b{font-size:clamp(20px,4.6vmin,32px);line-height:1.1}#mend p{margin:0;font-size:16px;line-height:1.3;max-width:60ch}#mend .mdb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#mend.strip{inset:auto 6px 6px;padding:6px 12px;gap:3px;border:2px solid var(--cy);background:rgba(10,18,48,.95)}#mend.strip b{font-size:20px}#mend.strip p{font-size:15px}
+.mdt{display:block;font-size:14px;opacity:.85}.mdt i{display:block;height:4px;width:120px;margin:3px auto 0;border-radius:2px;background:#ffe14d;transform-origin:left}
+body.mdfull #ans>:not(#fsong){display:none!important}body.mdfull .fptop{visibility:hidden}
+@container app (max-height:520px){#mend{gap:3px}#mend p{font-size:14px}#mend .btn{min-height:0;padding:6px 12px;font-size:15px}}
 #tpop{position:fixed;z-index:60;top:50%;left:50%;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 16px;border:3px solid var(--cy);border-radius:22px;background:rgba(21,14,60,.97);box-shadow:0 0 28px rgba(46,242,255,.5);height:min(92vh,480px);font:800 15px 'Baloo 2',sans-serif;color:#ffe14d}
 #tpop[hidden]{display:none}#tpop .tpv{font-size:20px;white-space:nowrap;line-height:1.1}#tpop .btn{min-height:40px;font-size:15px;padding:0 14px}#tpop .pm{width:110px;min-height:44px;font-size:28px;line-height:1;padding:0}
 #tpop .tpm{display:flex;flex:1 1 0;min-height:60px;gap:6px;align-items:stretch}#tpop .tpn{position:relative;width:96px}
@@ -1069,22 +1076,22 @@ addEventListener('blur',()=>{if(!G?.free)return;[...FP.held].forEach(fpUp);fpPed
    microphone heard. x: {when: on the sound clock, own: the instrument sounds by itself, conf, sure, game, pair} */
 /* 15.3 (Yan: "Allow the keyboard to be used to input into the menu, for example middle C would be ok/next. another key can be
    cancel or go back to menu"): while a menu, card or results screen is up (a dialog such as Songs or Lessons, the Cascade
-   round card, the results after a level, the map, the player list), Middle C is OK (the highlighted button, else the main
+   round card, the card at the end of any other mode, the results after a level, the map, the player list), Middle C is OK (the highlighted button, else the main
    one), the B just below it is back or cancel, and D and E move the highlight back and on. From a USB keyboard or the keys
    on the screen. Never during play or Free play (with no menu up), and a key within 0.6 s of a played note or of the menu
    appearing is ignored, so the last note of a round never presses a button. The input panel (#ip) keeps its own keys. */
 let MK={c:null,at:0},LASTPLAY=0;
 function mkBox(){const ds=[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!='ip');if(ds.length)return ds.at(-1);
- if(CS.on&&CS.end)return $('#csend');if(SCREEN=='res')return $('#resc');if(SCREEN=='map')return $('#s-map');if(SCREEN=='prof')return $('#s-prof');return null}
+ if(MD.card?.el.id=='mend')return MD.card.el;if(CS.on&&CS.end)return $('#csend');if(SCREEN=='res')return $('#resc');if(SCREEN=='map')return $('#s-map');if(SCREEN=='prof')return $('#s-prof');return null}
 const mkBtns=c=>[...c.querySelectorAll('button,.pad,.pc')].filter(b=>!b.disabled&&!b.hidden&&b.offsetParent!==null&&!b.classList.contains('lock')&&!b.classList.contains('mkh'));
 function mkKey(m){if(![59,60,62,64].includes(m))return false;const c=mkBox();if(!c)return false;const now=performance.now();if(now-LASTPLAY<600||now-MK.at<600||c!==MK.c)return true;
  const bs=mkBtns(c),i=bs.findIndex(b=>b.classList.contains('kfocus')),hi=j=>{const l=mkBtns(c);l.forEach(b=>b.classList.remove('kfocus'));const b=l[(j+l.length)%l.length];if(!b)return;b.classList.add('kfocus');b.focus({preventScroll:true});b.scrollIntoView({block:'nearest',inline:'nearest'})};
  if(m==62){hi(i<0?bs.length-1:i-1);return true}if(m==64){hi(i<0?0:i+1);return true}
- if(m==60){const d=i>=0?bs[i]:['[data-a="again"]','#rnext','#ragain','.pad.cur'].map(q=>c.querySelector(q)).find(b=>b&&b.offsetParent!==null);
+ if(m==60){const d=i>=0?bs[i]:['.mdgo','[data-a="again"]','#rnext','#ragain','.pad.cur'].map(q=>c.querySelector(q)).find(b=>b&&b.offsetParent!==null);
   if(!d){hi(0);return true}d.classList.remove('kfocus');d.click();if(c.tagName=='DIALOG'&&i>=0)setTimeout(()=>{if(c.open&&mkBox()===c)hi(i)},60);return true}
  const back=['[data-a="done"]','#rmap','#spx','#tpx'].map(q=>c.querySelector(q)).find(Boolean);if(back)back.click();else if(c.tagName=='DIALOG')c.close();return true}
 setInterval(()=>{const c=mkBox();if(c!==MK.c){MK.c=c;MK.at=performance.now()}
- if(c&&(c.tagName=='DIALOG'||c.id=='csend'||c.id=='resc')&&!c.querySelector('.mkh')){const h=document.createElement('p');h.className='mkh';h.textContent='Piano keys: Middle C = OK · B = back · D / E = move';c.append(h)}},150);
+ if(c&&(c.tagName=='DIALOG'||c.id=='csend'||c.id=='resc'||c.id=='mend'&&!c.classList.contains('strip'))&&!c.querySelector('.mkh')){const h=document.createElement('p');h.className='mkh';h.textContent='Piano keys: Middle C = OK · B = back · D / E = move';c.append(h)}},150);
 function press(m,src,x){if(mkKey(m))return;if(SCREEN!='play'||!G)return;LASTPLAY=performance.now();if(G.free)return fpDown(m,src,x||{});neTap(m);if(G.L?.mode=='rhythm'&&G.phase=='play'){MODES.rhythm.tap(src,x);return}
  const live=!G.free&&G.phase=='play'&&!G.lock&&!!MODES[G.L.mode].key;let near=0;
  if(src&&live&&!wants(m)){if(x.pair!=null&&wants(x.pair))m=x.pair;      /* two neighbours struck together: either may be the answer */
@@ -1345,9 +1352,9 @@ function finish(){const L=G.L,prev=P.lv[L.id]?.stars||0,stars=G.mis<=1?3:G.mis<=
  ${after>before?`<div class="ban p">${before==0?`Your egg hatched! Say hi to ${esc(P.name)}!`:`${esc(P.name)} grew into a ${STAGES[after].n}!`}</div>`:''}
  ${badge?`<div class="ban">New badge: ${badge}!</div>`:''}
  <div class="gain"><span>+${xp} XP</span><span style="display:inline-flex;align-items:center;gap:4px">+${sh} ${shellSVG.replace('<svg','<svg style="width:20px;height:20px"')} shells</span></div>
- <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px">${L.song?'<button class="btn alt" id="rsong">Hear the whole song</button>':''}<button class="btn alt" id="ragain">Play again</button>${i+1<LV.length?'<button class="btn" id="rnext">Next level</button>':''}<button class="btn alt" id="rmap">Map</button></div>`;
- show('res');sfx.fan();const ss=$$('.big-stars span');for(let k=0;k<stars;k++)setTimeout(()=>{ss[k]?.classList.add('on');if(SCREEN=='res')sfx.star(k)},900+k*420);if(after>before)setTimeout(()=>{if(SCREEN=='res')sfx.grow()},2300);
- $('#ragain').onclick=()=>startLevel(i);$('#rmap').onclick=()=>show('map');if($('#rnext'))$('#rnext').onclick=()=>startLevel(i+1);if($('#rsong'))$('#rsong').onclick=()=>{hush();const ph=SONGS[L.song].flat();let t=0;ph.forEach(x=>{tone(x.m,t,x.d*.45+.3,.55);t+=x.d*.45})}}
+ <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px">${L.song?'<button class="btn alt" id="rsong">Hear the whole song</button>':''}<button class="btn alt" id="ragain">Play again</button>${i+1<LV.length?'<button class="btn" id="rnext">Next level</button>':''}<button class="btn alt" id="rmap">Map</button></div>${i+1<LV.length?'<small class="mdt">The next level starts by itself<i></i></small>':'<p style="margin:0;font-weight:800">That was the last level: you finished the pond! Play it again, or pick another on the map.</p>'}`;
+ show('res');if(i+1<LV.length)modeCard({el:$('#resc'),auto:8,go:()=>startLevel(i+1)});sfx.fan();const ss=$$('.big-stars span');for(let k=0;k<stars;k++)setTimeout(()=>{ss[k]?.classList.add('on');if(SCREEN=='res')sfx.star(k)},900+k*420);if(after>before)setTimeout(()=>{if(SCREEN=='res')sfx.grow()},2300);
+ $('#ragain').onclick=()=>startLevel(i);$('#rmap').onclick=()=>show('map');if($('#rnext'))$('#rnext').onclick=()=>startLevel(i+1);if($('#rsong'))$('#rsong').onclick=()=>{$('#resc .mdt')?.remove();modeCardOff();hush();const ph=SONGS[L.song].flat();let t=0;ph.forEach(x=>{tone(x.m,t,x.d*.45+.3,.55);t+=x.d*.45})}}
 
 /* free play. Keys ring for as long as they are held, and longer with the sustain pedal (the Sustain button, the space
    bar, or a pedal on the USB keyboard). Several keys at once make a chord, named when it is a common one. Everything
@@ -1414,7 +1421,7 @@ function fpStaff(){if(CS.on)return;if(PG.o)return pgDraw();fpRestore();const g=$
   if(FP.lab)s+=`<text class="nl${isB(m)?' sh':''}" x="${xx}" y="${y+4.2}">${letter(m)}${isB(m)?'♯':''}</text>`})});
  g.innerHTML=s;const last=FP.cols.length?FP.cols[FP.cols.length-1].i:0;g.style.transform='';g.style.transform=`translateX(${Math.min(90,FPX-last*FPG)}px)`;
  $('#fpsvg').setAttribute('viewBox',`0 ${y0} ${FPW} ${y1-y0}`)}
-function startFree(){songsOff();fpAll();SPD=MODERATO;SPDK=null;G={free:true,L:{mode:'free',teach:[]},streak:0,cnt:0,phase:'free'};clearT();WHO=0;show('play');$('#ptitle').textContent='Free play';$('#coach').innerHTML=lotl({morph:P.morph,stage:Math.max(1,stageOf(P.xp)),acc:P.acc,tight:1});
+function startFree(home){songsOff();Object.assign(MD,{from:null,was:false});fpAll();SPD=MODERATO;SPDK=null;G={free:true,picked:!home,home,L:{mode:'free',teach:[]},streak:0,cnt:0,phase:'free'};clearT();WHO=0;show('play');modeTitle();$('#coach').innerHTML=lotl({morph:P.morph,stage:Math.max(1,stageOf(P.xp)),acc:P.acc,tight:1});
  Object.assign(FP,{cols:[],n:0,last:new Map()});FP.ped.tog=false;FP.lo=kLo();
  $('#dots').innerHTML='';$('#dynb').textContent='mf';$('#dyns').textContent='jam';$('#bb').innerHTML='';stopV();coach('');
  stage.innerHTML=`<div class="fptop"><div class="big" id="fpname">Press a key</div><div class="fpch" id="fpch"></div><div class="nehud" id="nehud"></div><div class="fwp" id="fwp"></div><div class="fpmsg" id="fpmsg"></div></div><div class="stf fpst">${fpFrame()}</div>`;
@@ -1642,10 +1649,10 @@ function recStop(){if(!RC.on)return;RC.on=false;recBtn();const ev=RC.ev;RC.ev=[]
 
 /* playing a recording or a tune: the keys go down by themselves, with the same light and sound */
 const PB={ev:null,i:0,t0:0,iv:0,name:'',mine:new Set()};
-function pbPlay(ev,name,done,lead){pbStop();if(!done){fwStop();lsStop();pgOff()}recStop();ac();lead=lead??(done?400:700);Object.assign(PB,{ev,i:0,t0:performance.now()+lead,name,done});PB.iv=setInterval(pbStep,12);songBtn();coach(`Playing ${name}…`)}
+function pbPlay(ev,name,done,lead){pbStop();if(!done){fwStop();lsStop();pgOff()}recStop();ac();lead=lead??(done?400:700);Object.assign(PB,{ev,i:0,t0:performance.now()+lead,name,done,end:null});PB.iv=setInterval(pbStep,12);songBtn();coach(`Playing ${name}…`)}
 function pbStep(){const t=performance.now()-PB.t0;while(PB.ev&&PB.i<PB.ev.length&&PB.ev[PB.i][0]<=t){const [,ty,m,v]=PB.ev[PB.i++];
   if(ty=='d'){PB.mine.add(m);fpDown(m,'play',{v})}else if(ty=='u'){if(PB.mine.delete(m))fpUp(m,'play')}else fpPedal('pb',!!v)}
- if(PB.ev&&PB.i>=PB.ev.length){const nm=PB.name,dn=PB.done;pbStop();if(dn)return dn();pgOff();coach(R([`That was ${nm}!`,`${nm}. Bravo!`,`What a song! Want to play one?`]),'yay')}}
+ if(PB.ev&&PB.i>=PB.ev.length){const nm=PB.name,dn=PB.done,en=PB.end;pbStop();if(dn)return dn();pgOff();if(en)en();coach(R([`That was ${nm}!`,`${nm}. Bravo!`,`What a song! Want to play one?`]),'yay')}}
 function pbStop(){if(!PB.ev)return;clearInterval(PB.iv);PB.ev=null;PB.mine.forEach(m=>fpUp(m,'play'));PB.mine.clear();if(FP.ped.pb)fpPedal('pb',false);songBtn()}
 
 /* speed: the song as written, or slower (or faster) by the names musicians use. Loudness marks (p, mf, f) are not speeds. */
@@ -1679,7 +1686,10 @@ function mtToggle(){MT.on=!MT.on;try{localStorage.setItem('apond.metro',MT.on?'1
  coach(MT.on?`Metronome on: ${tName(mtBpm())}, ${Math.round(mtBpm())} beats a minute. Change the speed with the slider.`:'Metronome off.')}
 const tName=b=>TEMPI.reduce((a,t)=>Math.abs(t[1]-b)<Math.abs(a[1]-b)?t:a)[0],spd=o=>SPD||o.bpm,tLab=o=>`${tName(spd(o))} ♩=${Math.round(spd(o))}`;
 function songListen(o){const bpm=spd(o),lead=1200;pbPlay(tuneEv({...o,bpm}),o.t,null,lead);pgOn(o,{names:'all'});const P_=pgPrep(o);
- pgTime(P_.its.filter(i=>i.ms.length).map(i=>i.k),bpm,ac().currentTime+lead/1000,0)}
+ pgTime(P_.its.filter(i=>i.ms.length).map(i=>i.k),bpm,ac().currentTime+lead/1000,0);PB.end=()=>songEnd(o,songListen,`That was ${o.t}!`,o.by)}
+/* a recording played back; then again, or the next one */
+function recPlay(s){pbPlay(s.ev,s.n);PB.end=()=>{const a=recList(),n=a[a.findIndex(x=>x.id==s.id)+1],again={lab:'Play again',go:()=>recPlay(s)};
+ modeEnd({mode:s.n,title:`That was ${s.n}!`,text:n?'':'That was your last recording.',...(n?{lab:'Next: '+n.n,go:()=>recPlay(n),alt:[again]}:again),menu:'Pick another'})}}
 
 /* ---- the page of music: a line of the song at a time, like sheet music, with the next bar shown faded so the eyes can
    read ahead. Nothing appears at the edge as it is played: the whole line is there from the start. A cursor shows where
@@ -1781,9 +1791,9 @@ function fwMark(){kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('
  if(!FW.o){if(LRN.o)return lsMark();if(p)p.textContent='';return}kz(FW.st[FW.i]).filter(m=>!FW.got.has(pc(m))).forEach(m=>keyOn(m,'next'));if(p)p.textContent=`${FW.o.t} · ${FW.i+1} of ${FW.st.length}`;
  if(PG.o===FW.o){PG.cur=FW.ks[FW.i];pgDraw()}}
 function fwHit(m){if(!FW.o)return;const w=kz(FW.st[FW.i]);if(!w.some(n=>pc(n)==pc(m)))return;FW.got.add(pc(m));if(!w.every(n=>FW.got.has(pc(n))))return fwMark();FW.got.clear();FW.i++;
- if(FW.i<FW.st.length)return fwMark();const t=FW.o.t;fwStop();neParty();coach(R([`You played ${t}! Amazing!`,`${t}, all by yourself! Bravo!`,`You did it! ${t} sounds great!`]),'yay')}
+ if(FW.i<FW.st.length)return fwMark();const o=FW.o,t=o.t;fwStop();songEnd(o,fwStart,`You played ${t}!`,'');neParty();coach(R([`You played ${t}! Amazing!`,`${t}, all by yourself! Bravo!`,`You did it! ${t} sounds great!`]),'yay')}
 function fwStop(){if(FW.o&&PG.o===FW.o)pgOff();FW.o=null;fwMark();songBtn()}
-function songBtn(){const b=$('#fsong');if(b)b.textContent=PB.ev||FW.o||LRN.o||RT.o||SM.o||NL.o||SR.L||CS.on?'■ Stop song':'♫ Songs';const h=$('#fhear');if(h)h.hidden=!LRN.o||!!LRN.drill;const k=$('#fskip');if(k)k.hidden=!(LRN.st=='tap'||LRN.st=='rhythm')}
+function songBtn(){const b=$('#fsong');if(b)b.textContent=modeOn()?'■ Stop song':'♫ Songs';modeWatch();const h=$('#fhear');if(h)h.hidden=!LRN.o||!!LRN.drill;const k=$('#fskip');if(k)k.hidden=!(LRN.st=='tap'||LRN.st=='rhythm')}
 
 /* ---- Learn a song, the way a beginners' teacher would, part by part (a part ends at a rest or a long note, 3 to 8 notes):
    1 listen: the part plays; the cursor runs along the page and the notes fall from the staff to their keys.
@@ -1837,11 +1847,11 @@ function lsRhythm(){const o=LRN.o,dr=LRN.drill;lsTimed(lsAll(),'rhythm',dr?`Sigh
   const r=lsMatch(Math.min(.45,Math.max(.22,.45*LRN.win.spb)),true),kept=r.n?Math.round(100*r.hit/r.n):0;
   if(dr)return drDone(kept,r);
   if(kept<70&&LRN.tries<1){LRN.tries++;coach(`You kept going for ${kept}% of the notes. Once more: don't stop for a wrong note!`);return lsLater(lsRhythm,2200)}
-  lrPut(o.id,0,kept);const s=lrGet()[o.id]?.s||0;lsStop();if(kept>=70)neParty();coach(`${o.t} in time: you kept going for ${kept}% of the notes, ${r.ok} of ${r.n} right. ${'★'.repeat(s)}`,'yay')})}
+  lrPut(o.id,0,kept);const s=lrGet()[o.id]?.s||0;lsStop();songEnd(o,lsStart,kept>=70?`You learned ${o.t}!`:`${o.t}: one more time`,`In time you kept going for ${kept}% of the notes.`,{retry:kept<70});if(kept>=70)neParty();coach(`${o.t} in time: you kept going for ${kept}% of the notes, ${r.ok} of ${r.n} right. ${'★'.repeat(s)}`,'yay')})}
 function lsSkip(){if(!LRN.o||!(LRN.st=='tap'||LRN.st=='rhythm'))return;const st=LRN.st;lsClear();LRN.tries=0;
- if(LRN.drill){lsStop();return coach('Drill skipped. Try it again any time!')}
+ if(LRN.drill){lsStop();drEnd('Drill skipped','',null);return coach('Drill skipped. Here comes another one.')}
  if(st=='tap'){coach('Skipped. Now play the notes.');return lsLater(()=>lsTurn('guided'),900)}
- const o=LRN.o,s=lrGet()[o.id]?.s||0;lsStop();coach(`You learned ${o.t}! ${'★'.repeat(s)} Try it in time another day.`,'yay')}
+ const o=LRN.o,s=lrGet()[o.id]?.s||0;lsStop();songEnd(o,lsStart,`You learned ${o.t}!`,'★'.repeat(s));coach(`You learned ${o.t}! ${'★'.repeat(s)} Try it in time another day.`,'yay')}
 function lsTurn(st,keep){lsClear();LRN.st=st;LRN.j=0;LRN.got.clear();LRN.show=false;if(!keep)LRN.help=0;
  coach(st=='guided'?'Your turn! Play the glowing keys.':st=='solo'?'Now by yourself! A key glows if you need help.':'The whole song, by yourself! A key glows if you need help.');lsMark();lsIdle()}
 function lsMark(){kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));const p=$('#fwp'),o=LRN.o;if(!o){if(p)p.textContent='';return}
@@ -1876,10 +1886,11 @@ function drGen(seed,tier){let h=2166136261;for(const ch of seed)h=Math.imul(h^ch
  for(let bar=0;bar<4;bar++){const rh=bar==3?[2,2]:RH[Math.floor(rnd()*RH.length)];rh.forEach((d,z)=>{if(st.length){const r=rnd(),mv=r<.55?1:r<.85?2:0;q=Math.max(0,Math.min(pool.length-1,q+(rnd()<.5?-mv:mv)))}
   if(bar==3&&z==1)q=pool.indexOf(lands.reduce((a,b)=>Math.abs(pool.indexOf(b)-q)<Math.abs(pool.indexOf(a)-q)?b:a));st.push({ms:[pool[q]],d,loud:false})})}
  const all=st.flatMap(x=>x.ms);return{id:'drill',k:'drill',t:"Today's drill",by:'Sight reading',bpm:tier<2?70:90,beats:4,st,min:Math.min(...all),max:Math.max(...all)}}
-function drStart(){pbStop();fwStop();recStop();lsStop();const a=drGet();a.n++;drPut(a);const o=drGen(P?.id+'|'+a.day+'|'+a.n,a.tier);
+function drEnd(title,text,same){modeEnd({mode:"Today's drill",title,text,auto:MD_AUTO,lab:same?'Same drill again':'Next drill',go:()=>drStart(same),menu:'Pick another'})}
+function drStart(same){pbStop();fwStop();recStop();lsStop();const a=drGet();if(!same)a.n++;drPut(a);const o=same||drGen(P?.id+'|'+a.day+'|'+a.n,a.tier);
  Object.assign(LRN,{o,ph:[o.st.map((x,k)=>k)],i:0,j:0,tries:0,drill:{n:a.n}});pgOn(o,{names:lsNames('rhythm')});songBtn();lsRhythm()}
 function drDone(kept,r){const a=drGet();a.best=Math.max(a.best,kept);let up='';if(kept>=85&&a.tier<DRT.length-1){a.tier++;up=` New notes unlocked: ${DRT[a.tier].n}!`}drPut(a);
- const s=kept>=90?3:kept>=70?2:1;lsStop();if(kept>=70)neParty();coach(`Drill done! You kept going for ${kept}% of the notes (${r.ok} of ${r.n} right). ${'★'.repeat(s)}${up}`,'yay')}
+ const s=kept>=90?3:kept>=70?2:1,o=LRN.o;lsStop();drEnd(kept>=70?'Drill done!':'Nearly! The same drill again',`You kept going for ${kept}% of the notes. ${'★'.repeat(s)}${up}`,kept>=70?null:o);if(kept>=70)neParty();coach(`Drill done! You kept going for ${kept}% of the notes (${r.ok} of ${r.n} right). ${'★'.repeat(s)}${up}`,'yay')}
 
 /* ---- Recital: the song as sheet music, played through from the page with no help and no word until the end of each line.
    Each line starts after two bars of count-in at the song's speed. Nothing glows, sounds or marks right or wrong while it is
@@ -1934,7 +1945,7 @@ function rtJudge(){rtClear();const o=RT.o,w=RT.win,P_=pgPrep(o),{rep,ok,wrong,mi
 function rtNext(){if(!RT.o||RT.st!='rep')return;const P_=pgPrep(RT.o);RT.again=0;if(RT.L>=P_.lines.length-1)return rtEnd();RT.L++;rtLine()}
 function rtAgain(){if(!RT.o||RT.st!='rep')return;RT.again=1;rtLine(`Line ${RT.L+1} again. Get ready…`)}
 function rtEnd(){const o=RT.o,rs=RT.res.filter(Boolean),n=rs.reduce((s,r)=>s+r.n,0),ok=rs.reduce((s,r)=>s+r.ok,0),pct=n?Math.round(100*ok/n):0,st=rs.filter(r=>!r.tempo).length;
- rtPut(o.id,pct);rtStop();if(pct>=80)neParty();coach(`Recital done! ${o.t}: ${ok} of ${n} notes right (${pct}%), a steady beat on ${st} of ${rs.length} lines.${pct>=95?' Bravo!':''}`,'yay')}
+ rtPut(o.id,pct);rtStop();songEnd(o,rtStart,'Recital done!',`${o.t}: ${ok} of ${n} notes right (${pct}%), a steady beat on ${st} of ${rs.length} lines.`,{retry:pct<80});if(pct>=80)neParty();coach(`Recital done! ${o.t}: ${ok} of ${n} notes right (${pct}%), a steady beat on ${st} of ${rs.length} lines.${pct>=95?' Bravo!':''}`,'yay')}
 function rtStop(){if(!RT.o)return;rtClear();if(PG.o===RT.o)pgOff();RT.o=null;RT.st='';rtMark();songBtn()}
 function rtMark(){const p=$('#fwp'),o=RT.o,n=$('#fnext'),g=$('#fagain');if(n){n.hidden=RT.st!='rep';if(o)n.textContent=RT.L>=pgPrep(o).lines.length-1?'Finish ✓':'Next line ▶'}if(g)g.hidden=RT.st!='rep';
  if(o&&p)p.textContent=`Recital ${o.t} · line ${RT.L+1} of ${pgPrep(o).lines.length} · ${tLab(o)}`}
@@ -1963,7 +1974,9 @@ function pageDraw(S,lay,extra){const sv=$('#fpsvg');if(!sv||!S.o)return;const P_
 addEventListener('resize',()=>{if(CS.on)csLay();if(SM.o&&PG.o===SM.o){pgDraw();shMark()}if(NL.o&&PG.o===NL.o){pgDraw();nlMark()}});
 function shGo(d){if(!SM.o)return;const {lines,n}=smLay(),L=Math.max(0,Math.min(lines.length-1,SM.L+d*n));clearTimeout(SM.tm);if(L==SM.L)return;SM.L=L;SM.n=0;PG.ln=L;pgDraw();shMark()}
 function shHit(m){if(!SM.o||m==null)return;const P_=pgPrep(SM.o),{lines,n}=smLay(),last=Math.min(lines.length,SM.L+n)-1,s0=lines[SM.L][0],s1=lines[last][1],its=P_.its.filter(i=>i.b>=s0-1e-6&&i.b<s1-1e-6&&(i.ms.length||i.lh.length));SM.n++;
- if(last>=lines.length-1||!its.length)return;const L=SM.L;if(SM.n>=Math.max(2,Math.ceil(.6*its.length))&&kz(SM.o.st[its.at(-1).k]).includes(m)){clearTimeout(SM.tm);SM.tm=setTimeout(()=>{if(SM.L==L)shGo(1)},250)}}
+ if(last>=lines.length-1){clearTimeout(SM.tm);const o=SM.o;      /* the last note of the last page: the song is over once nothing more is played for a moment */
+  if(its.length&&SM.n>=.9*its.length&&kz(o.st[its.at(-1).k]).includes(m))SM.tm=setTimeout(()=>{if(SM.o!==o)return;shStop();songEnd(o,shStart,`You played ${o.t}!`,'')},1500);return}
+ if(!its.length)return;const L=SM.L;if(SM.n>=Math.max(2,Math.ceil(.6*its.length))&&kz(SM.o.st[its.at(-1).k]).includes(m)){clearTimeout(SM.tm);SM.tm=setTimeout(()=>{if(SM.L==L)shGo(1)},250)}}
 function shStop(){if(!SM.o)return;clearTimeout(SM.tm);const o=SM.o;SM.o=null;SM.lay=null;if(!NL.o)document.body.classList.remove('smv');if(PG.o===o)pgOff();else fpRestore();shMark();songBtn()}
 function shMark(){const o=SM.o,y=o?smLay():null,nl=y?y.lines.length:0,k=y?.n||1,b=$('#fsback'),n=$('#fsnext'),p=$('#fwp');if(b){b.hidden=!o;b.disabled=!o||SM.L==0}if(n){n.hidden=!o;n.disabled=!o||SM.L+k>=nl}
  if(p&&!FW.o&&!LRN.o&&!RT.o)p.textContent=o?`Sheet music · ${o.t} · page ${Math.ceil(SM.L/k)+1} of ${Math.ceil(SM.L/k)+Math.ceil((nl-SM.L)/k)}`:''}
@@ -2046,6 +2059,7 @@ function srStream(L,N=48){const pool=L.pool,nw=L.nw||[],wk=srWeak(pool),R=Math.r
  while(out.length<n){const q=out.at(-1);out.push(pk(pool.filter(ok3).map(m=>[m,(hw?1+8*(wk[m]||0):nw.includes(m)?3:1)*Math.sqrt(near(m,q))])))}
  return{ms:out.slice(0,n),ds:bars.flat()}}
 /* weak-note practice (the shelf's Weak notes, force) and the daily warm-up: the weakest notes drilled, then mixed with the rest learned */
+const srWeakLeft=()=>{const k=Object.keys(srGet().notes).map(Number).filter(m=>m>=48&&m<=79),w=srWeak(k);return k.filter(m=>w[m]>.15).length};
 function srWarm(force){const S=srGet(),known=[...new Set([...SRL.filter(L=>L.kind=='stream'&&(S.les[L.id]||L===srNextL(S))).flatMap(L=>L.pool),...Object.keys(S.notes).map(Number).filter(m=>m>=48&&m<=79)])].sort((a,b)=>a-b),wk=srWeak(known),top=known.filter(m=>wk[m]>.15).sort((a,b)=>wk[b]-wk[a]).slice(0,4);
  if(!top.length&&!force)return false;S.rv=today();srPut(S);srBegin({id:force?'W':'R',u:0,t:force?'Practice: your weak notes':'Warm-up: your weak notes',kind:'stream'});
  coach(top.length?`${force?'Practice':'Warm-up'}: the notes to work on (${top.map(srNm).join(', ')}), then mixed with the others you know.`:'Practice: a mix of all the notes you know.');
@@ -2095,10 +2109,11 @@ function srHit(m){if(!SR.L||SR.kind!='flash'||SR.st!='card'||m==null)return;cons
  /* straight on to the next note: no wait after a right one (Yan 12/24: a pause before going on, "i hate this"); the played note stays green */
  SR.ci++;if(SR.ci<SR.cards.length)return srCard();srFlashDone()}
 function srFlashDone(){const n=SR.cards.length,pct=Math.round(100*SR.ok/n),avg=SR.times.length?SR.times.reduce((a,b)=>a+b,0)/SR.times.length:0,L=SR.L,npm=srNpm();
- if(L.id=='W'){const S=srGet(),pool=Object.keys(SR.stat).map(Number);srStatIn(S);srPut(S);SR.st='done';srLit(null);srMark();if(pct>=90)sfx.good(3);return coach(`Practice done: ${SR.ok} of ${n} right the first time, ${npm} notes a minute. ${srWatch(S,pool)}`,pct>=90?'yay':null)}
- if(L.id=='P'){const S=srGet(),c=SR.ok,to=c>=11?'3.3':c>=8?'1.3':null;if(to)SRL.slice(0,SRL.findIndex(x=>x.id==to)+1).forEach(x=>S.les[x.id]=S.les[x.id]||{runs:0,pass:2,best:90,placed:1});S.placed=1;srStatIn(S);srPut(S);SR.st='done';srLit(null);pgOff();document.body.classList.remove('smv');srMark();
+ if(L.id=='W'){const S=srGet(),pool=Object.keys(SR.stat).map(Number);srStatIn(S);srPut(S);SR.st='done';srLit(null);if(pct>=90)sfx.good(3);const left=srWeakLeft(),again=()=>srWarm(true);
+  modeEnd({mode:'Sight reading',strip:true,title:pct<90?'Good try! Once more':left?'Round done!':'No weak notes left!',text:`${SR.ok} of ${n} right the first time, ${npm} notes a minute.`,auto:pct<90||left?MD_AUTO:0,lab:pct<90||left?'Next round':'Practice again',go:again,menu:'Pick another'});return coach(`Practice done: ${SR.ok} of ${n} right the first time, ${npm} notes a minute. ${srWatch(S,pool)}`,pct>=90?'yay':null)}
+ if(L.id=='P'){const S=srGet(),c=SR.ok,to=c>=11?'3.3':c>=8?'1.3':null;if(to)SRL.slice(0,SRL.findIndex(x=>x.id==to)+1).forEach(x=>S.les[x.id]=S.les[x.id]||{runs:0,pass:2,best:90,placed:1});S.placed=1;srStatIn(S);srPut(S);SR.st='done';srLit(null);pgOff();document.body.classList.remove('smv');{const L1=srNextL(S)||SRL.at(-1);modeEnd({mode:'Sight reading',title:'Placement check done',text:`${c} of ${n} right the first time. Next: ${L1.id} ${L1.t}.`,auto:MD_AUTO,lab:'Start',go:srGo,alt:[{lab:'Check again',go:srPlace}],menu:'Pick a lesson'})}
   return coach(`Placement check: ${c} of ${n} right the first time${avg?`, ${avg.toFixed(1)} s a note`:''}. ${to?`You can start at ${srNextL(S).id} ${srNextL(S).t}.`:'Start at the beginning: 1.1 Middle C and treble G.'} Tap Start ▶.`)}
- if(L.id=='R'){const S=srGet();srStatIn(S);SR.cards.forEach(m=>{if(!SR.missed.includes(m)&&S.miss[m]){if(--S.miss[m]<=0)delete S.miss[m]}});srPut(S);srLit(null);pgOff();document.body.classList.remove('smv');SR.st='';
+ if(L.id=='R'){const S=srGet();srStatIn(S);SR.cards.forEach(m=>{if(!SR.missed.includes(m)&&S.miss[m]){if(--S.miss[m]<=0)delete S.miss[m]}});srPut(S);srLit(null);SR.st='';
   coach(`Warm-up done: ${SR.ok} of ${n} right the first time.`);const nx=srNextL(S)||SRL.at(-1);SR.tm=setTimeout(()=>{if(SR.L===L)srLesson(nx.id)},800);return}
  srRunDone({pct,pass:pct>=90,avg,npm,missed:SR.missed,txt:`${SR.ok} of ${n} right the first time, ${npm} notes a minute`})}
 function srPlace(){srBegin({id:'P',u:0,t:'Placement check',kind:'flash'});coach("Placement check: 12 notes, from easy to harder. Play each note you see; I'll find the right lesson to start with.");srFlash([60,67,53,62,59,65,55,64,72,50,69,76])}
@@ -2125,7 +2140,7 @@ const csKey=()=>'apond.cascade.'+(P?.id||'x');
 function csGet(){let a={};try{a=JSON.parse(localStorage.getItem(csKey())||'{}')||{}}catch{}a.known=Array.isArray(a.known)?a.known.filter(m=>CS_ORDER.includes(m)):[];for(const m of CS_ORDER.slice(0,3))if(!a.known.includes(m))a.known.push(m);      /* 15.2: never fewer than C, D and E */a.npm=Math.max(CS_MIN,Math.min(CS_MAX,+a.npm||CS_START));return a}
 function csPut(a){try{localStorage.setItem(csKey(),JSON.stringify(a))}catch{}}
 function csStart(){songsOff();if(FP.lo!=KLO[FP.kn]){FP.lo=KLO[FP.kn];fpKeys()}const A=csGet(),npm=A.ses?Math.max(CS_MIN,A.npm*CS_NEXT):A.npm;
- Object.assign(CS,{on:true,A,known:A.known.slice(),npm,tgt:npm,base:npm,notes:[],again:[],fx:[],t:0,lead:2.4,lastAdd:-9,last:performance.now(),run:0,bad:0,streak:0,best:0,hold:0,cool:0,since:0,hist:[],ok:0,n:0,stat:{},nid:0,newM:null,newSeen:9,force:null,score:0,tot:A.pops||0,life:0,ax:null,axT:null,hop:0,sp:0,end:false,r0n:0,r0ok:0,rb:0});
+ Object.assign(CS,{on:true,A,known:A.known.slice(),npm,tgt:npm,base:npm,notes:[],again:[],fx:[],t:0,lead:2.4,lastAdd:-9,last:performance.now(),run:0,bad:0,streak:0,best:0,hold:0,cool:0,since:0,hist:[],ok:0,n:0,stat:{},nid:0,newM:null,newSeen:9,force:null,score:0,tot:A.pops||0,life:0,ax:null,axT:null,hop:0,sp:0,end:false,fin:false,r0n:0,r0ok:0,rb:0});
  document.body.classList.add('smv','csm','pg');tpClose();csLay();songBtn();csMark();coach('Cascade! Notes float down in bubbles. Play any note you can read, as soon as you read it: quick reads score more. Get ready…');
  cancelAnimationFrame(CS.raf);CS.raf=requestAnimationFrame(csLoop)}
 function csStop(){if(!CS.on)return;CS.on=false;cancelAnimationFrame(CS.raf);const A=csGet();A.npm=+CS.tgt.toFixed(2);A.known=CS.known;A.ses=(A.ses||0)+1;A.best=Math.max(A.best||0,CS.best);const top=A.top||0;A.top=Math.max(top,CS.score);A.pops=CS.tot;A.friends=CS.A.friends||A.friends||[];csPut(A);
@@ -2185,7 +2200,7 @@ function csLoop(){if(!CS.on)return;const now=performance.now(),dt=dlg()?0:Math.m
  for(let i=CS.notes.length-1;i>=0;i--){const n=CS.notes[i];if(n.st=='pop'&&n.tm>.4||n.st=='miss'&&n.tm>1.3){n.el?.remove();CS.notes.splice(i,1)}}
  for(let i=CS.fx.length-1;i>=0;i--){const f=CS.fx[i];f.l-=dt;if(f.l<=0){f.el.remove();CS.fx.splice(i,1);continue}f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=(f.g||0)*dt;f.el.setAttribute('transform',`translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})`);f.el.setAttribute('opacity',Math.min(1,f.l/(f.l0*.6)).toFixed(2))}
  if(!CS.said&&CS.t>=CS.lead){CS.said=1;coach('Pop a bubble: play its note as soon as you read it!')}CS.ax+=(CS.axT-CS.ax)*(1-Math.exp(-dt*7));if(CS.hop>0)CS.hop=Math.max(0,CS.hop-dt);
- if(CS.end&&CS.t-CS.endAt>4.5)csAgain();if(!CS.end&&CS.sp>=CS_ROUND&&!CS.notes.some(n=>n.st=='live')&&CS.t-CS.lastAdd>1)csEnd();csPaint();CS.raf=requestAnimationFrame(csLoop)}
+ if(CS.end&&!CS.fin&&CS.t-CS.endAt>MD_AUTO)csAgain();if(!CS.end&&CS.sp>=CS_ROUND&&!CS.notes.some(n=>n.st=='live')&&CS.t-CS.lastAdd>1)csEnd();csPaint();CS.raf=requestAnimationFrame(csLoop)}
 function csPaint(){const g=$('#csn');if(!g)return csLay();const calm=calmFX();
  for(const n of CS.notes){if(!n.el){n.el=svgN('g');n.el.innerHTML=csSVG(n);g.append(n.el)}
   const ag=CS.t-n.born;let x=n.x+(calm?0:Math.sin(CS.t*1.3+n.ph)*7),y=n.y,s=calm||ag>=.25?1:.3+.7*Math.sin(ag/.25*Math.PI/2),o=1;if(n.sh>0)x+=Math.sin(n.sh*60)*6*n.sh/.4;
@@ -2201,12 +2216,12 @@ function csFx(x,y,vx,vy,l,html,cls,g){if(CS.fx.length>70)return;const el=svgN('g
 function csLife(d){CS.life=Math.max(0,Math.min(60,(CS.life||0)+d));const lv=CS_LIFE.filter(t=>CS.life>=t).length,pd=$('#cspond');if(pd&&pd.dataset.lv!=lv){pd.dataset.lv=lv;pd.className='l'+lv}}
 function csHud(){const s=$('#csscore'),k=$('#csstreak'),b=$('#cstop');CS.rb=Math.max(CS.rb||0,CS.streak);if(s)s.textContent='★ '+(CS.score||0);if(b)b.textContent=`${Math.min(CS.sp,CS_ROUND)}/${CS_ROUND}${CS.A?.top?' · Best ★ '+CS.A.top:''}`;if(k)k.textContent=CS.streak>=3?`${CS.streak} in a row${csMul()>1?' · ×'+csMul():''}`:''}
 function csEnd(){CS.end=true;CS.endAt=CS.t;const A=csGet(),top=A.top||0,rn=CS.n-CS.r0n,rk=CS.ok-CS.r0ok,pct=CS.rpct=rn?rk/rn:0,st=pct>=.9?3:pct>=.75?2:1,nb=CS.score>top&&top>0;
- Object.assign(A,{npm:+CS.tgt.toFixed(2),known:CS.known,best:Math.max(A.best||0,CS.best),top:Math.max(top,CS.score),pops:CS.tot,friends:CS.A.friends||A.friends||[]});csPut(A);CS.A.top=A.top;
+ Object.assign(A,{npm:+CS.tgt.toFixed(2),known:CS.known,best:Math.max(A.best||0,CS.best),top:Math.max(top,CS.score),pops:CS.tot,friends:CS.A.friends||A.friends||[]});CS.fin=pct>=.85&&CS.known.length>=CS_ORDER.length&&!A.fin;if(CS.fin)A.fin=1;csPut(A);CS.A.top=A.top;
  const fl=(CS.A.friends||[]).length,left=fl<CS_FRIENDS.length?Math.max(1,20+50*fl-CS.tot):0,d=document.createElement('div');d.id='csend';
- d.innerHTML=`<b>Round done!</b><div class="cse-s">★ ${CS.score}</div>${nb?'<div class="cse-nb">New best!</div>':''}<div class="cse-st">${'⭐'.repeat(st)}${'<span>⭐</span>'.repeat(3-st)}</div><p>${rk} of ${rn} read right · best streak ${CS.rb||0}</p>${left?`<p class="cse-f">${left} more bubble${left>1?'s':''} until a new pond friend</p>`:''}<div class="cse-b"><button class="btn" data-a="again">Play again</button><button class="btn alt" data-a="done">Done</button></div><small>The next round starts by itself (Middle C: now)<i class="cse-t"></i></small>`;
- $('.stf.fpst')?.append(d);d.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a=='again')csAgain();else if(a=='done')songsBtn()};
+ d.innerHTML=`<b>${CS.fin?'You know every note! Cascade finished!':pct>=.85?'Round done!':'Good try! The same notes again'}</b><div class="cse-s">★ ${CS.score}</div>${nb?'<div class="cse-nb">New best!</div>':''}<div class="cse-st">${'⭐'.repeat(st)}${'<span>⭐</span>'.repeat(3-st)}</div><p>${rk} of ${rn} read right · best streak ${CS.rb||0}</p>${left?`<p class="cse-f">${left} more bubble${left>1?'s':''} until a new pond friend</p>`:''}<div class="cse-b"><button class="btn" data-a="again">Play again</button><button class="btn alt" data-a="done">Pick another</button></div>${CS.fin?'':'<small>The next round starts by itself (Middle C: now)<i class="cse-t"></i></small>'}`;
+ $('.stf.fpst')?.append(d);d.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a=='again')csAgain();else if(a=='done')modeStop()};
  [0,4,7,12,16].forEach((x,i)=>bell(72+x,i*.08,.08,.9));csMark()}
-function csAgain(){$('#csend')?.remove();Object.assign(CS,{said:1,end:false,score:0,sp:0,r0n:CS.n,r0ok:CS.ok,rb:0,streak:0,lead:CS.t+1.6});csLay();
+function csAgain(){$('#csend')?.remove();Object.assign(CS,{said:1,end:false,fin:false,score:0,sp:0,r0n:CS.n,r0ok:CS.ok,rb:0,streak:0,lead:CS.t+1.6});csLay();
  if(CS.rpct>=.85&&CS.hold==0&&CS.since>=8)csLearn()}
 function csBan(t){const b=$('#csban');if(!b)return;b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 /* a key: the lowest bubble with that note bursts, from anywhere in the water */
@@ -2247,10 +2262,14 @@ function srPartDone(r){const L=SR.L,a=SR.agg;if(!L)return;
 function srRunDone(r){const S=srGet(),L=SR.L,e=S.les[L.id]||{runs:0,pass:0,best:0},was=srDone(S,L.id);srStatIn(S);if(r.npm)e.npm=Math.max(e.npm||0,r.npm);e.runs++;if(r.pass)e.pass++;e.best=Math.max(e.best,r.pct);if(r.avg&&r.pass)e.avg=+Math.min(e.avg||99,r.avg).toFixed(1);S.les[L.id]=e;
  r.missed.forEach(m=>S.miss[m]=(S.miss[m]||0)+1);const d=today();if(S.day!=d){S.streak=S.day==yday()?(S.streak||0)+1:1;S.day=d}srPut(S);
  const now=srDone(S,L.id),nx=srNextL(S,cList(L)),mins=(Date.now()-SR.sess)/60000;SR.st='done';srLit(null);srMark();if(r.pass)sfx.good(3);if(now&&!was)neParty();
- coach([`${lid(L)} ${L.t}, run ${SR.run}: ${r.txt}.`,r.pass?'Passed ✓':'Not passed yet: 90% passes. The next run has more of the notes you missed.',L.kind=='stream'?srWatch(S,L.pool):'',now&&!was?`Lesson mastered! ${'★'.repeat(srStars(e))}${nx?` Next: ${lid(nx)} ${nx.t}.`:' That was the last lesson!'}`:!now&&r.pass?'One more pass masters it.':'',`🔥 ${S.streak} day${S.streak==1?'':'s'} in a row.`,mins>=8?`That's about ${Math.round(mins)} minutes: a good session. Stop here, or keep going!`:''].filter(Boolean).join(' '),r.pass?'yay':null)}
-function srNext(){if(!SR.L||SR.st!='done')return;const S=srGet();if(SR.L.id=='P'||SR.L.id=='W'){SR.L=null;return srGo()}srLesson(srDone(S,SR.L.id)?(srNextL(S,cList(SR.L))||SR.L).id:SR.L.id)}
+ coach([`${lid(L)} ${L.t}, run ${SR.run}: ${r.txt}.`,r.pass?'Passed ✓':'Not passed yet: 90% passes. The next run has more of the notes you missed.',L.kind=='stream'?srWatch(S,L.pool):'',now&&!was?`Lesson mastered! ${'★'.repeat(srStars(e))}${nx?` Next: ${lid(nx)} ${nx.t}.`:' That was the last lesson!'}`:!now&&r.pass?'One more pass masters it.':'',`🔥 ${S.streak} day${S.streak==1?'':'s'} in a row.`,mins>=8?`That's about ${Math.round(mins)} minutes: a good session. Stop here, or keep going!`:''].filter(Boolean).join(' '),r.pass?'yay':null);
+ /* what follows: the same lesson until it is mastered (or when this run did not pass), then the next one; after the last, the course is finished */
+ const A=cList(L),T=!r.pass||!now?L:nx||A[A.indexOf(L)+1]||null;
+ modeEnd({mode:cName(L),strip:true,title:!r.pass?'Not passed yet: once more':!T?`You finished the ${cName(L)} course!`:now&&!was?`Lesson mastered! ${'★'.repeat(srStars(e))}`:'Passed ✓',text:r.txt+'.'+(T&&T!==L?` Next: ${lid(T)} ${T.t}.`:''),
+  auto:T?(L.kind=='stream'?MD_AUTO:8):0,lab:!T?'Repeat this lesson':T!==L?'Next lesson':'Next run',go:()=>srLesson((T||L).id),menu:'Pick another lesson'})}
+function srNext(){if(!SR.L||SR.st!='done')return;modeGo()}
 function srMark(){const p=$('#fwp'),n=$('#fnext'),g=$('#fagain'),L=SR.L;if(!L){if(!NL.o&&!RT.o){if(n)n.hidden=true;if(g)g.hidden=true}return}
- if(n){n.hidden=SR.st!='done';if(SR.st=='done')n.textContent=L.id=='P'?'Start ▶':L.id=='W'?'Continue ▶':srDone(srGet(),L.id)?'Next lesson ▶':'Next run ▶'}if(g)g.hidden=true;
+ if(n){n.hidden=SR.st!='done';if(SR.st=='done')n.textContent=(MD.card?.lab||'Next')+' ▶'}if(g)g.hidden=true;
  if(p)p.textContent=`${cName(L)} · ${L.id=='P'||L.id=='R'?L.t:`${lid(L)} ${L.t}`}${SR.kind=='flash'&&SR.st!='done'?` · note ${Math.min(SR.ci+1,SR.cards.length)} of ${SR.cards.length}${SR.ci>=3?` · ${Math.round(100*SR.ok/SR.ci)}% right · ${srNpm()} notes a minute`:''}`:SR.parts>1&&SR.st!='done'?` · part ${Math.min(SR.pi+1,SR.parts)} of ${SR.parts}`:''}${L.u?` · run ${SR.run}`:''}`}
 
 /* ---- Learn (12/23, Yan): from the music, two lines at a time (the line being played on top, the next one below), and
@@ -2278,7 +2297,7 @@ function nlStart(o,opt={}){pbStop();fwStop();recStop();lsStop();rtStop();shStop(
  if(opt.tempo)return nlTempo(opt.msg);
  if(!NL.sr&&nlGet()[o.id]?.n>=90){NL.ok=true;NL.st='ndone';NL.i=NL.ks.length;pgDraw();nlMark();return coach(`Learn ${o.t}: you know the notes (★). Tap Tempo ▶ to work on the tempo, or Notes again.`)}
  nlNotes()}
-function nlNotes(){nlClear();Object.assign(NL,{st:'notes',i:0,got:new Set(),bad:new Set(),okk:new Set(),wr:0});PG.rep={};
+function nlNotes(){modeCardOff();nlClear();Object.assign(NL,{st:'notes',i:0,got:new Set(),bad:new Set(),okk:new Set(),wr:0});PG.rep={};
  if(!NL.sr)coach(`Step 1: the notes. Take your time: a wrong key shows in red, and the music waits for the right one. Tap any note, or use the arrow keys, to move around.`);nlFocus()}
 function nlFocus(){const k=NL.ks[NL.i],b=pgPrep(NL.o).its[k].b,{lines}=nlLay();NL.L=Math.max(0,lines.findIndex(([a,c])=>b<c-1e-6));PG.cur=k;pgDraw();nlMark()}
 function nlHit(m,src,x){if(!NL.o||m==null)return;
@@ -2296,9 +2315,10 @@ function nlArrow(d){if(!NL.o||NL.sr||!NL.ks.length||NL.st=='tplay'||NL.st=='')re
 function nlTap(e){if(!NL.o||NL.sr)return;const g=e.target.closest?.('#fpsvg .it');if(!g)return;const b=+g.dataset.b,its=pgPrep(NL.o).its,k=its.findIndex(i=>Math.abs(i.b-b)<1e-6&&(i.ms.length||i.lh?.length));const q=NL.ks.indexOf(k);if(q>=0)nlGo(q)}
 addEventListener('click',e=>nlTap(e));
 function nlNotesDone(){const o=NL.o,N=NL.ks.length,pct=NL.sr?Math.round(100*(N-NL.bad.size)/N):Math.round(100*NL.okk.size/N);if(NL.sr){NL.st='srdone';PG.cur=-1;pgDraw();return NL.sr.done({N,bad:NL.bad.size,missed:[...NL.bad].map(k=>o.st[k].ms[0]).filter(m=>m!=null)})}nlPut(o.id,{n:pct});NL.ok=pct>=90||nlGet()[o.id].n>=90;NL.st='ndone';PG.cur=-1;pgDraw();nlMark();if(pct>=90)neParty();
+ {const T={lab:'Tempo',go:()=>nlTempo()},N_={lab:pct>=90?'Notes again':'Notes once more',go:nlNotes};modeEnd({mode:o.t,strip:true,title:pct>=90?'Notes mastered! ★':'Nearly! The notes once more',text:`${pct}% right the first time.`,auto:8,...(pct>=90?T:N_),alt:pct>=90?[N_]:NL.ok?[T]:[],menu:'Pick another song'})}
  coach(pct>=90?`Notes mastered! ${pct}% right the first time. ★ Step 2 is the tempo: tap Tempo ▶.`:`${pct}% of the notes right the first time. The notes are mastered at 90%: tap ↺ Again for another go.`,pct>=90?'yay':null)}
 function nlTempo(msg){nlClear();NL.L=0;NL.res=[];PG.cur=-1;nlChunk(msg||`Learn ${NL.o.t}, step 2: the tempo, two lines at a time. After the count-in, play with the metronome. If a note is wrong or not played, the music waits for it, but only notes played in time count. ${tLab(NL.o)}. Get ready…`)}
-function nlChunk(msg){nlClear();const o=NL.o,P_=pgPrep(o),y=nlLay(),last=NL.sr?y.lines.length-1:Math.min(y.lines.length,NL.L+y.n)-1,s0=y.lines[NL.L][0],s1=y.lines[last][1],bpm=spd(o),spb=60/bpm,B=Math.ceil(P_.B),c=ac(),now=c.currentTime,start=now+ciLead(B,spb);
+function nlChunk(msg){modeCardOff();nlClear();const o=NL.o,P_=pgPrep(o),y=nlLay(),last=NL.sr?y.lines.length-1:Math.min(y.lines.length,NL.L+y.n)-1,s0=y.lines[NL.L][0],s1=y.lines[last][1],bpm=spd(o),spb=60/bpm,B=Math.ceil(P_.B),c=ac(),now=c.currentTime,start=now+ciLead(B,spb);
  const ks=P_.its.filter(i=>i.b>=s0-1e-6&&i.b<s1-1e-6&&(i.ms.length||i.lh.length)).map(i=>i.k);
  NL.win={start,spb,ks,s0,end:start+(s1-s0)*spb,lat:(c.outputLatency||c.baseLatency||0)};NL.notes=[];NL.lastT=start;NL.st='tplay';Object.assign(NL,{off:0,hold:null,wi:0,wgot:new Set(),waited:new Set(),hw:{}});PG.rep={};PG.cur=-1;
  mtSync(start-s0*spb,bpm,P_.B,P_.up,start-CI_BARS*B*spb);MT.force=true;pgDraw();nlMark();nlCur();coach(msg||(last>NL.L?`Lines ${NL.L+1} and ${last+1}. Get ready…`:`Line ${NL.L+1}. Get ready…`));
@@ -2338,7 +2358,8 @@ function nlJudge(){const wt=NL.waited;nlClear();const o=NL.o,j=nlWaited(judgeWin
  coach([`${on} of ${j.nE} notes right and on time${bits.length?': '+bits.join(', '):'.'}`,j.tempo=='rush'?'Rushing: you sped up. Stay with the metronome.':j.tempo=='drag'?'Dragging: you slowed down. Stay with the metronome.':'',on==j.nE?'Clean and steady!':'',last?'Tap Finish.':'Tap Next.',on<j.nE?'Or tap a red note to work on it.':''].filter(Boolean).join(' '),on==j.nE?'yay':null)}
 function nlNext(){if(!NL.o)return;if(NL.st=='ndone'&&NL.ok)return nlTempo();if(NL.st!='trep')return;const y=nlLay();if(NL.L+y.n>=y.lines.length)return nlTempoDone();NL.L+=y.n;nlChunk()}
 function nlAgain(){if(!NL.o)return;if(NL.st=='ndone')return nlNotes();if(NL.st=='trep')return nlChunk('Again. Get ready…');if(NL.st=='tdone')return nlTempo()}
-function nlTempoDone(){const o=NL.o,rs=NL.res.filter(Boolean),n=rs.reduce((q,r)=>q+r.nE,0),on=rs.reduce((q,r)=>q+r.on,0),pct=n?Math.round(100*on/n):0,ok=pct>=90;nlPut(o.id,{t:pct});NL.st='tdone';PG.rep={};pgDraw();nlMark();if(ok)neParty();
+function nlTempoDone(){const o=NL.o,rs=NL.res.filter(Boolean),n=rs.reduce((q,r)=>q+r.nE,0),on=rs.reduce((q,r)=>q+r.on,0),pct=n?Math.round(100*on/n):0,ok=pct>=90;nlPut(o.id,{t:pct});NL.st='tdone';PG.rep={};pgDraw();nlMark();if(ok){neParty();songEnd(o,nlStart,`You learned ${o.t}! ★★`,`${pct}% of the notes right and on time.`,{strip:true,again:()=>nlTempo()})}
+ else modeEnd({mode:o.t,strip:true,title:'Nearly! The tempo once more',text:`${pct}% of the notes right and on time. 90% masters it.`,auto:8,lab:'Tempo again',go:()=>nlTempo(),menu:'Pick another song'});
  coach(ok?`Tempo mastered! ${pct}% of the notes right and on time. ★★ You learned ${o.t}!`:`${pct}% of the notes right and on time. The tempo is mastered at 90%. Tap ↺ Tempo again, or slow it down with the Speed slider first.`,ok?'yay':null)}
 function nlStop(){if(!NL.o)return;nlClear();const o=NL.o;NL.o=null;NL.st='';NL.lay=null;NL.sr=null;kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));if(!SM.o)document.body.classList.remove('smv');document.body.classList.remove('nlk','nlnav');kbEl.querySelectorAll('.insong').forEach(e=>e.classList.remove('insong'));
  if(PG.o===o)pgOff();else fpRestore();nlMark();songBtn()}
@@ -2348,12 +2369,51 @@ function nlMark(){const p=$('#fwp'),o=NL.o,n=$('#fnext'),g=$('#fagain');if(NL.sr
  if(p&&!FW.o&&!LRN.o&&!RT.o)p.textContent=st=='notes'||st=='ndone'?`Learn ${o.t} · step 1: notes · ${Math.min(NL.i+(st=='notes'?1:0),NL.ks.length)} of ${NL.ks.length}`
   :`Learn ${o.t} · step 2: tempo · line ${NL.L+1}${y.n>1&&NL.L+1<y.lines.length?`–${Math.min(y.lines.length,NL.L+y.n)}`:''} of ${y.lines.length} · ${tLab(o)}`}
 
-function songsBtn(){if(PB.ev||FW.o||LRN.o||RT.o||SM.o||NL.o||SR.L||CS.on){const cs=CS.on&&CS.n;csStop();srStop();pbStop();fwStop();lsStop();rtStop();shStop();nlStop();pgOff();return cs?0:coach('Stopped. Pick another song any time!')}renderSongs();const d=$('#sp');if(!d.open)d.show();d.scrollTop=0}
-function songsOff(){csStop();srStop();pbStop();fwStop();lsStop();rtStop();shStop();nlStop();pgOff();recStop();if($('#sp').open)$('#sp').close()}
+/* ---- How every mode ends (Yan 12/25: "a lot of the Modes go to free play once they finish … This is really bad game design …
+   Finishing one block should progress to the next block, not completely change the mode"). The one place that decides:
+   - finished or passed: modeEnd shows a short result and the next block, lesson or round of the same mode starts by itself
+     (auto: seconds; MD_AUTO); after the last one it says so and offers to repeat or pick another
+   - not passed: the same block again, by itself
+   - after a song (songEnd): the next song or again, the player's choice
+   - stopped (modeStop): back to the menu the mode was opened from (MD.from); a menu opened from the map closes to the map
+   Free play shows only when the player picked it on the map (G.picked) and nothing has just ended. modeWatch makes sure: it
+   runs at every start and stop of a mode (songBtn), and a mode that ended without a card goes to its menu, so a mode added
+   later can't fall into Free play either. A new mode must be added to modeOn and modeStopAll. ---- */
+var MD={from:null,open:'songs',was:false,q:0,card:null,last:0};const MD_AUTO=4.5;
+const modeOn=()=>!!(PB.ev||FW.o||LRN.o||RT.o||SM.o||NL.o||SR.L||CS.on);
+function modeStopAll(){modeCardOff();csStop();srStop();pbStop();fwStop();lsStop();rtStop();shStop();nlStop();pgOff()}
+function modeWatch(){if(modeOn()){MD.was=true;modeCardOff()}modeTitle();modeLater()}
+function modeLater(){if(!MD.q)MD.q=setTimeout(modeSettle,0)}
+function modeSettle(){MD.q=0;if(SCREEN!='play'||!G?.free||modeOn()||MD.card||$('#sp').open)return;if(RC.on){MD.was=false;return}
+ if(MD.was)return modeMenu();if(!G.picked)show('map')}
+$('#sp').addEventListener('close',modeLater);
+function modeTitle(){const e=$('#ptitle');if(!e||!G?.free)return;const o=SM.o||RT.o||LRN.o||FW.o;e.textContent=MD.card?.mode||(CS.on?'Cascade':SR.L?cName(SR.L):o||NL.o?(o||NL.o).t:PB.ev?PB.name:G.picked?'Free play':G.home=='rh'?'Rhythm':'Sight reading')}
+/* the menu the mode was opened from */
+function modeMenu(){MD.was=false;const k=MD.from||(G.picked?'songs':G.home);if(k=='tools'){if(!G.picked)show('map');return openTools()}if(k=='songs')return songsOpen();coursePanel(k)}
+function modeStop(){const cs=CS.on&&CS.n;modeStopAll();if(cs)toast(RAW);else coach('Stopped. Pick another any time!');modeMenu()}
+/* the card that is up: go is what follows, by itself after auto seconds (0: only when chosen); it waits while a dialog is open */
+function modeCard(c){modeCardOff();MD.card=c;c.left=c.auto||0;c.el.querySelector('.mdt i')?.style.setProperty('transform','scaleX(1)')}
+function modeCardOff(){if(!MD.card)return;const c=MD.card;MD.card=null;if(c.el.id=='mend')c.el.remove();document.body.classList.remove('mdfull')}
+function modeGo(){const c=MD.card;if(!c)return;modeCardOff();c.go()}
+setInterval(()=>{const c=MD.card,n=performance.now(),dt=Math.min(.3,(n-MD.last)/1000);MD.last=n;if(!c||!c.auto||dlg()||document.hidden)return;c.left-=dt;
+ c.el.querySelector('.mdt i')?.style.setProperty('transform',`scaleX(${Math.max(0,c.left/c.auto)})`);if(c.left<=0)modeGo()},100);
+/* {mode, title, text, lab, go, auto, alt:[{lab,go}], menu, strip}: lab and go are the main button and what follows by itself */
+function modeEnd(c){const box=$('.stf.fpst');if(!box||!G?.free)return;const d=document.createElement('div'),alt=c.alt||[];d.id='mend';d.className=c.strip?'strip':'';d.setAttribute('role','status');
+ d.innerHTML=`<b>${esc(c.title)}</b>${c.text?`<p>${esc(c.text)}</p>`:''}<div class="mdb"><button class="btn sm mdgo" data-a="go">${esc(c.lab)} ▶</button>${alt.map((x,i)=>`<button class="btn sm alt" data-a="alt" data-i="${i}">${esc(x.lab)}</button>`).join('')}<button class="btn sm alt" data-a="done">${esc(c.menu||'Pick another')}</button></div>${c.auto?'<small class="mdt">Starts by itself (Middle C: now)<i></i></small>':''}`;
+ d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a=='go')return modeGo();if(b.dataset.a=='done')return modeStop();modeCardOff();alt[+b.dataset.i].go()};
+ modeCard({...c,el:d});box.append(d);document.body.classList.toggle('mdfull',!c.strip);modeTitle();$('#fsong').textContent='■ Stop song';if(SR.L)srMark()}
+/* after a song: the next one on its shelf (in the same version), or this one again; retry puts "again" first */
+function songNext(o){const A=TUNES.filter(x=>x.k==o.k&&(x.lv||1)==1),n=A[A.findIndex(x=>songKey(x)==songKey(o))+1];return n?n.g&&TUNES.find(x=>x.g==n.g&&x.lv==(o.lv||1))||n:null}
+function songEnd(o,start,title,text,opt={}){const nx=songNext(o),go=x=>{SPO=songKey(x);if(x.g)SPL[x.g]=x.lv;spdNew('song:'+x.id);start(x)},A={lab:'Play again',go:opt.again||(()=>go(o))},N_=nx&&{lab:'Next song: '+nx.t,go:()=>go(nx)};
+ modeEnd({mode:o.t,strip:opt.strip,title,text:[text,nx?'':`That was the last song in ${SPG.find(g=>g[0]==o.k)?.[1]||'this group'}.`].filter(Boolean).join(' '),...(N_&&!opt.retry?N_:A),alt:N_?[opt.retry?N_:A]:[],menu:'Pick another song'})}
+
+function songsOpen(){renderSongs();const d=$('#sp');if(!d.open)d.show();d.scrollTop=0}
+function songsBtn(){if(modeOn()||MD.card)return modeStop();songsOpen()}
+function songsOff(){modeStopAll();recStop();if($('#sp').open)$('#sp').close()}
 const SPL={};
 const spRow=(t,sm,btns,x='')=>`<div class="sg"><div><b>${t}</b><small>${sm}</small>${x}</div>${btns}</div>`;
 /* one course on its own (from the main menu); the Songs button shows everything */
-function coursePanel(c){$('#spt').textContent=c=='all'?'Lessons':c=='rh'?'Rhythm':'Sight reading';$('#spb').innerHTML=`<div class="tps">${c=='all'?`<h3>Sight reading</h3>${srShelf(spRow)}<h3>Rhythm</h3>${srShelf(spRow,'rh')}${OLDM()?drRow():''}`:srShelf(spRow,c)}</div>`;const d=$('#sp');if(!d.open)d.show();d.scrollTop=0}
+function coursePanel(c){MD.open=c;$('#spt').textContent=c=='all'?'Lessons':c=='rh'?'Rhythm':'Sight reading';$('#spb').innerHTML=`<div class="tps">${c=='all'?`<h3>Sight reading</h3>${srShelf(spRow)}<h3>Rhythm</h3>${srShelf(spRow,'rh')}${OLDM()?drRow():''}`:srShelf(spRow,c)}</div>`;const d=$('#sp');if(!d.open)d.show();d.scrollTop=0}
 /* the Songs shelf (14.2, Yan: "a lot of stuff that doesn't belong in that menu"): songs only, a tab for each group and one
    for the player's own recordings; each song is one line, and tapping it opens its choices (Listen, Learn, Recital, Sheet
    music, its versions and which keyboards it fits). The courses moved to the Lessons button; the notes on how Learn,
@@ -2362,7 +2422,7 @@ let SPK='beg',SPO=null,SPH=false;
 const SPG=[['beg','First songs'],['holiday','Holiday'],['fun','Fun'],['pop','Pop'],['folk','Folk'],['classic','Classical'],['mine','My recordings']];
 const drRow=()=>{const dr=drGet();return `<h3>Today's drill</h3><div class="sgl">${spRow("Today's drill",`A new short tune each time, from the notes you know: ${DRT[dr.tier].n}. Scored on keeping going, not on every note.${dr.n?` Today: ${dr.n} played, best ${dr.best}%.`:''}`,`<button class="pl" data-a="drill">▶ Start drill</button>`)}</div>`};
 const songKey=o=>o.g||o.id;
-function renderSongs(){$('#spt').textContent='Songs';const mine=recList(),row=spRow,lr=lrGet(),l2=nlGet(),rc=rtGet();
+function renderSongs(){MD.open='songs';$('#spt').textContent='Songs';const mine=recList(),row=spRow,lr=lrGet(),l2=nlGet(),rc=rtGet();
  const btns=o=>`<button class="pl" data-a="listen" data-id="${o.id}">▶ Listen</button><button class="lrn" data-a="learn" data-id="${o.id}">Learn</button><button data-a="recital" data-id="${o.id}">Recital</button><button data-a="sheet" data-id="${o.id}">Sheet music</button>${OLDM()?`<button data-a="along" data-id="${o.id}">Play along</button><button data-a="learnc" data-id="${o.id}">Cascading learn</button>`:''}`,
   kfit=o=>{const lo=o.min-pc(o.min);return o.min>=48&&o.max<=79?'home':o.max<=lo+31?'shift':o.min>=36&&o.max<=79?'k44':o.min>=36&&o.max<=84?'k49':'full'},kN=f=>f=='full'?88:f=='k49'?49:f=='k44'?44:32,kok=(o,n)=>o.min>=KLO[n]&&o.max<=KLO[n]+n-1||n==32&&kfit(o)=='shift',kbl=o=>{const f=kfit(o);return `<span class="kfit ${f}${kN(f)>FP.kn?' big':''}" title="Notes ${nn(o.min)} to ${nn(o.max)}. Plays on: ${[32,49,88].filter(n=>kok(o,n)).join(', ')}-key keyboards">${[32,49,88].map(n=>`<b class="kz${kok(o,n)?'':' no'}">${kok(o,n)?'✓':'✗'} ${n}</b>`).join('')} keys · ${nn(o.min)}–${nn(o.max)}${f=='shift'?` (32: OCTAVE ${o.min<48?'down':'up'})`:''}${f=='full'?' · needs a full piano':''}</span>`},
   star=o=>(NEWS.has(o.g||o.id)?' <span class="nwt">New</span>':'')+(l2[o.id]?.n>=90?` <span class="lst" title="Learn: ${l2[o.id].t>=90?'notes and tempo':'notes'} mastered">${l2[o.id].t>=90?'★★':'★'}</span>`:'')+(OLDM()&&lr[o.id]?` <span class="lst">${'★'.repeat(lr[o.id].s||0)}${lr[o.id].r>=70?' ♪':''}</span>`:''),
@@ -2384,7 +2444,7 @@ $('#spb').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;co
  if(a=='grp'){SPK=b.dataset.k;SPO=null;renderSongs();$('#sp').scrollTop=0;return}
  if(a=='open'){SPO=SPO==id?null:id;return renderSongs()}
  if(a=='help'){SPH=!SPH;return renderSongs()}
- $('#sp').close();csStop();srStop();rtStop();shStop();nlStop();if(a=='cascade')return csStart();if(a=='sr')return srGo();if(a=='rh')return rhGo();if(a=='srplace')return srPlace();if(a=='srweak')return srWarm(true);if(a=='srl')return srLesson(id);if(a=='drill')return OLDM()?drStart():0;if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)pbPlay(s.ev,s.n);return}
+ MD.from=MD.open;$('#sp').close();modeStopAll();if(a=='cascade')return csStart();if(a=='sr')return srGo();if(a=='rh')return rhGo();if(a=='srplace')return srPlace();if(a=='srweak')return srWarm(true);if(a=='srl')return srLesson(id);if(a=='drill')return OLDM()?drStart():0;if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)recPlay(s);return}
  const o=TUNES.find(o=>o.id==id);if(!o)return;spdNew('song:'+o.id);if(a=='listen')songListen(o);else if(a=='learn')nlStart(o);else if(a=='learnc'&&OLDM())lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else if(a=='along'&&OLDM())fwStart(o)};
 /* the Speed button: as written, or a tempo by name; the Fingering button shows the finger numbers on the page */
 /* the speed slider: slow on the left, quick on the right, named the way musicians name speeds (it clicks onto each name);
@@ -2406,7 +2466,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape')tpClose()});
 function spdShow(){spdPos();if(LRN.o)lsMark()}
 
 /* ---------- screens ---------- */
-function show(id){tpClose();$$('.scr').forEach(s=>s.classList.toggle('on',s.id=='s-'+id));SCREEN=id;offShow();{const on=id=='play'&&!!G?.free;document.body.classList.toggle('fp',on);if(id=='play')neOn();else neOff()}if(id!='play')$('#tc')?.remove();document.body.classList.toggle('tester',isT());$('#tblock').hidden=!!G?.free;if($('#tp').open)$('#tp').close();if($('#ip').open)$('#ip').close();if(id!='play'){clearT();songsOff();fpAll();if(G){G.live=false;G.rt=null}G=null}
+function show(id){tpClose();modeCardOff();$$('.scr').forEach(s=>s.classList.toggle('on',s.id=='s-'+id));SCREEN=id;offShow();{const on=id=='play'&&!!G?.free;document.body.classList.toggle('fp',on);if(id=='play')neOn();else neOff()}if(id!='play')$('#tc')?.remove();document.body.classList.toggle('tester',isT());$('#tblock').hidden=!!G?.free;if($('#tp').open)$('#tp').close();if($('#ip').open)$('#ip').close();if(id!='play'){clearT();songsOff();fpAll();if(G){G.live=false;G.rt=null}G=null}
  if(id=='map')renderMap();if(id=='prof')renderProf();if(id=='clo')renderClo()}
 function totalStars(p){return Object.values(p.lv).reduce((a,b)=>a+(b.stars||0),0)}
 let pick='pink';
@@ -2431,8 +2491,8 @@ function renderMap(){if(!P)return show('prof');const st=stageOf(P.xp),nx=STAGES[
  const c=$('.pad.cur');if(c)c.scrollIntoView({block:'center'})}
 $('#mapw').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b)return;const i=+b.dataset.l;if(!unlocked(i))return toast('Finish the level before this one to unlock it!');ac();startLevel(i)});
 $('#goClo').onclick=$('#mav').onclick=()=>show('clo');$('#goJam').onclick=()=>{ac();startFree()};
-/* the two courses have their own buttons on the main menu (Yan 12/24: "sight reading should be on the main menu", "also add a section on rhythm exercises"): free play opens with that course's list */
-$('#goSR').onclick=()=>{ac();startFree();coursePanel('sr')};$('#goRh').onclick=()=>{ac();startFree();coursePanel('rh')};$('#goProf').onclick=()=>{P=null;show('prof')};
+/* the two courses have their own buttons on the main menu (Yan 12/24: "sight reading should be on the main menu", "also add a section on rhythm exercises"): the course's own list opens, and closing it goes back to the map (never to Free play) */
+$('#goSR').onclick=()=>{ac();startFree('sr');coursePanel('sr')};$('#goRh').onclick=()=>{ac();startFree('rh');coursePanel('rh')};$('#goProf').onclick=()=>{P=null;show('prof')};
 let armed=null;
 function renderClo(){const st=stageOf(P.xp);
  $('#clow').innerHTML=`<div class="pbar" style="padding-left:0;padding-right:0"><button class="btn sm alt" id="cback">Map</button><h1>${esc(P.name)}'s closet</h1><button class="btn sm alt tt ttopen">Test tools</button><div class="shl pill">${shellSVG}<span>${P.shells}</span></div></div>
@@ -2491,7 +2551,7 @@ $('#tpb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  if(['right','wrong','next','lesson','goto'].includes(a)){d.close();if(!G||G.free)return;if(a=='right'||a=='wrong')return answer(a=='right');if(a=='lesson')return play();G.live=false;G.rt=null;if(a=='goto')G.r=v-1;return play()}
  if(a=='flag'){TF[b.dataset.v]=!TF[b.dataset.v];markAns();return renderTools()}
  if(a=='oldm'){window.PP_OLDMODES=!OLDM();if($('#sp').open)$('#sp').close();return renderTools()}
- if(a=='drill'){window.PP_OLDMODES=true;d.close();if(!(SCREEN=='play'&&G?.free))startFree();return drStart()}
+ if(a=='drill'){window.PP_OLDMODES=true;d.close();if(!(SCREEN=='play'&&G?.free))startFree('tools');modeStopAll();MD.from='tools';return drStart()}
  if(a=='reset'){if(!tArm){tArm=true;return renderTools()}tArm=false;Object.assign(P,newProf(P.name,'pink'),{id:P.id});save(P,true);show('map');return toast(P.name+' is an egg again.')}
  if(a=='stage')P.xp=STAGES[v].xp;if(a=='almost')P.xp=STAGES[stageOf(P.xp)+1].xp-1;
  if(a=='shells')P.shells=v?P.shells+v:0;

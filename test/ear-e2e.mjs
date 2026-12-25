@@ -320,7 +320,9 @@ if (MIC) {      /* the sound check listens */
   const send = (b) => page.evaluate(([id, b]) => __midi.send(id, b), [k1, b]);
   /* the Songs shelf (14.2): a tab per group, one line a song; opening a song shows its choices. Lessons holds the courses */
   const spIs = t => page.evaluate(t => document.querySelector('#sp').open && document.querySelector('#spt').textContent === t, t);
-  const shelfOpen = async () => { if (await spIs('Songs')) return; if (await page.evaluate(() => document.querySelector('#sp').open)) await page.click('#spx'); for (let i = 0; i < 2 && !await page.evaluate(() => document.querySelector('#sp').open); i++) { await page.click('#fsong'); await sleep(150); } await T.until(() => document.querySelector('#sp').open && document.querySelector('#spt').textContent === 'Songs'); };
+  /* 15.4: Stop opens the menu a mode came from, so the shelf may already be up (or Lessons, which is closed first) */
+  const shelfOpen = async () => { for (let i = 0; i < 4; i++) { if (await spIs('Songs')) return; if (await page.evaluate(() => document.querySelector('#sp').open)) await page.click('#spx'); await page.click('#fsong'); await sleep(150); } await T.until(() => document.querySelector('#sp').open && document.querySelector('#spt').textContent === 'Songs'); };
+  const stopRun = async () => { await page.click('#fsong'); await sleep(150); if (await page.evaluate(() => document.querySelector('#sp').open)) { await page.click('#spx'); await sleep(60); } };      /* ■ Stop, then the menu it opens is closed */
   const songShow = async id => { await shelfOpen(); const o = await page.evaluate(id => { const o = __t.TUNES.find(o => o.id === id); return { k: o.k, key: o.g || o.id, g: o.g, lv: o.lv }; }, id);
     await page.click(`#spb [data-a="grp"][data-k="${o.k}"]`); if (!await page.$(`#spb .sg2.open[data-key="${o.key}"]`)) await page.click(`#spb .sgn[data-id="${o.key}"]`);
     if (o.g && !await page.$(`#spb [data-a="lv"][data-g="${o.g}"][data-lv="${o.lv}"].on`)) await page.click(`#spb [data-a="lv"][data-g="${o.g}"][data-lv="${o.lv}"]`); };
@@ -379,7 +381,7 @@ if (MIC) {      /* the sound check listens */
   const recs = () => page.evaluate(() => JSON.parse(localStorage.getItem('apond.rec.' + __t.P.id) || '[]'));
   let rec = await recs();
   check('Stop recording keeps the song on this device, for this player', rec.length === 1 && rec[0].n === 'My song 1' && rec[0].ev.filter(e => e[1] === 'd').map(e => e[2]).join() === '60,64,67' && rec[0].ev.filter(e => e[1] === 'u').length === 3 && !(await page.evaluate(() => __t.RC.on)), JSON.stringify(rec).slice(0, 300));
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   const pare0 = await page.evaluate(() => ({ tabs: [...document.querySelectorAll('#spb [data-a="grp"]')].map(b => b.textContent).join('|'), on: document.querySelector('#spb .sgt.on')?.dataset.k, rows: document.querySelectorAll('#spb .sgn').length, btns: document.querySelectorAll('#spb .sga button').length, courses: !!document.querySelector('#spb [data-a="sr"],#spb [data-a="rh"],#spb [data-a="cascade"],#spb [data-a="srl"]'), help: !!document.querySelector('#spb .sghelp'), words: document.querySelector('#spb').textContent.length }));
   await songShow('star');
   const pare = await page.evaluate(() => ({ along: document.querySelectorAll('#spb [data-a="along"]').length, casc: document.querySelectorAll('#spb [data-a="learnc"]').length, open: document.querySelectorAll('#spb .sg2.open').length, btns: [...document.querySelectorAll('#spb .sg2.open .sga button[data-a]')].map(b => b.textContent) }));
@@ -391,7 +393,7 @@ if (MIC) {      /* the sound check listens */
   const om0 = await page.evaluate(() => document.querySelector('#tpb [data-a="oldm"]')?.textContent); await page.click('#tpb [data-a="oldm"]');
   const om1 = await page.evaluate(() => ({ b: document.querySelector('#tpb [data-a="oldm"]').textContent, on: !!window.PP_OLDMODES, drill: !!document.querySelector('#tpb [data-a="drill"]') })); await page.click('#tpx');
   check('the old modes (Play along, Cascading learn, Today\'s drill) are off for players; Test tools → Old modes turns them on', om0 === 'Old modes: off' && om1.b === 'Old modes: on' && om1.on && om1.drill, JSON.stringify([om0, om1]));
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   const shelf = await page.evaluate(() => { const cnt = {}; let tags = 0; for (const k of [...document.querySelectorAll('#spb [data-a="grp"]')].map(b => b.dataset.k)) { document.querySelector(`#spb [data-a="grp"][data-k="${k}"]`).click(); cnt[k] = k === 'mine' ? document.querySelectorAll('#spb [data-a="mine"]').length : document.querySelectorAll('#spb .sgn').length; tags += document.querySelectorAll('#spb .nwt').length; } document.querySelector('#spb [data-a="grp"][data-k="beg"]').click(); window.__tags = tags;
     const songRows = Object.entries(cnt).filter(([k]) => k !== 'mine').reduce((a, [, v]) => a + v, 0); return { mine: cnt.mine, along: songRows, n: __t.TUNES.length, fit: __t.TUNES.every(o => o.min >= 48 && o.max <= 79), fun: __t.TUNES.filter(o => o.k === 'fun').length, cl: __t.TUNES.filter(o => o.k === 'classic').length, rows: __t.TUNES.filter(o => (o.lv || 1) === 1).length, hol: __t.TUNES.filter(o => o.k === 'holiday' && o.lv === 1).length, pop: __t.TUNES.filter(o => o.k === 'pop' && o.lv === 1).length, three: __t.TUNES.filter(o => o.g).every(o => [1, 2, 3].every(l => __t.TUNES.some(x => x.g === o.g && x.lv === l))), learn: songRows }; });
   check('Songs shows my song under My recordings, and every song on its tab: fun and classical songs that fit the 32 keys', shelf.mine === 1 && shelf.along === shelf.rows && shelf.learn === shelf.rows && shelf.n >= 50 && shelf.fun >= 8 && shelf.cl >= 8 && shelf.hol >= 6 && shelf.pop >= 3 && shelf.three && shelf.fit, JSON.stringify(shelf));
@@ -405,15 +407,15 @@ if (MIC) {      /* the sound check listens */
   check('my song plays back by itself', await T.until(() => __t.FP.n >= 3 && !!__t.PB.ev, 3000) || await page.evaluate(n => __t.FP.n > n, n0.cols));
   await T.until(() => !__t.PB.ev, 5000);
   const pb = await page.evaluate(() => ({ cols: __t.FP.n, total: __t.NE.total, held: __t.FP.held.size, btn: document.querySelector('#fsong').textContent }));
-  check('all three notes, lit and heard, without counting as notes played, and every key let go at the end', pb.cols === n0.cols + 3 && pb.total === n0.total && pb.held === 0 && /Songs/.test(pb.btn), JSON.stringify([n0, pb]));
+  check('all three notes, lit and heard, without counting as notes played, and every key let go at the end', pb.cols === n0.cols + 3 && pb.total === n0.total && pb.held === 0 && await page.evaluate(() => /That was/.test(document.querySelector('#mend')?.textContent || '')), JSON.stringify([n0, pb]));
   /* listen to a song from the shelf; the Songs button stops it */
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   await songGo('ode', 'listen'); await sleep(1200);
   check('Listen plays a song from the shelf', await page.evaluate(() => !!__t.PB.ev && __t.FP.n > 0 && /Stop song/.test(document.querySelector('#fsong').textContent) && /Ode to Joy/.test(__t.RAW)));
-  await page.click('#fsong'); await sleep(150);
+  await stopRun();
   check('and Stop song lets every key go', await page.evaluate(() => !__t.PB.ev && __t.FP.held.size === 0 && !document.querySelector('#kb .on') && /Songs/.test(document.querySelector('#fsong').textContent)));
   /* play along */
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   await songGo('buns', 'along');
   check('Play along makes the first key of the song glow', await page.evaluate(() => __t.FW.o?.id === 'buns' && document.querySelector('#kb [data-m="64"]').classList.contains('next') && /1 of 17/.test(document.querySelector('#fwp').textContent)));
   await send([0x90, 65, 80]); await sleep(60); await send([0x80, 65, 0]);
@@ -425,7 +427,7 @@ if (MIC) {      /* the sound check listens */
   await T.shot('free-play-songs');
   const key = async m => { await send([0x90, m, 80]); await sleep(50); await send([0x80, m, 0]); await sleep(60); };
   /* versions: Easy, Medium, Hard; Hard needs both hands */
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   await songShow('jingle3');
   const v3 = await page.evaluate(() => ({ along: !!document.querySelector('#spb [data-a="along"][data-id="jingle3"]'), on: document.querySelector('#spb [data-g="jingle"].on')?.textContent, lh: __t.TUNES.find(o => o.id === 'jingle3').st[0].lh, lh2: __t.TUNES.find(o => o.id === 'jingle2').st[0].lh, lh1: __t.TUNES.find(o => o.id === 'jingle1').st[0].lh }));
   check('a holiday song comes in Easy, Medium and Hard (the tune alone, a left-hand note, a left-hand chord)', v3.along && v3.on === 'Hard' && !v3.lh1 && v3.lh2?.join() === '48' && v3.lh.join() === '48,52,55', JSON.stringify(v3));
@@ -435,10 +437,10 @@ if (MIC) {      /* the sound check listens */
   await key(48); await key(55);
   const h2 = await page.evaluate(() => __t.FW.i);
   check('Play along on Hard waits for both hands: the tune note and the chord', h1.i === 0 && h1.next.join() === '48,55' && h2 === 1, JSON.stringify([h1, h2]));
-  await page.click('#fsong'); await sleep(100);
+  await stopRun();
   /* learn a song: part by part: listen, tap the rhythm, with the glow, by yourself; then the whole song, then in time */
   const sched = (ms) => page.evaluate(([id, ms]) => { const w = __t.LRN.win, its = __t.LRN.o.pg.its, AC = __t.AC; w.ks.filter(k => its[k].ms.length).forEach((k, q) => { const t = w.t0 + its[k].b * w.spb, m = ms ? ms[q] : 64; setTimeout(() => { __midi.send(id, [0x90, m, 80]); setTimeout(() => __midi.send(id, [0x80, m, 0]), 90); }, Math.max(0, (t - AC.currentTime) * 1000 + 15)); }); }, [k1, ms]);
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   await songGo('buns', 'learnc');
   const l0 = await page.evaluate(() => ({ n: __t.LRN.ph.length, st: __t.LRN.st, p: document.querySelector('#fwp').textContent, hear: !document.querySelector('#fhear').hidden, its: document.querySelectorAll('#fpn .it').length, cur: !!document.querySelector('#pgcur') }));
   check('Learn splits the song into parts, shows the page of music, and plays part 1 first', l0.n === 4 && l0.st === 'listen' && /part 1 of 4/.test(l0.p) && l0.hear && l0.its >= 6, JSON.stringify(l0));
@@ -470,7 +472,7 @@ if (MIC) {      /* the sound check listens */
   const intime = await T.until(() => !__t.LRN.o, 30000);
   const lr2 = await page.evaluate(() => ({ raw: __t.RAW, lr: JSON.parse(localStorage.getItem('apond.learn.' + __t.P.id) || '{}').buns }));
   check('then the whole song in time: keeping going is what counts, and it is kept', rh && intime && /kept going for 100%/.test(lr2.raw) && lr2.lr.r === 100 && lr2.lr.s === 3, JSON.stringify(lr2));
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   await songShow('buns'); check('and the shelf shows the stars', await page.evaluate(() => /★★★ ♪/.test([...document.querySelectorAll('#spb .sg2')].find(e => /Hot Cross Buns/.test(e.textContent))?.textContent || '')));
   /* a daily drill: a new tune from the notes learned so far, played in time once; keeping going opens new notes (Lessons, with the old modes on) */
   await lessons(); await page.click('#spb [data-a="drill"]');
@@ -496,20 +498,20 @@ if (MIC) {      /* the sound check listens */
   const sp = await page.evaluate(() => document.querySelector('#ftempo').textContent);
   check('sliding names the speed as it goes, and clicks onto a name near one', /Vivace 150/.test(sp150) && /Largo 50/.test(sp) && !(await page.evaluate(() => document.querySelector('#fspdr').hidden)), sp150 + ' / ' + sp);
   await page.click('#fspx');
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   await songGo('ode', 'listen'); await sleep(300);
   const spNew = await page.evaluate(() => [document.querySelector('#ftempo').textContent, __t.PG.tl?.spb]);
   check('a new song opens at Moderato (Yan 12/25: "every exercise"), whatever speed was picked before', /Moderato 108/.test(spNew[0]) && Math.abs(spNew[1] - 60 / 108) < .01, JSON.stringify(spNew));
-  await page.click('#fsong'); await sleep(100);
+  await stopRun();
   await page.click('#ftempo'); await sleep(100); await slide(52); await page.click('#fspx');
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   await songGo('ode', 'listen'); await sleep(300);
   const spb = await page.evaluate(() => __t.PG.tl?.spb);
   check('the same song again keeps the speed picked: Largo plays it at 50 beats a minute, with the notes falling in time', /Largo/.test(sp) && Math.abs(spb - 1.2) < .01, `${sp} ${spb}`);
-  await page.click('#fsong'); await sleep(100);
+  await stopRun();
   await page.click('#ftempo'); await page.click('#fspdr'); await page.click('#fspx');
   check('As written puts the song back to its own speed', /As written/.test(await page.textContent('#ftempo')) && await page.evaluate(() => document.querySelector('#fspdr').hidden));
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   await songGo('mozart', 'along');
   check('the next song opens at Moderato again', /Moderato 108/.test(await page.textContent('#ftempo')));
   const pg1 = await page.evaluate(() => ({ ac: document.querySelectorAll('#fpn .ac').length, fg: document.querySelectorAll('#fpn .fg').length, its: document.querySelectorAll('#fpn .it').length, la: document.querySelectorAll('#fpn .it.la').length, dy: [...document.querySelectorAll('#fpn .dy')].map(e => e.textContent).join(' '), dyw: document.querySelector('#fpn .dyw')?.textContent }));
@@ -521,17 +523,17 @@ if (MIC) {      /* the sound check listens */
   const dv = await page.evaluate(() => { const v = id => __t.tuneEv(__t.TUNES.find(o => o.id === id)).filter(e => e[1] === 'd').map(e => e[3]); const h = v('hall'), s = v('surprise'), b = v('buns');
     return { hall: [h[0], h.at(-1)], surprise: [s[0], s.at(-1)], buns: [...new Set(b)], marks: __t.TUNES.filter(o => o.st.some(x => x.dy)).length }; });
   check('loudness marks: shown under the staff with no words beside them (14.3), and played softer and louder', pg1.dy === 'f' && !pg1.dyw && dv.hall[0] < .35 && dv.hall[1] > .95 && dv.surprise[0] < .45 && dv.surprise[1] > .95 && dv.buns.length === 1 && Math.abs(dv.buns[0] - .7) < .01 && dv.marks >= 30, JSON.stringify([pg1.dy, pg1.dyw, dv]));
-  await page.click('#fsong'); await sleep(100); await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await stopRun(); await shelfOpen();
   await songGo('morning', 'along');
   const hp = await page.evaluate(() => { __t.PG.cur = 12; __t.pgDraw(); return { n: document.querySelectorAll('#fpn .hpn').length, w: [...document.querySelectorAll('#fpn .dy')].map(e => e.textContent).join(' ') }; });
   check('getting louder and softer are drawn as wedges, up to the next mark', hp.n === 2 && hp.w === 'f p', JSON.stringify(hp));
   check('a trill is played as the note and the one above it in turn', tr.tr >= 1 && tr.ev > tr.steps, JSON.stringify(tr));
-  await page.click('#fsong'); await sleep(100);
+  await stopRun();
   /* recital: play from the music, no help and no word until the end of each line, then the line comes back marked */
   const rc_rplay = (plan) => page.evaluate(([id, plan]) => { const R = __t.RT, w = R.win, its = R.o.pg.its, AC = __t.AC;
     w.ks.forEach((k, q) => { const p = plan[q] || {}; if (p.skip) return; const m = its[k].ms[0] + (p.wrong ? 5 : 0), t = w.start + (its[k].b - w.s0) * w.spb * (p.scale || 1) + (p.shift || 0);
       setTimeout(() => { __midi.send(id, [0x90, m, 80]); setTimeout(() => __midi.send(id, [0x80, m, 0]), 90); }, Math.max(0, (t - AC.currentTime) * 1000 + 15)); }); return w.ks.length; }, [k1, plan]);
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   await songShow('star'); const rc_shelfR = await page.evaluate(() => document.querySelectorAll('#spb [data-a="recital"]').length);
   await songGo('star', 'recital');
   const rc_r0 = await page.evaluate(() => ({ st: __t.RT.st, its: document.querySelectorAll('#fpn .it').length, cur: !!document.querySelector('#pgcur'), next: document.querySelector('#fnext').hidden, p: document.querySelector('#fwp').textContent, wait: __t.RT.win.start - __t.AC.currentTime }));
@@ -558,9 +560,9 @@ if (MIC) {      /* the sound check listens */
   check('dragging and speeding up part way are caught too; a steady line is clean', rc_tp.drag.startsWith('drag/') && rc_tp.speedup.startsWith('rush/') && rc_tp.steady === '/0/0', JSON.stringify(rc_tp));
   await page.click('#fnext'); await sleep(200);
   check('Next line moves on to line 2', await page.evaluate(() => __t.RT.L === 1 && __t.RT.st === 'play' && /line 2 of/.test(document.querySelector('#fwp').textContent)));
-  await page.click('#fsong'); await sleep(100);
+  await stopRun();
   /* sheet music: just the music, no cursor and no marks; the page turns at the end of a line, or with Back / Next line */
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   const kf = await page.evaluate(() => { const T = __t.TUNES, grp = k => document.querySelector(`#spb [data-a="grp"][data-k="${k}"]`).click(), open = key => document.querySelector(`#spb .sgn[data-id="${key}"]`).click(), look = () => document.querySelector('#spb .sg2.open .kfit');
     const out = [], lv = []; for (const o of T.filter(o => (o.lv || 1) === 1)) { grp(o.k); open(o.g || o.id); out.push(look()?.textContent || ''); lv.push(...[...document.querySelectorAll('#spb .sg2.open button.lv')].map(b => b.title)); }
     T.push({ id: 'qa88', k: 'fun', t: 'Wide test', by: 'test', bpm: 100, st: [], min: 33, max: 84 }); grp('fun'); const wrow = document.querySelector('#spb .sgn[data-id="qa88"]')?.textContent; open('qa88'); const w = look(), wide = w?.textContent, wcls = w?.className; T.pop(); grp('fun');
@@ -583,10 +585,10 @@ if (MIC) {      /* the sound check listens */
   await page.setViewportSize({ width: 1180, height: 1000 }); await sleep(300); const sm4b = await sm_look();
   check('a taller window shows more lines on the page, keeping the place', sm4b.n > sm0.n && sm4b.sys === sm4b.n && sm4b.L <= sm4.L, JSON.stringify([sm0.n, sm4b.n, sm4b.L]));
   await page.setViewportSize({ width: 1180, height: 760 }); await sleep(200);
-  await page.click('#fsong'); await sleep(100);
+  await stopRun();
   const sm5 = await page.evaluate(() => ({ o: __t.SM.o, pg: __t.PG.o, b: document.querySelector('#fsback').hidden && document.querySelector('#fsnext').hidden, p: document.querySelector('#fwp').textContent }));
   /* Learn: two lines of music, only the song's keys lit; the notes first (the music waits, a wrong key is marked), then the tempo with the metronome */
-  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await shelfOpen();
   await songGo('buns', 'learn'); await sleep(200);
   const nl_look = () => page.evaluate(() => ({ st: __t.NL.st, i: __t.NL.i, N: __t.NL.ks.length, o: __t.NL.o?.id, cur: __t.PG.cur, k0: __t.NL.ks[__t.NL.i], sys: document.querySelectorAll('#fpsvg .sys').length, n: __t.NL.lay?.n, ln: __t.NL.lay?.lines.length, rwr: document.querySelectorAll('#fpsvg .rwr').length, rpt: [...document.querySelectorAll('#fpsvg .rpt')].map(e => e.textContent), lit: document.querySelectorAll('#kb .insong').length, glow: document.querySelectorAll('#kb .next').length,
     want: __t.NL.o ? new Set(__t.NL.ks.flatMap(k => [...__t.NL.o.st[k].ms, ...(__t.NL.o.st[k].lh || [])])).size : 0, p: document.querySelector('#fwp').textContent, next: [document.querySelector('#fnext').hidden, document.querySelector('#fnext').textContent], again: [document.querySelector('#fagain').hidden, document.querySelector('#fagain').textContent], raw: __t.RAW, force: __t.MT.force }));
@@ -635,7 +637,7 @@ if (MIC) {      /* the sound check listens */
   check('the line is judged: the note it waited on is wrong (with the key played), the rest right and on time', wt4.st === 'trep' && wt4.on === wt4.nE - 1 && wt4.r0?.w === 'wrong' && !wt4.tempo, JSON.stringify(wt4));
   await nl_tap(2); const nv5 = await nl_look();
   check('after a step, tapping a note goes back to the notes step on that note', nv5.st === 'notes' && nv5.i === 2 && nv5.cur === nv5.k0 && /Back to the notes/.test(nv5.raw), JSON.stringify(nv5));
-  await page.click('#fsong'); await sleep(100); await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await stopRun(); await shelfOpen();
   await songShow('buns'); const nl6 = await page.evaluate(() => ({ star: document.querySelector('#spb .sgn[data-id="buns"]').closest('.sg2').querySelector('.lst')?.textContent, nl: __t.NL.o, lit: document.querySelectorAll('#kb .insong').length }));
   check('the shelf shows ★★ for it; Stop song put the lit keys back', /★★/.test(nl6.star) && !nl6.nl && !nl6.lit, JSON.stringify(nl6));
   await page.click('#spx'); await sleep(100);
@@ -682,7 +684,7 @@ if (MIC) {      /* the sound check listens */
     const S = __t.srGet(), keep = JSON.stringify(S); S.notes = {}; S.miss = {}; localStorage.setItem('apond.sight.' + __t.P.id, JSON.stringify(S)); const before = share();
     S.notes = { 59: { n: 10, b: 6, k: 4, t: 8 } }; localStorage.setItem('apond.sight.' + __t.P.id, JSON.stringify(S)); const after = share(); return { before: +before.toFixed(3), after: +after.toFixed(3) }; });
   check('a weak note (missed often) comes back much more often in the next runs', wk.after > 2 * wk.before && wk.after > .15, JSON.stringify(wk));
-  await page.click('#fsong'); await sleep(100); await lessons(); const wkb = await page.evaluate(() => !!document.querySelector('#spb [data-a="srweak"]'));
+  await stopRun(); await lessons(); const wkb = await page.evaluate(() => !!document.querySelector('#spb [data-a="srweak"]'));
   await page.click('#spb [data-a="srweak"]'); await sleep(150); const wk2 = await sr_look();
   check('Weak notes on the shelf: a practice run that drills the weak note first', wkb && wk2.id === 'W' && wk2.cards.length >= 44 && wk2.cards.slice(0, 16).filter(m => m === 59).length >= 4 && /Practice: the notes to work on \(B \(bass\)/.test(wk2.raw), JSON.stringify([wkb, wk2.cards.slice(0, 16), wk2.raw]));
   const sr_nl = () => page.evaluate(() => ({ st: __t.NL.st, sr: !!__t.NL.sr, o: __t.NL.o?.id, srst: __t.SR.st, pi: __t.SR.pi, parts: __t.SR.parts, notes: __t.NL.o ? __t.NL.o.st.flatMap(x => x.ms) : [], pb: !!__t.PB.ev, p: document.querySelector('#fwp').textContent, raw: __t.RAW, lit: document.querySelectorAll('#kb .insong').length }));
@@ -740,7 +742,7 @@ if (MIC) {      /* the sound check listens */
   await page.click('#goSR'); await T.until(() => document.querySelector('#sp').open);
   const sm0x = await page.evaluate(() => ({ t: document.querySelector('#spt').textContent, n: document.querySelectorAll('#spb [data-a="srl"]').length, rh: !!document.querySelector('#spb [data-a="rh"]') }));
   check('main menu: Sight reading opens its course on its own', sm0x.t === 'Sight reading' && sm0x.n === 24 && !sm0x.rh, JSON.stringify(sm0x));
-  await page.click('#spx'); await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await page.click('#spx'); check('main menu: Sight reading closed goes back to the map, not Free play (15.4)', await T.until(() => __t.SCREEN === 'map')); await page.click('#goJam'); await T.until(() => __t.G && __t.G.free); await shelfOpen();
   const sp2 = await page.evaluate(() => ({ t: document.querySelector('#spt').textContent, sr: !!document.querySelector('#spb [data-a="sr"]'), rh: !!document.querySelector('#spb [data-a="rh"]'), songs: document.querySelectorAll('#spb .sgn').length }));
   check('the Songs button shows songs only (14.2): no courses', sp2.t === 'Songs' && !sp2.sr && !sp2.rh && sp2.songs >= 6, JSON.stringify(sp2));
   await lessons(); const sp3 = await page.evaluate(() => ({ sr: !!document.querySelector('#spb [data-a="sr"]'), rh: !!document.querySelector('#spb [data-a="rh"]'), casc: !!document.querySelector('#spb [data-a="cascade"]'), n: document.querySelectorAll('#spb [data-a="srl"]').length, songs: document.querySelectorAll('#spb .sgn,#spb [data-a="listen"]').length }));
@@ -757,13 +759,13 @@ if (MIC) {      /* the sound check listens */
   const sr15 = await page.evaluate(() => [...document.querySelectorAll('#fpsvg .it')].map(e => e.style.opacity));
   check('6.1 read ahead: bars still to come are hidden until just before they are needed', sr15.some(o => o === '0') && sr15.some(o => o === '1'), JSON.stringify(sr15));
   /* placement check */
-  await page.click('#fsong'); await sleep(100); await page.evaluate(() => localStorage.removeItem('apond.sight.' + __t.P.id));
+  await stopRun(); await page.evaluate(() => localStorage.removeItem('apond.sight.' + __t.P.id));
   await lessons(); await page.click('#spb [data-a="srplace"]'); await sleep(150);
   const sr16a = await sr_look(); const sr16 = await sr_cards(), sr16s = await page.evaluate(() => { const S = __t.srGet(); return { placed: S.placed, done: Object.keys(S.les).filter(k => S.les[k].pass >= 2) }; });
   check('placement: 12 notes with no help, all right skips to unit 4', sr16a.lit.length === 0 && /note 1 of 12/.test(sr16a.p) && sr16.st === 'done' && sr16s.placed && sr16s.done.length === 12 && /start at 4.1/.test(sr16.raw) && /Start/.test(sr16.next[1]), JSON.stringify([sr16a.p, sr16, sr16s]));
   await page.click('#fnext'); await sleep(150); const sr17 = await sr_look();
   check('Start then goes to the first lesson not mastered', sr17.id === '4.1', JSON.stringify(sr17));
-  await page.click('#fsong'); await sleep(100); const sr18 = await page.evaluate(() => ({ L: __t.SR.L, nl: __t.NL.o, smv: document.body.classList.contains('smv'), lit: document.querySelectorAll('#kb .insong').length }));
+  await stopRun(); const sr18 = await page.evaluate(() => ({ L: __t.SR.L, nl: __t.NL.o, smv: document.body.classList.contains('smv'), lit: document.querySelectorAll('#kb .insong').length }));
   check('Stop song ends the lesson and puts the keys back', !sr18.L && !sr18.nl && !sr18.smv && !sr18.lit, JSON.stringify(sr18));
   /* Cascade (14.0): the speed rules with a simulated good player and a struggling one, worked note by note */
   const csL = await page.evaluate(() => {
@@ -869,20 +871,20 @@ if (MIC) {      /* the sound check listens */
   await csKey(60); await sleep(150); const pr1 = await page.evaluate(() => !!document.querySelector('#csend'));
   await page.waitForFunction(() => __t.CS.end === false && __t.CS.t > __t.CS.lead - 1.55, null, { timeout: 8000 }).catch(() => {}); await sleep(100);
   const pr2 = await page.evaluate(() => ({ card: !!document.querySelector('#csend'), score: __t.CS.score, sp: __t.CS.sp, end: __t.CS.end, rd: document.querySelector('#cibig')?.textContent }));
-  check('Cascade: after 30 bubbles the round ends on a card (score, stars, Play again) and the best score is saved; a key at once does nothing, and the next round starts by itself (15.2)', rEnd && /Round done/.test(rEnd) && /Play again/.test(rEnd) && pr0.stars === 1 && pr0.live === 0 && pr0.A.top === pr0.score && pr0.score > 0 && pr1 && !pr2.card && pr2.score === 0 && pr2.sp === 0 && !pr2.end && /Get ready/.test(pr2.rd), JSON.stringify([rEnd, pr0, pr1, pr2]));
+  check('Cascade: after 30 bubbles the round ends on a card (score, stars, Play again) and the best score is saved; a key at once does nothing, and the next round starts by itself (15.2)', rEnd && /Round done|same notes again/.test(rEnd) && /Play again/.test(rEnd) && pr0.stars === 1 && pr0.live === 0 && pr0.A.top === pr0.score && pr0.score > 0 && pr1 && !pr2.card && pr2.score === 0 && pr2.sp === 0 && !pr2.end && /Get ready/.test(pr2.rd), JSON.stringify([rEnd, pr0, pr1, pr2]));
   /* reduced motion: no wobble, no burst of droplets */
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const rm0 = await csWait(async () => (await csVis())[0], 6000); if (rm0) await csKey(rm0.m); await sleep(80);
   const rm = await page.evaluate(() => ({ drops: document.querySelectorAll('#csfx .csd,#csfx .csg,#csfx .csz').length, wob: __t.CS.notes.filter(n => n.st == 'live' && n.el).every(n => Math.abs(+n.el.getAttribute('transform').match(/translate\(([-\d.]+)/)[1] - n.x) < .2 || n.sh > 0) }));
   await page.emulateMedia({ reducedMotion: null });
   check('Cascade: with reduced motion the bubbles do not wobble and pops send no droplets', rm0 && rm.drops === 0 && rm.wob, JSON.stringify(rm));
-  await page.evaluate(() => { __t.CS.tgt = 40; }); await page.click('#fsong'); await sleep(200);
+  await page.evaluate(() => { __t.CS.tgt = 40; }); await stopRun();
   const cs7 = await page.evaluate(() => { const A = JSON.parse(localStorage.getItem('apond.cascade.' + __t.P.id)), S = __t.srGet(); return { A, on: __t.CS.on, tempo: getComputedStyle(document.querySelector('#ftempo')).display, smv: document.body.classList.contains('smv'), fpn: !!document.querySelector('#fpn'), pond: !!document.querySelector('#cspond'), msg: document.querySelector('#fpmsg')?.textContent, rec: S.notes, lsn: getComputedStyle(document.querySelector('#flsn')).display }; });
   check('Cascade: Stop song saves the pace, the notes known, the bubbles popped and the friends, adds the notes to the sight-reading record, and puts the pond and the buttons away', !cs7.on && cs7.A.ses === 1 && cs7.A.npm === 40 && cs7.A.known.slice(0, 5).join() === '60,67,53,62,64' && cs7.A.pops >= 20 && cs7.A.friends.join() === '0' && cs7.A.top > 0 && cs7.tempo !== 'none' && cs7.lsn !== 'none' && !cs7.smv && !cs7.pond && cs7.fpn && /Cascade: ★ \d+/.test(cs7.msg) && Object.values(cs7.rec).some(r => r.b >= 1), JSON.stringify(cs7));
   await lessons(); await page.click('#spb [data-a="cascade"]'); await sleep(200);
   const cs8 = await page.evaluate(() => ({ npm: __t.CS.npm, base: __t.CS.base, fr: document.querySelectorAll('#csfr text').length }));
   check('Cascade: the next session starts 5% slower than the last one ended (40 → 38), with the friend still in the pond', Math.abs(cs8.base - 38) < 1e-6 && Math.abs(cs8.npm - 38) < 0.05 && cs8.fr === 1, JSON.stringify(cs8));
-  await page.click('#fsong'); await sleep(150); await page.evaluate(() => localStorage.removeItem('apond.cascade.' + __t.P.id));
+  await stopRun(); await page.evaluate(() => localStorage.removeItem('apond.cascade.' + __t.P.id));
   check('Stop song puts the music away', !sm5.o && !sm5.pg && sm5.b && sm5.p === '' && await page.evaluate(() => !!document.querySelector('#fpn') && !document.body.classList.contains('smv')), JSON.stringify(sm5));
   /* the real piano sound: recordings, kept as a choice on this device */
   await more(); await page.click('#fsnd'); await T.until(() => __t.PN.buf.size >= 15, 15000);
@@ -996,7 +998,7 @@ async function phone(browser, url) {
   check('phone upright: the staff and keys fit', await fits('#fpsvg') && await fits('#kb'));
   /* a USB keyboard on the phone (Yan 12/24: "Make sure the midi input works on my phone"; a Keystation Mini 32 on an Android phone) */
   await page.evaluate(() => { window.__wl = 0; Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { __wl++; const s = { released: false, addEventListener() {}, release: async () => { s.released = true; __wl--; } }; return s; } } }); });
-  await page.click('#fsong').catch(() => {}); await sleep(200);
+  await page.click('#fsong').catch(() => {}); await sleep(200); if (await page.evaluate(() => document.querySelector('#sp').open)) await page.click('#spx');      /* Stop opens the menu (15.4) */
   await page.click('#inb'); await T.until(() => document.querySelector('#ip').open); await T.shot('phone-portrait-usb');
   const pu = await page.evaluate(() => { const hs = [...document.querySelectorAll('#ipb h3')].map(h => h.textContent), b = document.querySelector('#ipb [data-a="usb"]'); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return { hs, h: Math.round(r.height), w: Math.round(r.width), on: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
   check('phone: the USB keyboard comes right after the on-screen keys, with a big Connect button on screen', pu.hs[1] === 'A USB piano keyboard' && pu.h >= 40 && pu.w >= 120 && pu.on, JSON.stringify(pu));
