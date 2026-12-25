@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='14.3';</script>
-<script>window.PP_BUILD='2026-12-25 14:48';</script>
+window.PP_VERSION='14.4';</script>
+<script>window.PP_BUILD='2026-12-25 15:01';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -2147,7 +2147,9 @@ function srMark(){const p=$('#fwp'),n=$('#fnext'),g=$('#fagain'),L=SR.L;if(!L){i
    The tempo is mastered at 90% of the notes right and on time through the whole song (★★). Kept per player on this
    device (apond.learn2.<player>). The older Learn (falling notes, part by part) is the "cascading learn mode": its
    code stays (LRN, ls…) but it is off the shelf, like Play along (FW), unless window.PP_OLDMODES is set. ---- */
-const OLDM=()=>!!window.PP_OLDMODES;
+/* the old modes (Play along, Cascading learn, Today's drill): players never reach them; Yan 12/25: "just remove the access to
+   them, put them under the test menu". Test tools → Old modes switches them on for the test player only, until the page reloads */
+const OLDM=()=>!!window.PP_OLDMODES&&isT();
 const NL={o:null,st:'',L:0,lay:null,sys:[],ks:[],i:0,got:new Set(),bad:new Set(),okk:new Set(),ok:false,win:null,notes:[],res:[],tm:0,cts:[],raf:0,lastT:0};
 const nlKey=()=>'apond.learn2.'+(P?.id||'x');
 function nlGet(){try{const a=JSON.parse(localStorage.getItem(nlKey())||'{}');return a&&typeof a=='object'?a:{}}catch{return{}}}
@@ -2268,8 +2270,8 @@ $('#spb').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;co
  if(a=='grp'){SPK=b.dataset.k;SPO=null;renderSongs();$('#sp').scrollTop=0;return}
  if(a=='open'){SPO=SPO==id?null:id;return renderSongs()}
  if(a=='help'){SPH=!SPH;return renderSongs()}
- $('#sp').close();csStop();srStop();rtStop();shStop();nlStop();if(a=='cascade')return csStart();if(a=='sr')return srGo();if(a=='rh')return rhGo();if(a=='srplace')return srPlace();if(a=='srweak')return srWarm(true);if(a=='srl')return srLesson(id);if(a=='drill')return drStart();if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)pbPlay(s.ev,s.n);return}
- const o=TUNES.find(o=>o.id==id);if(!o)return;spdNew('song:'+o.id);if(a=='listen')songListen(o);else if(a=='learn')nlStart(o);else if(a=='learnc')lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else fwStart(o)};
+ $('#sp').close();csStop();srStop();rtStop();shStop();nlStop();if(a=='cascade')return csStart();if(a=='sr')return srGo();if(a=='rh')return rhGo();if(a=='srplace')return srPlace();if(a=='srweak')return srWarm(true);if(a=='srl')return srLesson(id);if(a=='drill')return OLDM()?drStart():0;if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)pbPlay(s.ev,s.n);return}
+ const o=TUNES.find(o=>o.id==id);if(!o)return;spdNew('song:'+o.id);if(a=='listen')songListen(o);else if(a=='learn')nlStart(o);else if(a=='learnc'&&OLDM())lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else if(a=='along'&&OLDM())fwStart(o)};
 /* the Speed button: as written, or a tempo by name; the Fingering button shows the finger numbers on the page */
 /* the speed slider: slow on the left, quick on the right, named the way musicians name speeds (it clicks onto each name);
    "As written" puts it back to the song's own speed */
@@ -2363,6 +2365,7 @@ function renderTools(){const b=(a,t,c='',v='')=>'<button data-a="'+a+'" data-v="
  +'<div class="tps"><h3>Axolotl</h3><div class="note">Growth ('+P.xp+' XP)</div><div class="tpr">'+STAGES.map((s,i)=>b('stage',s.n,'aria-pressed="'+(i==st)+'"',i)).join('')+(STAGES[st+1]?b('almost','1 XP before growing'):'')+'</div><div class="note">Shells ('+P.shells+')</div><div class="tpr">'+b('shells','Add 100','',100)+b('shells','Add 1,000','',1000)+b('shells','Set to 0','',0)+'</div><div class="note">Closet</div><div class="tpr">'+b('own','Own every color and outfit','',1)+b('own','Back to the free ones','',0)+'</div></div>'
  +'<div class="tps"><h3>Levels</h3><div class="tpr">'+b('open',P.skip?'Lock levels again':'Open all levels')+b('all','Finish every level','',1)+b('all','Clear every level','',0)+'</div>'
  +WORLDS.map((W,w)=>'<div class="tpw"><b>'+W.n+'</b><div class="tpr">'+b('won','Finish world','',w)+b('wclr','Clear','',w)+'</div></div><div class="tpl">'+LV.map((L,i)=>L.w!=w?'':b('lv',(i+1)+'. '+L.t+'<small>'+(P.lv[L.id]?P.lv[L.id].stars+(P.lv[L.id].stars>1?' stars':' star'):'Not finished')+'</small>','',i)).join('')+'</div>').join('')+'</div>'
+ +'<div class="tps"><h3>Old modes</h3><div class="note">Hidden from the players: Play along and Cascading learn (on each song in Songs) and Today\'s drill (in Lessons).</div><div class="tpr">'+b('oldm',OLDM()?'Old modes: on':'Old modes: off','aria-pressed="'+OLDM()+'"')+b('drill','Start today\'s drill')+'</div></div>'
  +'<div class="tps"><h3>Start over</h3><div class="tpr">'+b('reset',tArm?'Tap again to erase '+esc(P.name)+"'s progress":'Back to a brand new egg')+'</div></div>'}
 function openTools(){if(!isT())return;tArm=false;renderTools();const d=$('#tp');if(!d.open)d.show();d.scrollTop=0}
 $('#tblock').onclick=()=>endBlock(3);$('#tpx').onclick=()=>$('#tp').close();
@@ -2373,6 +2376,8 @@ $('#tpb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  if(a=='lv')return startLevel(v);
  if(['right','wrong','next','lesson','goto'].includes(a)){d.close();if(!G||G.free)return;if(a=='right'||a=='wrong')return answer(a=='right');if(a=='lesson')return play();G.live=false;G.rt=null;if(a=='goto')G.r=v-1;return play()}
  if(a=='flag'){TF[b.dataset.v]=!TF[b.dataset.v];markAns();return renderTools()}
+ if(a=='oldm'){window.PP_OLDMODES=!OLDM();if($('#sp').open)$('#sp').close();return renderTools()}
+ if(a=='drill'){window.PP_OLDMODES=true;d.close();if(!(SCREEN=='play'&&G?.free))startFree();return drStart()}
  if(a=='reset'){if(!tArm){tArm=true;return renderTools()}tArm=false;Object.assign(P,newProf(P.name,'pink'),{id:P.id});save(P,true);show('map');return toast(P.name+' is an egg again.')}
  if(a=='stage')P.xp=STAGES[v].xp;if(a=='almost')P.xp=STAGES[stageOf(P.xp)+1].xp-1;
  if(a=='shells')P.shells=v?P.shells+v:0;

@@ -107,6 +107,7 @@ Tested only with a stand-in keyboard in a test browser (test/midi.test.mjs, and 
   - A **wrong key** rings the note red and counts once; after 2 wrong its key lights up. A note let go past the line fades. Either comes back just after the notes already on the staff. Weak notes (the sight-reading record) come more often, and the next note is mostly near the last.
   - Kept per player on this device (`apond.cascade.<player>`: pace, notes known, sessions, best streak); the notes go into the sight-reading record, so the 🎯 Weak notes practice and the course see them too.
 - **Rhythm course** (12/24, Yan: "add a section on rhythm exercises"; **Rhythm** button on the main menu, and on the Songs shelf under the sight-reading course; code `RHL`, `RHU`, rhythm sets 5 to 11 in `SRR`): 15 lessons in 8 units, run by the same engine as the course's unit 4. Each run is a fresh four-bar rhythm on one line: after a count-in, tap it on any key with the metronome; early, late and missed notes are marked. Units: steady beat (quarter notes, then faster), long and short notes (halves, wholes, dotted halves), rests, eighth notes, dotted quarter and eighth plus syncopation, sixteenth notes, waltz time in 3/4, and a mixed review (then faster). Mastery, stars and the day streak work as in the sight-reading course and are kept with it (`apond.sight.<player>`, lesson ids `r1.1` to `r8.2`, shown as 1.1 to 8.2).
+- **Old modes** (14.4, Yan: "just remove the access to them, put them under the test menu"): Play along, Cascading learn and Today's drill can't be reached by players. On Yan's player, **Test tools → Old modes: on** shows Play along and Cascading learn on each song in Songs and Today's drill in Lessons until the page reloads; **Start today's drill** starts it straight away. They work only for the test player (`OLDM()` checks `isT()`).
 - **Sight-reading drill** (shown only with `PP_OLDMODES`): four fresh bars each day, made only from notes the child already knows, ending on a landmark note. It is scored on keeping going, not on every note. 85% opens the next set of notes, from Middle C outward (`apond.drill.<player>`).
 
 ## Learning to read music (the cascading learn mode, Play along, drills)
@@ -232,6 +233,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 14.1 | 12/25 | Cascade: each note falls on its own small staff card, no staff across the screen; beginner's order from Middle C alone |
 | 14.2 | 12/25 | Songs shelf holds songs only, a tab per group, one line a song; courses under a new Lessons button; less-used buttons under More |
 | 14.3 | 12/25 | Cleaner staff: solid white note heads, no letters (More → Letters), no landmark lines, rings, step/skip words or words under loudness marks |
+| 14.4 | 12/25 | Play along, Cascading learn and Today's drill only through Test tools → Old modes (test player only) |
 
 ## Publishing
 
