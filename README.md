@@ -110,7 +110,7 @@ While a song is being learned or played along, the music is shown as a page, lik
 - **Fingering** (button): finger numbers over the notes, 1 for the thumb.
 - **Accents and trills** are marked: `>` for an accented (louder) note and `tr` for a trill, and they are played that way.
 - **Loudness** is marked under the staff, from *pp* (very soft) through *p*, *mp*, *mf* and *f* to *ff* (very loud), with wedges for getting louder (crescendo) and getting softer (diminuendo). While helpers show, each mark has its meaning beside it. The songs are played that way: Mountain King grows from *pp* to *ff*, Haydn's surprise is a soft tune with a *ff* chord, Minuet and Spring answer loud with soft (an echo). A song with no marks is played *mf*.
-- **Speed** (slider, 40 to 200 beats a minute): the speed is named the way musicians name it, from Largo (very slow, 50) through Adagio, Andante, Moderato, Allegretto, Allegro and Vivace to Presto (180); the slider clicks onto each name when it comes within 3 beats, and its tick marks sit at the names. It starts at the song's own speed ("As written"); the **As written** button puts it back.
+- **Speed** (a button showing the speed, e.g. "♩ Moderato 108"; Yan 12/25: the old slider in the toolbar was too small for small changes): it opens a tall upright slider, 40 to 200 beats a minute, quick at the top, with the names musicians use beside it, from Largo (very slow, 50) through Adagio, Andante, Moderato, Allegretto, Allegro and Vivace to Presto (180). Sliding clicks onto a name within 3 beats; tap a name to jump to it; **+** and **−** change it one beat at a time (no clicking onto names). **As written** uses each song's or lesson's own speed. Done or a tap outside closes it. On a short screen (a phone on its side) the buttons sit to the left of the slider so it keeps its height. **The speed starts at Moderato (108) every time free play opens** (Free play, Sight reading or Rhythm on the main menu; Yan 12/25: "start on moderato always as the default"), for songs, Learn, Recital and both courses; a speed picked holds until free play is left.
 - **Metronome** (button, Free play): ticks at the Speed slider's speed (or the song's own), the first beat of each bar higher; when a song starts in time (Listen, Recital, Learn's tempo step) it lines up with the song's beat, and in Recital it gives the count-in. Kept per device (`apond.metro`).
 
 Learn goes part by part (a part ends at a rest or a long note, three to eight notes):
@@ -215,6 +215,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 12.0 | 12/24 | Rhythm course; Sight reading and Rhythm on the main menu |
 | 12.1 | 12/24 | The version number, on the player list and in version.json |
 | 12.2 | 12/25 | Every timed exercise starts with 2.5 s of quiet "Get ready", then two bars counted out loud and in big numbers before the first note |
+| 12.3 | 12/25 | Speed is a button that opens a tall slider with + and −; the speed starts at Moderato |
 
 ## Publishing
 

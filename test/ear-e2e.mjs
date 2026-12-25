@@ -443,17 +443,26 @@ async function main(browser, url) {
   check('kept going all the way: new notes are unlocked', /kept going for 100%/.test(dr1.raw) && dr1.dr.tier === 1 && dr1.dr.n === 1 && /New notes/.test(dr1.raw), JSON.stringify(dr1));
   /* speed by name, fingering, accents and trills */
   const slide = (v, done = true) => page.evaluate(([v, done]) => { const r = document.querySelector('#fspd'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); if (done) r.dispatchEvent(new Event('change', { bubbles: true })); }, [v, done]);
-  check('Speed is a slider, named Largo to Presto, starting as written', await page.evaluate(() => { const r = document.querySelector('#fspd'); return r && r.type === 'range' && +r.min <= 50 && +r.max >= 180 && document.querySelectorAll('#tmarks option').length === 8 && /As written/.test(document.querySelector('#ftempo').textContent) && document.querySelector('#fspdr').hidden; }));
+  const tp0 = await page.evaluate(() => document.querySelector('#ftempo').textContent);
+  await page.click('#ftempo'); await sleep(150);
+  const tp1 = await page.evaluate(() => { const p = document.querySelector('#tpop'), r = document.querySelector('#fspd'), b = r.getBoundingClientRect(), q = p.getBoundingClientRect(); return { open: !p.hidden, range: r.type === 'range' && +r.min <= 50 && +r.max >= 180, tall: b.height >= 150 && b.height > b.width, names: [...p.querySelectorAll('.tpk')].map(e => e.textContent).join(), fits: q.top >= 0 && q.bottom <= innerHeight && q.left >= 0 && q.right <= innerWidth, v: r.value }; });
+  check('Speed is a button showing Moderato 108 at the start; it opens a tall upright slider, named Largo to Presto, that fits the screen', /Moderato 108/.test(tp0) && tp1.open && tp1.range && tp1.tall && tp1.names.split(',').length === 8 && /^Largo.*Presto$/.test(tp1.names) && tp1.fits && tp1.v === '108', JSON.stringify([tp0, tp1]));
+  await page.click('#fspp'); await page.click('#fspp'); const tpP = await page.textContent('#ftempo'); await page.click('#fspm');
+  check('+ and − change the speed one beat at a time, without clicking onto a name', /110/.test(tpP) && /109/.test(await page.textContent('#ftempo')), tpP);
+  await page.mouse.click(5, 5); await sleep(100);
+  check('a tap outside closes the slider', await page.evaluate(() => document.querySelector('#tpop').hidden));
+  await page.click('#ftempo'); await sleep(100);
   await slide(150, false); const sp150 = await page.evaluate(() => document.querySelector('#ftempo').textContent);
   await slide(52);
   const sp = await page.evaluate(() => document.querySelector('#ftempo').textContent);
   check('sliding names the speed as it goes, and clicks onto a name near one', /Vivace 150/.test(sp150) && /Largo 50/.test(sp) && !(await page.evaluate(() => document.querySelector('#fspdr').hidden)), sp150 + ' / ' + sp);
+  await page.click('#fspx');
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   await page.click('#spb [data-a="listen"][data-id="ode"]'); await sleep(300);
   const spb = await page.evaluate(() => __t.PG.tl?.spb);
   check('Speed: Largo plays a song at 50 beats a minute, with the notes falling in time', /Largo/.test(sp) && Math.abs(spb - 1.2) < .01, `${sp} ${spb}`);
   await page.click('#fsong'); await sleep(100);
-  await page.click('#fspdr');
+  await page.click('#ftempo'); await page.click('#fspdr'); await page.click('#fspx');
   check('As written puts the song back to its own speed', /As written/.test(await page.textContent('#ftempo')) && await page.evaluate(() => document.querySelector('#fspdr').hidden));
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   await page.click('#spb [data-a="along"][data-id="mozart"]');
