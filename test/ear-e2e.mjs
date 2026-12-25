@@ -459,13 +459,20 @@ async function main(browser, url) {
   await page.click('#fspx');
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   await page.click('#spb [data-a="listen"][data-id="ode"]'); await sleep(300);
+  const spNew = await page.evaluate(() => [document.querySelector('#ftempo').textContent, __t.PG.tl?.spb]);
+  check('a new song opens at Moderato (Yan 12/25: "every exercise"), whatever speed was picked before', /Moderato 108/.test(spNew[0]) && Math.abs(spNew[1] - 60 / 108) < .01, JSON.stringify(spNew));
+  await page.click('#fsong'); await sleep(100);
+  await page.click('#ftempo'); await sleep(100); await slide(52); await page.click('#fspx');
+  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  await page.click('#spb [data-a="listen"][data-id="ode"]'); await sleep(300);
   const spb = await page.evaluate(() => __t.PG.tl?.spb);
-  check('Speed: Largo plays a song at 50 beats a minute, with the notes falling in time', /Largo/.test(sp) && Math.abs(spb - 1.2) < .01, `${sp} ${spb}`);
+  check('the same song again keeps the speed picked: Largo plays it at 50 beats a minute, with the notes falling in time', /Largo/.test(sp) && Math.abs(spb - 1.2) < .01, `${sp} ${spb}`);
   await page.click('#fsong'); await sleep(100);
   await page.click('#ftempo'); await page.click('#fspdr'); await page.click('#fspx');
   check('As written puts the song back to its own speed', /As written/.test(await page.textContent('#ftempo')) && await page.evaluate(() => document.querySelector('#fspdr').hidden));
   await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   await page.click('#spb [data-a="along"][data-id="mozart"]');
+  check('the next song opens at Moderato again', /Moderato 108/.test(await page.textContent('#ftempo')));
   const pg1 = await page.evaluate(() => ({ ac: document.querySelectorAll('#fpn .ac').length, fg: document.querySelectorAll('#fpn .fg').length, its: document.querySelectorAll('#fpn .it').length, la: document.querySelectorAll('#fpn .it.la').length, dy: [...document.querySelectorAll('#fpn .dy')].map(e => e.textContent).join(' '), dyw: document.querySelector('#fpn .dyw')?.textContent }));
   await page.click('#ffing');
   const fg = await page.evaluate(() => [...document.querySelectorAll('#fpn .fg')].map(e => e.textContent));
@@ -659,7 +666,7 @@ async function main(browser, url) {
   await T.until(() => __t.SR.st === 'done', 60000); const sr12 = await page.evaluate(() => ({ e: __t.srGet().les['4.1'], raw: __t.RAW }));
   check('tapping the rhythm on time on a different key passes, 8 bars in one go', sr12.e?.pass === 1 && /notes tapped on time/.test(sr12.raw), JSON.stringify(sr12));
   /* timed sight reading: a long run that rolls on, line after line, after one count-in (Yan 12/25) */
-  await page.evaluate(() => { __t.spdSet(200); __t.srLesson('5.1', true); });
+  await page.evaluate(() => { __t.srLesson('5.1', true); __t.spdSet(200); __t.srLesson('5.1', true); });
   const tl0 = await page.evaluate(() => { const w = __t.NL.win, o = __t.NL.o; return { bars: Math.round(o.st.reduce((a, x) => a + x.d, 0) / 4), whole: w.ks.length === o.st.filter(x => x.ms.length).length, lines: __t.NL.lay.lines.length, L: __t.NL.L }; });
   const tlT = await T.until(() => __t.NL.st === 'tplay' && __t.NL.L >= 1, 30000); const tl1 = await page.evaluate(() => ({ st: __t.NL.st, L: __t.NL.L, cnt: document.querySelector('#cibig')?.textContent || '', played: __t.AC.currentTime > __t.NL.win.start }));
   check('5.1 in time: 12 bars played in one go after one count-in; the page turns by itself while the music goes on', tl0.bars === 12 && tl0.whole && tl0.lines >= 2 && tl0.L === 0 && tlT && tl1.st === 'tplay' && tl1.played && !/^\d$/.test(tl1.cnt), JSON.stringify([tl0, tl1]));
@@ -681,10 +688,10 @@ async function main(browser, url) {
       return { id, bpm: Math.round(60 / w.spb), lead: +lead.toFixed(2), beats: +((lead - __t.CI_READY) / w.spb).toFixed(1), tick: Math.abs(__t.MT.next - (due - __t.CI_BARS * B * w.spb)) < .03, ok: lead >= need - .1 && __t.MT.next > AC.currentTime + __t.CI_READY - .2 }; };
     for (const L of __t.RHL) { __t.srLesson(L.id, true); out.push(chk(L.id)); }
     __t.srLesson('r1.1', true); out.push(chk('r1.1 again'));
-    __t.spdSet(160); __t.srLesson('r1.2', true); out.push(chk('r1.2 fast')); __t.spdSet(0);
+    __t.srLesson('r1.2', true); const mod = Math.round(60 / __t.NL.win.spb); __t.spdSet(160); __t.srLesson('r1.2', true); out.push({ ...chk('r1.2 fast'), retry: Math.round(60 / __t.NL.win.spb) === 160 && mod === 108 }); __t.spdSet(0);
     for (const id of ['5.1', '6.2']) { __t.srLesson(id, true); out.push(chk(id)); }
     return out; });
-  const ciBad = ciA.filter(x => !x.ok || !x.tick || x.beats < 5.9);
+  const ciBad = ciA.filter(x => !x.ok || !x.tick || x.beats < 5.9 || x.retry === false);
   check('every rhythm lesson (and retries, fast tempo, timed sight reading): 2.5 s of quiet "Get ready", then two whole bars counted before the first note', ciA.length === 19 && !ciBad.length, JSON.stringify(ciBad.length ? ciBad : ciA.map(x => x.id + ':' + x.beats + 'b/' + x.lead + 's')));
   await page.evaluate(() => __t.srLesson('r1.1', true));
   const ciB = await page.evaluate(async () => { const AC = __t.AC, w = __t.NL.win, B = 4, c0 = w.start - 2 * B * w.spb, e = () => document.querySelector('#cibig')?.textContent || '', at = t => new Promise(r => { const f = () => AC.currentTime >= t ? r() : requestAnimationFrame(f); f(); });

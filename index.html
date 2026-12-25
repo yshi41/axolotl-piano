@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='13.0';</script>
-<script>window.PP_BUILD='2026-12-25 12:06';</script>
+window.PP_VERSION='13.1';</script>
+<script>window.PP_BUILD='2026-12-25 12:38';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1346,7 +1346,7 @@ function fpStaff(){if(PG.o)return pgDraw();fpRestore();const g=$('#fpn');if(!g)r
   if(FP.lab)s+=`<text class="nl${isB(m)?' sh':''}" x="${xx}" y="${y+4.2}">${letter(m)}${isB(m)?'♯':''}</text>`})});
  g.innerHTML=s;const last=FP.cols.length?FP.cols[FP.cols.length-1].i:0;g.style.transform='';g.style.transform=`translateX(${Math.min(90,FPX-last*FPG)}px)`;
  $('#fpsvg').setAttribute('viewBox',`0 ${y0} ${FPW} ${y1-y0}`)}
-function startFree(){songsOff();fpAll();SPD=MODERATO;G={free:true,L:{mode:'free',teach:[]},streak:0,cnt:0,phase:'free'};clearT();WHO=0;show('play');$('#ptitle').textContent='Free play';$('#coach').innerHTML=lotl({morph:P.morph,stage:Math.max(1,stageOf(P.xp)),acc:P.acc,tight:1});
+function startFree(){songsOff();fpAll();SPD=MODERATO;SPDK=null;G={free:true,L:{mode:'free',teach:[]},streak:0,cnt:0,phase:'free'};clearT();WHO=0;show('play');$('#ptitle').textContent='Free play';$('#coach').innerHTML=lotl({morph:P.morph,stage:Math.max(1,stageOf(P.xp)),acc:P.acc,tight:1});
  Object.assign(FP,{cols:[],n:0,last:new Map(),lab:true});FP.ped.tog=false;FP.lo=kLo();
  $('#dots').innerHTML='';$('#dynb').textContent='mf';$('#dyns').textContent='jam';$('#bb').innerHTML='';stopV();coach('');
  stage.innerHTML=`<div class="fptop"><div class="big" id="fpname">Press a key</div><div class="fpch" id="fpch"></div><div class="nehud" id="nehud"></div><div class="fwp" id="fwp"></div><div class="fpmsg" id="fpmsg"></div></div><div class="stf fpst">${fpFrame()}</div>`;
@@ -1582,9 +1582,11 @@ function pbStop(){if(!PB.ev)return;clearInterval(PB.iv);PB.ev=null;PB.mine.forEa
 
 /* speed: the song as written, or slower (or faster) by the names musicians use. Loudness marks (p, mf, f) are not speeds. */
 const TEMPI=[['Largo',50],['Adagio',70],['Andante',90],['Moderato',108],['Allegretto',116],['Allegro',132],['Vivace',160],['Presto',180]];
-/* the speed starts at Moderato every time free play opens (Yan 12/25: "start on moderato always as the default"), for songs,
-   Learn, Recital and both courses; a speed picked with the Speed button holds until free play is left. 0 = as written */
-const MODERATO=108;let SPD=MODERATO;
+/* the speed starts at Moderato (Yan 12/25: "start on moderato always as the default", then "Yes, every exercise"): every new
+   lesson or song opens at Moderato; the same lesson or song again (a retry, the next run, Listen then Learn) keeps the speed
+   picked for it. 0 = as written. SPDK names the exercise the speed belongs to */
+const MODERATO=108;let SPD=MODERATO,SPDK=null;
+function spdNew(k){if(k===SPDK)return;SPDK=k;SPD=MODERATO;spdPos()}
 /* the metronome: ticks at the Speed slider's speed (or the song's own), the first beat of each bar higher; when a song starts in
    time it lines up with the song's beat. Learn's tempo step turns it on by itself (force) */
 const MT={on:false,force:false,next:0,k:0,B:4,u:1};try{MT.on=localStorage.getItem('apond.metro')=='1'}catch{}
@@ -1993,7 +1995,7 @@ function srShelf(row,c='sr'){const rh=c=='rh',A=rh?RHL:SRL,U=rh?RHU:SRU,S=srGet(
 function rhGo(){const S=srGet();srLesson((srNextL(S,RHL)||RHL.at(-1)).id)}
 function srLit(ms){SR.lit=ms;kbEl.querySelectorAll('.insong').forEach(e=>e.classList.remove('insong'));document.body.classList.toggle('nlk',!!ms);(ms||[]).forEach(m=>keyEl(m)?.classList.add('insong'))}
 function srStop(){if(!SR.L)return;clearTimeout(SR.tm);SR.L=null;SR.st='';if(NL.sr)nlStop();if(PB.done)pbStop();srLit(null);kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));if(PG.o?.id=='srcard'){pgOff();if(!NL.o)document.body.classList.remove('smv')}srMark();songBtn()}
-function srBegin(L){pbStop();fwStop();recStop();lsStop();rtStop();shStop();nlStop();if(FP.lo!=KLO[FP.kn]){FP.lo=KLO[FP.kn];fpKeys()}clearTimeout(SR.tm);if(!SR.sess)SR.sess=Date.now();Object.assign(SR,{L,st:'',kind:L.kind,run:(srGet().les[L.id]?.runs||0)+1,pi:0,parts:1,agg:{N:0,bad:0,missed:[]},stat:{}});songBtn()}
+function srBegin(L){if(L.u)spdNew('sr:'+L.id);pbStop();fwStop();recStop();lsStop();rtStop();shStop();nlStop();if(FP.lo!=KLO[FP.kn]){FP.lo=KLO[FP.kn];fpKeys()}clearTimeout(SR.tm);if(!SR.sess)SR.sess=Date.now();Object.assign(SR,{L,st:'',kind:L.kind,run:(srGet().les[L.id]?.runs||0)+1,pi:0,parts:1,agg:{N:0,bad:0,missed:[]},stat:{}});songBtn()}
 function srGo(){const S=srGet();if(S.rv!=today()&&srWarm(false))return;const L=srNextL(S)||SRL.at(-1);srLesson(L.id)}
 function srLesson(id,force){const S=srGet(),L=srFind(id);if(!L)return;if(!force&&!srOpen(S,L))return coach('That lesson opens when the one before it is mastered.');srBegin(L);const h=srHelp(L);
  coach(`${cName(L)} ${lid(L)}: ${L.t}. ${{stream:L.nw?`New note${L.nw.length>1?'s':''}: ${L.nw.map(srNm).join(' and ')}. Read straight on, line after line, like a typing lesson: the new notes first, then all the notes you know. A wrong key shows in red; find the right one and keep going.`:'Read straight on, line after line: up and down the position first, then all mixed up. A wrong key shows in red; find the right one and keep going.',flash:'Play each note you see.',pat:'Read each short pattern and play it, at your own pace. The next one comes straight after.',wait:'Read the music and play it at your own pace. A wrong key shows in red; find the right one.',tap:'Tap the rhythm on any key, with the metronome.',time:'Play it in time with the metronome. Keep going, even after a wrong note!',ahead:"Keep your eyes one bar ahead: the next bar shows up just before you need it."}[L.kind]}`);
@@ -2168,7 +2170,7 @@ $('#spb').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;co
  if(a=='del2'){recSave(recList().filter(s=>s.id!=id));return renderSongs()}
  if(a=='lv'){SPL[b.dataset.g]=+b.dataset.lv;return renderSongs()}
  $('#sp').close();srStop();rtStop();shStop();nlStop();if(a=='sr')return srGo();if(a=='rh')return rhGo();if(a=='srplace')return srPlace();if(a=='srweak')return srWarm(true);if(a=='srl')return srLesson(id);if(a=='drill')return drStart();if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)pbPlay(s.ev,s.n);return}
- const o=TUNES.find(o=>o.id==id);if(!o)return;if(a=='listen')songListen(o);else if(a=='learn')nlStart(o);else if(a=='learnc')lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else fwStart(o)};
+ const o=TUNES.find(o=>o.id==id);if(!o)return;spdNew('song:'+o.id);if(a=='listen')songListen(o);else if(a=='learn')nlStart(o);else if(a=='learnc')lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else fwStart(o)};
 /* the Speed button: as written, or a tempo by name; the Fingering button shows the finger numbers on the page */
 /* the speed slider: slow on the left, quick on the right, named the way musicians name speeds (it clicks onto each name);
    "As written" puts it back to the song's own speed */
