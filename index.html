@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='12.1';</script>
-<script>window.PP_BUILD='2026-12-24 17:29';</script>
+window.PP_VERSION='12.2';</script>
+<script>window.PP_BUILD='2026-12-25 11:28';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -429,7 +429,8 @@ svg .cur{color:#ff6fe0}svg .done{color:#3dff9a}
 .lane{background:rgba(46,242,255,.05);border:3px dashed rgba(46,242,255,.5)}
 .cb{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.4) 0 9%,rgba(46,242,255,.16) 10% 62%,rgba(46,242,255,.34));border:3px solid var(--cy);box-shadow:0 0 18px rgba(46,242,255,.6);color:#fff}
 .cb.wide{background:var(--card)}.cb svg{color:var(--ink)}
-.cnt{color:var(--sun);text-shadow:0 0 10px #ffb800,0 0 24px #ff7a00}.cnt.sm{font-size:clamp(22px,5cqw,34px)}.cnt.pop{animation:nepop .45s ease-out}.rh .rn.nx{color:#ff4fd8}
+.cnt{color:var(--sun);text-shadow:0 0 10px #ffb800,0 0 24px #ff7a00}.cnt.sm{font-size:clamp(22px,5cqw,34px)}.cnt.pop{animation:nepop .45s ease-out}
+#cibig{position:fixed;inset:auto;display:block;translate:-50% -50%;font-size:clamp(72px,18vmin,160px);line-height:1;z-index:40;white-space:nowrap}#cibig.sm{font-size:clamp(28px,7vmin,52px)}#cibig:empty{display:none}.rh .rn.nx{color:#ff4fd8}
 #fpsvg .bl{stroke:#d6e6ff;stroke-width:1.6;opacity:.8}#fpsvg .bl.end{stroke-width:4}#fpsvg .lmk{stroke:#ffe14d;stroke-width:2.4;opacity:.28}#fpsvg .lmr{fill:none;stroke:#ffe14d;stroke-width:2.2}
 #fpsvg .stm,#fpsvg .fl{stroke:#d6e6ff;stroke-width:2;fill:none}#fpsvg .fl{stroke-width:2.6}#fpsvg .dt{fill:#d6e6ff}#fpsvg .nh.ho{fill:#0b071f;stroke:hsl(var(--h) 95% 68%);stroke-width:3.2}#fpsvg .nl.ho{fill:#fff}
 #fpsvg .it.ps{opacity:.32}#fpsvg .it.la{opacity:.42}#fpsvg .it.cu .nh{stroke:#fff;stroke-width:3}#pgcur{fill:rgba(255,79,216,.16);stroke:#ff4fd8;stroke-width:1.5}
@@ -1575,11 +1576,22 @@ let SPD=0;
    time it lines up with the song's beat. Learn's tempo step turns it on by itself (force) */
 const MT={on:false,force:false,next:0,k:0,B:4,u:1};try{MT.on=localStorage.getItem('apond.metro')=='1'}catch{}
 const mtBpm=()=>SPD||(SM.o||RT.o||NL.o||LRN.o||FW.o||PG.o)?.bpm||100;
-function mtSync(t0,bpm,B,up){if(!AC)return;const u=B%1?.5:1,sp=60/bpm*u,j=Math.ceil((AC.currentTime+.02-t0)/sp);MT.next=t0+j*sp;MT.u=u;MT.B=Math.max(1,Math.round(B/u));MT.k=Math.round(j-(up||0)/u)}
+function mtSync(t0,bpm,B,up,from){if(!AC)return;const u=B%1?.5:1,sp=60/bpm*u,j=Math.ceil((Math.max(AC.currentTime+.02,from||0)-t0)/sp-1e-6);MT.next=t0+j*sp;MT.u=u;MT.B=Math.max(1,Math.round(B/u));MT.k=Math.round(j-(up||0)/u)}
 function mtRun(){if(!AC||MT.hold)return;const now=AC.currentTime;if(!(MT.on||MT.force)||!document.body.classList.contains('fp')){MT.next=0;return}
  const sp=60/mtBpm()*MT.u;if(!MT.next||MT.next<now-.1){MT.next=now+.05;MT.k=0;MT.u=1;MT.B=4}
  while(MT.next<now+.12){sfx.tick(MT.next-now,((MT.k%MT.B)+MT.B)%MT.B==0);MT.k++;MT.next+=sp}}
 setInterval(mtRun,30);
+/* the count-in before every timed start: rhythm lessons, timed sight reading, Learn's tap and tempo steps, drills, Recital
+   lines (Yan 12/25: "several silent beats before the first note"; it used to be 1.4 s and one bar, counted only in the small
+   message line). CI_READY seconds of "Get ready…" with no sound, then CI_BARS whole bars ticked by the metronome and counted
+   in big numbers over the music (1 2 3 4, 1 2 3 4); the first note is due on the beat after. Tap the rhythm has its own,
+   the same length. */
+const CI_READY=2.5,CI_BARS=2,CI={raf:0},ciLead=(B,spb)=>CI_READY+CI_BARS*B*spb;
+function ciShow(start,B,spb,word,alive){let e=$('#cibig');if(!e){e=document.createElement('div');e.id='cibig';e.className='cnt';document.body.append(e)}
+ const r=(document.querySelector('.fpst')||stage).getBoundingClientRect();e.style.left=r.left+r.width/2+'px';e.style.top=r.top+r.height/2+'px';
+ const t0=start-CI_BARS*B*spb;let sh=null;const set=(t,sm)=>{if(t===sh)return;sh=t;e.textContent=t;e.classList.toggle('sm',!!sm);e.classList.remove('pop');if(t){void e.offsetWidth;e.classList.add('pop')}};
+ cancelAnimationFrame(CI.raf);const f=()=>{if(!alive()||!AC)return set('');const now=AC.currentTime;
+  if(now<t0)set('Get ready…',1);else if(now<start)set(String(Math.floor((now-t0)/spb+1e-6)%B+1));else if(now<start+.6)set(word,1);else return set('');CI.raf=requestAnimationFrame(f)};f()}
 function mtToggle(){MT.on=!MT.on;try{localStorage.setItem('apond.metro',MT.on?'1':'0')}catch{}ac();MT.next=0;MT.k=0;if(MT.on&&PG.tl&&PG.o)mtSync(PG.tl.t0,60/PG.tl.spb,pgPrep(PG.o).B,pgPrep(PG.o).up);const b=$('#fmet');if(b)b.setAttribute('aria-pressed',MT.on);
  coach(MT.on?`Metronome on: ${tName(mtBpm())}, ${Math.round(mtBpm())} beats a minute. Change the speed with the slider.`:'Metronome off.')}
 const tName=b=>TEMPI.reduce((a,t)=>Math.abs(t[1]-b)<Math.abs(a[1]-b)?t:a)[0],spd=o=>SPD||o.bpm,tLab=o=>`${tName(spd(o))} ♩=${Math.round(spd(o))}`;
@@ -1692,14 +1704,14 @@ function songBtn(){const b=$('#fsong');if(b)b.textContent=PB.ev||FW.o||LRN.o||RT
 
 /* ---- Learn a song, the way a beginners' teacher would, part by part (a part ends at a rest or a long note, 3 to 8 notes):
    1 listen: the part plays; the cursor runs along the page and the notes fall from the staff to their keys.
-   2 tap: rhythm before pitch. After "Get ready" and a bar of count-in, tap any key in time with the falling notes.
+   2 tap: rhythm before pitch. After "Get ready" and two bars of count-in, tap any key in time with the falling notes.
    3 with help (wait mode): the music waits for each right key; keys glow, a hint says step / skip / leap from the last note.
    4 by yourself (wait mode): no glow (a key glows after a wrong note or a pause of LS_WAIT).
    Then the whole song by yourself (wait mode: stars), then the whole song in time (the music does not wait; what counts is
    keeping going, not every note being right). Helpers fade: letters in the note heads go as a player learns more songs,
    and in the later steps. Tap and in time are the only timed steps; both start after "Get ready" and a count-in, and
    Skip moves on. Stars and in-time scores are kept per player on this device. ---- */
-const LRN={o:null,ph:[],i:0,st:'',j:0,help:0,show:false,again:0,tm:0,got:new Set(),taps:[],tries:0,win:null,drill:null,cts:[]},LS_WAIT=4500,LS_READY=1.6;
+const LRN={o:null,ph:[],i:0,st:'',j:0,help:0,show:false,again:0,tm:0,got:new Set(),taps:[],tries:0,win:null,drill:null,cts:[]},LS_WAIT=4500;
 const lrKey=()=>'apond.learn.'+(P?.id||'x');
 function lrGet(){try{const a=JSON.parse(localStorage.getItem(lrKey())||'{}');return a&&typeof a=='object'?a:{}}catch{return{}}}
 function lrPut(id,n,r){const a=lrGet(),o=a[id]||{s:0};a[id]={s:Math.max(o.s||0,n||0),r:Math.max(o.r||0,r||0),at:Date.now()};try{localStorage.setItem(lrKey(),JSON.stringify(a))}catch{}}
@@ -1722,11 +1734,11 @@ function lsListen(wait,back){lsClear();const o=LRN.o;LRN.st='listen';LRN.show=fa
    LRN.tm=setTimeout(()=>{if(LRN.o!==o)return;if(back)return back=='rhythm'?lsRhythm():lsTurn(back,true);lsTap()},500)},400);
   pgTime(ks,bpm,ac().currentTime+.4,P_.its[rg[0]].b)},wait)}
 function lsHear(){if(!LRN.o||LRN.drill||!['guided','solo','final'].includes(LRN.st))return;lsListen(200,LRN.st)}
-/* a timed step: "Get ready", a bar of count-in (ticks, and the count in big letters), then the music runs; ticks go on */
-function lsTimed(ks,st,msg,done){lsClear();const o=LRN.o,P_=pgPrep(o),bpm=LRN.drill?o.bpm:spd(o),spb=60/bpm,B=Math.ceil(P_.B),c=ac(),now=c.currentTime,start=now+LS_READY+B*spb,b0=P_.its[ks[0]].b;
+/* a timed step: "Get ready", two bars of count-in (ticks, and the count in big numbers), then the music runs; ticks go on */
+function lsTimed(ks,st,msg,done){lsClear();const o=LRN.o,P_=pgPrep(o),bpm=LRN.drill?o.bpm:spd(o),spb=60/bpm,B=Math.ceil(P_.B),c=ac(),now=c.currentTime,start=now+ciLead(B,spb),b0=P_.its[ks[0]].b;
  const last=P_.its[ks.at(-1)],end=start+(last.b+last.d-b0)*spb;LRN.st=st;LRN.taps=[];LRN.show=false;LRN.win={t0:start-b0*spb,spb,ks,start,end,lat:(c.outputLatency||c.baseLatency||0)};
  PG.names=lsNames(st);PG.hint=false;lsMark();songBtn();coach(msg);
- for(let q=0;q<B;q++){sfx.tick(LS_READY+q*spb,q==0);LRN.cts.push(setTimeout(()=>{if(LRN.o===o&&LRN.st==st)coach(String(q+1))},(LS_READY+q*spb)*1000))}
+ for(let q=0;q<CI_BARS*B;q++)sfx.tick(CI_READY+q*spb,q%B==0);ciShow(start,B,spb,st=='tap'?'Tap!':'Play!',()=>LRN.o===o&&LRN.st==st);
  for(let q=0;start+q*spb<end;q++)sfx.tick(start+q*spb-now,false);
  LRN.cts.push(setTimeout(()=>{if(LRN.o===o&&LRN.st==st)coach(st=='tap'?'Tap!':'Play!')},(start-now)*1000));
  pgTime(ks.filter(k=>P_.its[k].ms.length),bpm,start,b0);LRN.tm=setTimeout(()=>{if(LRN.o!==o||LRN.st!=st)return;if(PG.o)PG.tl=null;done()},(end-now+.6)*1000)}
@@ -1787,7 +1799,7 @@ function drDone(kept,r){const a=drGet();a.best=Math.max(a.best,kept);let up='';i
  const s=kept>=90?3:kept>=70?2:1;lsStop();if(kept>=70)neParty();coach(`Drill done! You kept going for ${kept}% of the notes (${r.ok} of ${r.n} right). ${'★'.repeat(s)}${up}`,'yay')}
 
 /* ---- Recital: the song as sheet music, played through from the page with no help and no word until the end of each line.
-   Each line starts after a bar of count-in at the song's speed. Nothing glows, sounds or marks right or wrong while it is
+   Each line starts after two bars of count-in at the song's speed. Nothing glows, sounds or marks right or wrong while it is
    played. When the player stops (a moment after the line's last beat) the line comes back marked: wrong notes (red, with
    what was played), missed notes (dotted), notes early or late, extra notes, and rushing or dragging. Then the next line. ---- */
 const RT={o:null,L:0,st:'',notes:[],win:null,res:[],tm:0,cts:[],lastT:0,again:0},RT_READY=[2.5,1.2];
@@ -1797,11 +1809,11 @@ function rtPut(id,pct){const a=rtGet();a[id]=Math.max(a[id]||0,pct);try{localSto
 function rtClear(){clearInterval(RT.tm);RT.cts.forEach(clearTimeout);RT.cts=[]}
 function rtStart(o){pbStop();fwStop();recStop();lsStop();rtStop();Object.assign(RT,{o,L:0,res:[],again:0});
  pgOn(o,{names:lsNames('rhythm'),hint:false,ln:0,rep:null});songBtn();rtLine(`Recital: ${o.t}. Play it from the music, line by line. I'll stay quiet until the end of each line, then show you how it went. Get ready…`)}
-function rtLine(msg){rtClear();const o=RT.o,P_=pgPrep(o),[s0,s1]=P_.lines[RT.L],bpm=spd(o),spb=60/bpm,B=Math.ceil(P_.B),c=ac(),now=c.currentTime,ready=RT_READY[RT.L||RT.again?1:0],start=now+ready+B*spb;if(MT.on)mtSync(start-s0*spb,bpm,P_.B,P_.up);
+function rtLine(msg){rtClear();const o=RT.o,P_=pgPrep(o),[s0,s1]=P_.lines[RT.L],bpm=spd(o),spb=60/bpm,B=Math.ceil(P_.B),c=ac(),now=c.currentTime,ready=RT_READY[RT.L||RT.again?1:0],start=now+ready+CI_BARS*B*spb;if(MT.on)mtSync(start-s0*spb,bpm,P_.B,P_.up,start-CI_BARS*B*spb);
  const ks=P_.its.filter(i=>i.b>=s0-1e-6&&i.b<s1-1e-6&&(i.ms.length||i.lh.length)).map(i=>i.k);
  RT.win={start,spb,ks,s0,end:start+(s1-s0)*spb,lat:(c.outputLatency||c.baseLatency||0)};RT.notes=[];RT.lastT=start;RT.st='play';
  Object.assign(PG,{ln:RT.L,rep:null,cur:-1,tl:null,hint:false});pgDraw();rtMark();coach(msg||`Line ${RT.L+1}. Get ready…`);
- for(let q=0;q<B;q++){if(!MT.on)sfx.tick(ready+q*spb,q==0);RT.cts.push(setTimeout(()=>{if(RT.o===o&&RT.st=='play')coach(String(q+1))},(ready+q*spb)*1000))}
+ if(!MT.on)for(let q=0;q<CI_BARS*B;q++)sfx.tick(ready+q*spb,q%B==0);ciShow(start,B,spb,'Play!',()=>RT.o===o&&RT.st=='play');
  RT.cts.push(setTimeout(()=>{if(RT.o===o&&RT.st=='play')coach(`Play line ${RT.L+1}!`)},(start-now)*1000));
  /* the line is over a beat after its last beat, once the player has stopped (or, at the latest, at twice its length) */
  RT.tm=setInterval(()=>{if(RT.o!==o||RT.st!='play')return clearInterval(RT.tm);const w=RT.win,t=ac().currentTime;if(t<w.end+w.spb)return;
@@ -1968,7 +1980,7 @@ function srPlace(){srBegin({id:'P',u:0,t:'Placement check',kind:'flash'});coach(
 /* patterns, phrases and timed lessons run on the Learn engine */
 function srPart(){const L=SR.L,o=srGen(L),h=srHelp(L),timed=['tap','time','ahead'].includes(L.kind);SR.st='play';SR.o=o;
  nlStart(o,{sr:{done:r=>srPartDone(r)},nolit:h>=2||L.kind=='tap',names:L.kind=='tap'?'none':h==0?'all':h==1?'land':'none',tempo:timed,any:L.kind=='tap',ahead:L.kind=='ahead',
-  msg:timed?`${lid(L)} ${L.t}: after the count-in, ${L.kind=='tap'?'tap the rhythm on any key':'play with the metronome. Keep going'}. ${tName(spd(o))} ♩=${Math.round(spd(o))}. Get ready…`:''});if(h<2&&L.pool&&L.kind!='tap')srLit(L.pool);srMark()}
+  msg:timed?`${lid(L)} ${L.t}: I count two bars, then ${L.kind=='tap'?'tap the rhythm on any key':'play with the metronome. Keep going'}. ${tName(spd(o))} ♩=${Math.round(spd(o))}. Get ready…`:''});if(h<2&&L.pool&&L.kind!='tap')srLit(L.pool);srMark()}
 function srPartDone(r){const L=SR.L,a=SR.agg;if(!L)return;
  if(r.nE!=null){const pct=Math.round(100*(L.kind=='tap'?r.on:r.ok)/Math.max(1,r.nE)),steady=!r.tempo;return srRunDone({pct,pass:pct>=90&&steady,missed:L.kind=='tap'?[]:r.missed,
   txt:L.kind=='tap'?`${r.on} of ${r.nE} notes tapped on time${r.tempo=='rush'?'; you rushed (sped up)':r.tempo=='drag'?'; you dragged (slowed down)':''}`:`${r.ok} of ${r.nE} notes right, ${r.nE-r.miss} of ${r.nE} played (you kept going)${r.tempo=='rush'?'; you rushed (sped up)':r.tempo=='drag'?'; you dragged (slowed down)':''}`})}
@@ -2027,12 +2039,12 @@ addEventListener('click',e=>nlTap(e));
 function nlNotesDone(){const o=NL.o,N=NL.ks.length,pct=NL.sr?Math.round(100*(N-NL.bad.size)/N):Math.round(100*NL.okk.size/N);if(NL.sr){NL.st='srdone';PG.cur=-1;pgDraw();return NL.sr.done({N,bad:NL.bad.size,missed:[...NL.bad].map(k=>o.st[k].ms[0]).filter(m=>m!=null)})}nlPut(o.id,{n:pct});NL.ok=pct>=90||nlGet()[o.id].n>=90;NL.st='ndone';PG.cur=-1;pgDraw();nlMark();if(pct>=90)neParty();
  coach(pct>=90?`Notes mastered! ${pct}% right the first time. ★ Step 2 is the tempo: tap Tempo ▶.`:`${pct}% of the notes right the first time. The notes are mastered at 90%: tap ↺ Again for another go.`,pct>=90?'yay':null)}
 function nlTempo(msg){nlClear();NL.L=0;NL.res=[];PG.cur=-1;nlChunk(msg||`Learn ${NL.o.t}, step 2: the tempo, two lines at a time. After the count-in, play with the metronome. If a note is wrong or not played, the music waits for it, but only notes played in time count. ${tLab(NL.o)}. Get ready…`)}
-function nlChunk(msg){nlClear();const o=NL.o,P_=pgPrep(o),y=nlLay(),last=Math.min(y.lines.length,NL.L+y.n)-1,s0=y.lines[NL.L][0],s1=y.lines[last][1],bpm=spd(o),spb=60/bpm,B=Math.ceil(P_.B),c=ac(),now=c.currentTime,start=now+1.4+B*spb;
+function nlChunk(msg){nlClear();const o=NL.o,P_=pgPrep(o),y=nlLay(),last=Math.min(y.lines.length,NL.L+y.n)-1,s0=y.lines[NL.L][0],s1=y.lines[last][1],bpm=spd(o),spb=60/bpm,B=Math.ceil(P_.B),c=ac(),now=c.currentTime,start=now+ciLead(B,spb);
  const ks=P_.its.filter(i=>i.b>=s0-1e-6&&i.b<s1-1e-6&&(i.ms.length||i.lh.length)).map(i=>i.k);
  NL.win={start,spb,ks,s0,end:start+(s1-s0)*spb,lat:(c.outputLatency||c.baseLatency||0)};NL.notes=[];NL.lastT=start;NL.st='tplay';Object.assign(NL,{off:0,hold:null,wi:0,wgot:new Set(),waited:new Set(),hw:{}});PG.rep={};PG.cur=-1;
- mtSync(start-s0*spb,bpm,P_.B,P_.up);MT.force=true;pgDraw();nlMark();nlCur();coach(msg||(last>NL.L?`Lines ${NL.L+1} and ${last+1}. Get ready…`:`Line ${NL.L+1}. Get ready…`));
- for(let q=0;q<B;q++)NL.cts.push(setTimeout(()=>{if(NL.o===o&&NL.st=='tplay')coach(String(q+1))},Math.max(0,start-now-(B-q)*spb)*1000));
- NL.cts.push(setTimeout(()=>{if(NL.o===o&&NL.st=='tplay')coach('Play!')},(start-now)*1000));
+ mtSync(start-s0*spb,bpm,P_.B,P_.up,start-CI_BARS*B*spb);MT.force=true;pgDraw();nlMark();nlCur();coach(msg||(last>NL.L?`Lines ${NL.L+1} and ${last+1}. Get ready…`:`Line ${NL.L+1}. Get ready…`));
+ ciShow(start,B,spb,NL.any?'Tap!':'Play!',()=>NL.o===o&&NL.st=='tplay');
+ NL.cts.push(setTimeout(()=>{if(NL.o===o&&NL.st=='tplay')coach(NL.any?'Tap!':'Play!')},(start-now)*1000));
  NL.tm=setInterval(()=>{if(NL.o!==o||NL.st!='tplay')return clearInterval(NL.tm);if(NL.hold)return;const w=NL.win,t=ac().currentTime,te=t-(NL.off||0);if(te<w.end+w.spb)return;
   if(t-NL.lastT>=Math.max(1,1.5*w.spb)||te>w.start+2*(w.end-w.start)+4)nlJudge()},100)}
 /* Learn's tempo step waits (Yan 12/23): when a note's beat has passed and its key has not been played (or a wrong key was),

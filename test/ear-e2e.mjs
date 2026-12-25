@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- the page, served from this folder with a small window into the game for the test ---------- */
 const ANCHOR = 'window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});';
-const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge,SM,PN,NL,MT,nlGet,SR,SRL,srGet,srLesson};';
+const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge,SM,PN,NL,MT,nlGet,SR,SRL,srGet,srLesson,RHL,CI_READY,CI_BARS,spdSet:v=>{SPD=v}};';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -407,7 +407,7 @@ async function main(browser, url) {
   await key(64);
   check('while a part plays, the notes fall in time (keys played then are not counted)', heard && await page.evaluate(() => __t.LRN.st === 'listen' && __t.LRN.j === 0 && !!__t.NE.raf));
   const tp = await T.until(() => __t.LRN.st === 'tap' && !!__t.LRN.win, 9000);
-  check('then: tap the rhythm, after "Get ready" and a count-in, with Skip on offer', tp && await page.evaluate(() => __t.LRN.win.start - __t.AC.currentTime > 2 && !document.querySelector('#fskip').hidden && /Get ready/.test(__t.RAW)));
+  check('then: tap the rhythm, after "Get ready" and two bars of count-in, with Skip on offer', tp && await page.evaluate(() => __t.LRN.win.start - __t.AC.currentTime > __t.CI_READY + __t.CI_BARS * Math.ceil(__t.LRN.o.pg.B) * __t.LRN.win.spb - .15 && !document.querySelector('#fskip').hidden && /Get ready/.test(__t.RAW)));
   await sched(null);
   check('tapping in time passes the rhythm step', await T.until(() => /Great rhythm/.test(__t.RAW), 15000), await page.evaluate(() => __t.RAW));
   const g1 = await T.until(() => __t.LRN.st === 'guided', 5000);
@@ -648,6 +648,20 @@ async function main(browser, url) {
     setTimeout(() => { __midi.send(id, [0x90, 57, 80]); setTimeout(() => __midi.send(id, [0x80, 57, 0]), 90); }, Math.max(0, (t - AC.currentTime) * 1000 + 15)); }); }, [k1]);
   await T.until(() => __t.SR.st === 'done', 30000); const rh2 = await page.evaluate(() => ({ e: __t.srGet().les['r1.1'], raw: __t.RAW, next: document.querySelector('#fnext').textContent }));
   check('on time: the rhythm run passes and counts toward the lesson', rh2.e?.pass === 1 && /^1\.1 Quarter notes on the beat, run 1: .*notes tapped on time/.test(rh2.raw) && /Next run/.test(rh2.next), JSON.stringify(rh2));
+  /* Yan 12/25: several silent beats before the first note, in every rhythm lesson, again on a retry, slow and fast, and in timed sight reading */
+  const ciA = await page.evaluate(() => { const AC = __t.AC, out = [], chk = id => { const w = __t.NL.win, o = __t.NL.o, B = Math.ceil(o.pg.B), due = w.start + (o.pg.its[w.ks[0]].b - w.s0) * w.spb, lead = due - AC.currentTime, need = __t.CI_READY + __t.CI_BARS * B * w.spb;
+      return { id, bpm: Math.round(60 / w.spb), lead: +lead.toFixed(2), beats: +((lead - __t.CI_READY) / w.spb).toFixed(1), tick: Math.abs(__t.MT.next - (due - __t.CI_BARS * B * w.spb)) < .03, ok: lead >= need - .1 && __t.MT.next > AC.currentTime + __t.CI_READY - .2 }; };
+    for (const L of __t.RHL) { __t.srLesson(L.id, true); out.push(chk(L.id)); }
+    __t.srLesson('r1.1', true); out.push(chk('r1.1 again'));
+    __t.spdSet(160); __t.srLesson('r1.2', true); out.push(chk('r1.2 fast')); __t.spdSet(0);
+    for (const id of ['5.1', '6.2']) { __t.srLesson(id, true); out.push(chk(id)); }
+    return out; });
+  const ciBad = ciA.filter(x => !x.ok || !x.tick || x.beats < 5.9);
+  check('every rhythm lesson (and retries, fast tempo, timed sight reading): 2.5 s of quiet "Get ready", then two whole bars counted before the first note', ciA.length === 19 && !ciBad.length, JSON.stringify(ciBad.length ? ciBad : ciA.map(x => x.id + ':' + x.beats + 'b/' + x.lead + 's')));
+  await page.evaluate(() => __t.srLesson('r1.1', true));
+  const ciB = await page.evaluate(async () => { const AC = __t.AC, w = __t.NL.win, B = 4, c0 = w.start - 2 * B * w.spb, e = () => document.querySelector('#cibig')?.textContent || '', at = t => new Promise(r => { const f = () => AC.currentTime >= t ? r() : requestAnimationFrame(f); f(); });
+    const s = [e()]; await at(c0 + .1); s.push(e()); await at(c0 + 3.1 * w.spb); s.push(e()); await at(c0 + B * w.spb + .1); s.push(e(), __t.NL.st); await at(w.start + .1); s.push(e()); await at(w.start + .8); s.push(e()); return s; });
+  check('the count is big over the music: "Get ready…", then 1 2 3 4, 1 2 3 4, then "Tap!"', ciB.join('|') === 'Get ready…|1|4|1|tplay|Tap!|', JSON.stringify(ciB));
   await page.click('#back'); await T.until(() => __t.SCREEN === 'map');
   await page.click('#goSR'); await T.until(() => document.querySelector('#sp').open);
   const sm0x = await page.evaluate(() => ({ t: document.querySelector('#spt').textContent, n: document.querySelectorAll('#spb [data-a="srl"]').length, rh: !!document.querySelector('#spb [data-a="rh"]') }));
