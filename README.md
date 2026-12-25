@@ -3,7 +3,7 @@
 A piano and music-theory game for young children: 27 levels in five worlds, led by a pet axolotl that hatches, grows and reads everything aloud. Answers can be given three ways:
 
 - on the keys drawn on the screen (or the computer's letter keys),
-- on a **real piano**, heard through the phone's or computer's microphone,
+- ~~on a **real piano**, heard through the microphone~~ (switched off in 15.1, see below),
 - on a **USB piano keyboard**.
 
 Play it at **https://yshi41.github.io/axolotl-piano/** (GitHub Pages, from the `main` branch of this repo). Saves are kept by the save service at `https://piano-pond-saves.yshi41.workers.dev`.
@@ -26,6 +26,8 @@ The game is one page, `index.html`, plus two helper files it loads if they are t
 
 ## Playing on a real piano
 
+**Switched off (15.1, 12/25).** Yan: "Forget the microphone detection component, inactivate it, and don't continually update it." The game never starts listening and never asks for the microphone; the panel (now the **USB keyboard** button) has only the keys on the screen and a USB keyboard, and a saved "listen" setting is ignored. `ear.js` and the code stay as they were. `window.PP_MIC=true` before the page loads brings it back (the tests do this). Its checks run only when asked for: `node test/ear-e2e.mjs mic` (or `PP_MIC=1`); the normal runs play those keys on a stand-in USB keyboard. What follows describes it as it was.
+
 Tap **Real piano** on the map (or the small piano button while playing), then **Listen to my piano**. The browser asks once for the microphone. Put the phone or laptop on or near the piano.
 
 - One key at a time. Chords played together are not sorted out.
@@ -45,7 +47,7 @@ Plug it in, tap **Real piano**, then **Connect a USB keyboard**. Chrome and Edge
 - **Yamaha P71** (the same piano as the P-45): shows up as "Digital Piano". It has its own speakers, so the game stays silent when a key is pressed.
 - **M-Audio Keystation Mini 32 MK3**: 32 keys, C3 (the C below middle C) to G5 at its usual octave. It makes no sound of its own, so the game plays each note. In a level its first two octaves, C to C, line up with the keys in the picture. Its OCTAVE buttons move every key without telling the computer; the game follows from the keys it sees, and "Find its first key" (press the far-left key) makes it exact.
 - Any other USB-MIDI keyboard works; the panel asks once whether it makes its own sound.
-- iPhone, iPad and Safari cannot reach a USB keyboard from a web page. Use the microphone there.
+- iPhone, iPad and Safari cannot reach a USB keyboard from a web page. Play on the keys on the screen there.
 
 While a USB keyboard is being played the microphone is ignored, so a digital piano's speakers are not counted twice.
 
@@ -242,6 +244,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 14.3 | 12/25 | Cleaner staff: solid white note heads, no letters (More → Letters), no landmark lines, rings, step/skip words or words under loudness marks |
 | 14.4 | 12/25 | Play along, Cascading learn and Today's drill only through Test tools → Old modes (test player only) |
 | 15.0 | 12/25 | Cascade rebuilt as the bubble pond: play any bubble as soon as you read it (early reads score more), the axolotl pops it; streaks, golden bubbles, the pond coming alive, pond friends, rounds of 30 with a results card |
+| 15.1 | 12/25 | Microphone listening switched off (code kept); the panel button is now USB keyboard; microphone checks only in the `mic` test run |
 
 ## Publishing
 

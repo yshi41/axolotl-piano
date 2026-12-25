@@ -22,10 +22,13 @@ const PW = process.env.PW_HOME || path.join(os.homedir(), '.claude', 'playwright
 const { chromium } = createRequire(pathToFileURL(path.join(PW, 'x.js')))('playwright');
 const CLOUD = 'https://piano-pond-saves.yshi41.workers.dev', SHOTS = process.env.SHOTS || '';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* 15.1: the microphone is switched off in the game. Its checks (the virtual room, the sound check, the fake-microphone
+   smoke run) run only with "mic" as the run's name or PP_MIC=1; the normal runs play those keys on a USB keyboard. */
+const MIC = process.env.PP_MIC === '1' || process.argv[2] === 'mic';
 
 /* ---------- the page, served from this folder with a small window into the game for the test ---------- */
 const ANCHOR = 'window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});';
-const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge,SM,PN,NL,MT,nlGet,SR,SRL,srGet,srLesson,RHL,CI_READY,CI_BARS,spdSet:v=>{SPD=v},srStream,get CS(){return CS},csStart,csStop,csRes,csGet};';
+const HOOK = 'window.__t={press,get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge,SM,PN,NL,MT,nlGet,SR,SRL,srGet,srLesson,RHL,CI_READY,CI_BARS,spdSet:v=>{SPD=v},srStream,get CS(){return CS},csStart,csStop,csRes,csGet};';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -41,7 +44,7 @@ function serve() {
 
 /* runs in the page before the game: the room the "microphone" stands in, and the USB port */
 function setup(cfg) {
-  window.PP_CLOUD = cfg.cloud;
+  window.PP_CLOUD = cfg.cloud; if (cfg.mic) window.PP_MIC = true;
   try { if (!localStorage.getItem('apond.voice')) { localStorage.setItem('apond.voice', 'off'); if (cfg.local) localStorage.setItem('apond.v1', JSON.stringify({ p: cfg.local })); } } catch (e) { /* first load only */ }
   const R = window.__room = { ctx: null, bus: null, dest: null, bufs: {}, echoGain: null };
   /* The room lives in the game's own AudioContext, so the "speaker to microphone" path keeps one steady delay, as air
@@ -87,7 +90,7 @@ const blank = (id, name, more = {}) => ({ id, name, morph: 'pink', acc: 'none', 
 async function open(browser, url, { real = false, saves, local = null, down = false, viewport = { width: 1180, height: 760 } } = {}) {
   const ctx = await browser.newContext({ viewport, permissions: real ? ['microphone'] : [] });
   const cloud = await mockCloud(ctx, { base: CLOUD, saves });
-  await ctx.addInitScript(setup, { cloud: CLOUD, real, local });
+  await ctx.addInitScript(setup, { cloud: CLOUD, real, local, mic: MIC });
   cloud.ctl.down = down;
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push('page error: ' + e.message));
@@ -103,6 +106,7 @@ async function open(browser, url, { real = false, saves, local = null, down = fa
     async until(fn, ms = 4000, arg) { try { await page.waitForFunction(fn, arg, { timeout: ms, polling: 40 }); return true; } catch (e) { return false; } },
     /* strike a key on the piano in the room */
     async strike(m, { delay = 0, gain = 1 } = {}) {
+      if (!MIC) { if (gain) { if (delay) await sleep(delay * 1000); await page.evaluate(m => __t.press(m, 'midi', { own: true }), m); } return; }      /* no microphone: the key comes from a USB keyboard */
       if (!T.loaded.has(m)) {
         /* the key is held for a second, then let go: the damper ends the note (a recording that just stops would click) */
         const x = pianoNote(48000, m, { amp: 0.25, vel: 0.7, dur: 1.6, hold: 1.0, rnd: rng(7000 + m) }), b = Buffer.alloc(x.length * 2);
@@ -138,9 +142,14 @@ async function main(browser, url) {
   check('the three players come from the save service', names.join() === 'Charlie,Riley,Yan' && cloud.calls.some(c => c.method === 'GET' && c.path === '/saves'), names.join());
   check('nothing is written just by opening the page', !cloud.calls.some(c => c.method === 'POST'));
   await page.click('#plist .pc[data-id="yan"]'); await T.until(() => __t.SCREEN === 'map');
-  check('the Real piano button is on the map', await page.isVisible('#goIn'));
+  check('the USB keyboard button is on the map', await page.isVisible('#goIn') && (await page.textContent('#goIn')) === 'USB keyboard');
+  if (!MIC) { await page.click('#goIn'); await T.until(() => document.querySelector('#ip').open);
+    const ip = await page.evaluate(() => ({ h: [...document.querySelectorAll('#ipb h3')].map(h => h.textContent), mic: !!document.querySelector('#ipb [data-a="mic"]'), txt: document.querySelector('#ipb').textContent, ear: __t.EAR, tip: document.querySelector('#mtip')?.textContent }));
+    check('the microphone is switched off (15.1): no real-piano part in the panel, no listening, a saved "listen" setting changes nothing', ip.h.join('|') === 'On the screen|A USB piano keyboard' && !ip.mic && !/microphone/i.test(ip.txt) && ip.ear === null && !/real piano/i.test(ip.tip || ''), JSON.stringify(ip));
+    await page.click('#ipx'); }
   await T.shot('map');
 
+if (MIC) {      /* listening through the microphone */
   /* the microphone */
   await page.click('#goIn'); await T.until(() => document.querySelector('#ip').open);
   await page.click('#ipb [data-a="mic"]');
@@ -152,23 +161,26 @@ async function main(browser, url) {
   await T.shot('panel-mic'); await page.click('#ipx');
   check('the piano button shows it is listening', await page.evaluate(() => document.querySelector('#inb').classList.contains('live')));
 
-  /* Find C: a right key, a wrong key, the wrong octave, all the Cs */
+}
+    /* Find C: a right key, a wrong key, the wrong octave, all the Cs */
   await T.level('c'); await T.quiet(); await T.shot('play');
-  let t0 = Date.now(); await T.strike(60);
+  let s; let t0 = Date.now(); await T.strike(60);
   let ok = await T.until(() => __t.G.lock || __t.G.r === 2, 3000); const ms = Date.now() - t0;
   check('a right key played on the piano is taken', ok, `${ms} ms from strike to answer`);
   await T.until(() => __t.G.r === 2 && !__t.G.lock); await T.quiet();
   await T.strike(62);
   ok = await T.until(() => __t.G.mis === 1 && __t.G.tries === 1, 3000);
   check('a wrong key played in the quiet is marked wrong', ok, JSON.stringify(await T.S()));
+if (MIC) {      /* the microphone ignores the game's own sound */
   /* the miss makes the game speak ("oops"): a wrong key played over that is let go */
   await T.strike(64, { delay: 0.05 }); await sleep(1300);
-  let s = await T.S(); check('a wrong key played over the game\'s own sound is let go', s.tries === 1 && s.r === 2, `tries ${s.tries}`);
+  s = await T.S(); check('a wrong key played over the game\'s own sound is let go', s.tries === 1 && s.r === 2, `tries ${s.tries}`);
   await T.quiet();
   await page.evaluate(() => { __t.IN.soft = true; }); await T.strike(65); await sleep(1300);
   s = await T.S(); check('with "never mark wrong" on, a wrong key is let go', s.tries === 1 && s.r === 2, `tries ${s.tries}`);
   await page.evaluate(() => { __t.IN.soft = false; });
-  await T.strike(72); check('then the right key still counts', await T.until(() => __t.G.r === 3 && !__t.G.lock, 4000));
+}
+    await T.strike(72); check('then the right key still counts', await T.until(() => __t.G.r === 3 && !__t.G.lock, 4000));
   await T.quiet();
   await T.strike(84); ok = await T.until(() => /Right letter/.test(document.querySelector('#bt').textContent), 3000);
   s = await T.S(); check('the right letter in an octave the picture lacks gets a nudge, not a miss', ok && s.mis === 1 && s.found === 0, s.bub);
@@ -180,9 +192,9 @@ async function main(browser, url) {
   const mis0 = (await T.S()).mis;
   /* (the keys are struck a moment into the sentence: a key struck in the very instant a game sound starts is the one
      case the ear only catches late, once the game is quiet again) */
-  await page.click('#tread'); const talking = await T.until(() => __t.VE > __t.AC.currentTime + 0.3, 4000); await sleep(500);
+  if (MIC) { await page.click('#tread'); const talking = await T.until(() => __t.VE > __t.AC.currentTime + 0.3, 4000); await sleep(500);
   await T.strike(62); await sleep(900);
-  s = await T.S(); check('a wrong key while the axolotl talks is let go', talking && s.mis === mis0 && s.r === 4, `talking ${talking}, mis ${s.mis}`);
+  s = await T.S(); check('a wrong key while the axolotl talks is let go', talking && s.mis === mis0 && s.r === 4, `talking ${talking}, mis ${s.mis}`); }
   await page.click('#tread'); await T.until(() => __t.VE > __t.AC.currentTime + 0.3, 4000); await sleep(500);
   const stillTalking = await page.evaluate(() => __t.VE > __t.AC.currentTime + 0.2); t0 = Date.now(); await T.strike(60);
   ok = await T.until(() => __t.G.lock || __t.G.r === 5, 4000);
@@ -228,14 +240,16 @@ async function main(browser, url) {
   await page.click('#rgo'); await T.until(() => __t.G.rt && __t.G.rt.test);
   await T.until(() => /Get ready/.test(document.querySelector('#cnt').textContent), 1500);
   const rc0 = await page.evaluate(() => ({ lead: __t.G.rt.start - __t.AC.currentTime, cnt: document.querySelector('#cnt').textContent }));
-  for (const m of [60, 64, 67, 72]) await T.strike(m, { gain: 0 });      /* only loads the four notes */
-  await page.evaluate(() => { const t = __t.G.rt, ks = [60, 64, 67, 72]; t.ons.forEach((o, i) => __room.play('n' + ks[i], Math.max(0, o + 0.07 - __t.AC.currentTime), 1)); });
+  if (MIC) for (const m of [60, 64, 67, 72]) await T.strike(m, { gain: 0 });      /* only loads the four notes */
+  if (MIC) await page.evaluate(() => { const t = __t.G.rt, ks = [60, 64, 67, 72]; t.ons.forEach((o, i) => __room.play('n' + ks[i], Math.max(0, o + 0.07 - __t.AC.currentTime), 1)); });
   { const bar2 = await T.until(() => document.querySelector('#cnt').textContent === '1' && __t.AC.currentTime > __t.G.rt.start - 4 * __t.G.rt.spb, 12000);
     const glow = await page.evaluate(() => !!document.querySelector('.rn[data-i="0"].nx'));
     const four = await T.until(() => document.querySelector('#cnt').textContent === '4', 4000);
     check('Tap the rhythm: "Get ready", then a two-bar count-in, the first note glowing', rc0.lead > 8.5 && /Get ready/.test(rc0.cnt) && bar2 && glow && four, `lead ${rc0.lead.toFixed(2)}s, "${rc0.cnt}", bar 2 ${bar2}, glow ${glow}, 4 ${four}`); }
+if (MIC) {      /* the taps are piano notes in the room */
   ok = await T.until(() => __t.G.r === 2, 25000);
-  s = await T.S(); check('a rhythm is tapped by playing the piano', ok && s.mis === 0, `${s.bub} | mis ${s.mis}`);
+  s = await T.S(); check('a rhythm is tapped by playing the piano', ok && s.mis === 0, `${s.bub} | mis ${s.mis}`);}
+  
 
   /* tapping late: a first tap up to LATE behind is forgiven, the rest judged from it */
   { const late = await page.evaluate(() => { const G = __t.G, t = { start: 10, spb: .85, ons: [10, 10.85, 11.7, 12.55], taps: [10.5, 11.35, 12.2, 13.05], test: true }; G.rt = t; G.tries = 0; const r0 = G.r; __t.MODES.rhythm.judge(); G.rt = null; return { moved: G.lock || G.r !== r0, msg: document.querySelector('#bt').textContent }; });
@@ -256,6 +270,7 @@ async function main(browser, url) {
   await T.strike(64); ok = await T.until(() => document.querySelector('#stage .big')?.textContent === 'E', 3000);
   check('free play names the note played on the piano', ok, await page.textContent('#stage'));
 
+if (MIC) {      /* the sound check listens */
   /* the sound check: Middle C three times; then a piano that is a key low */
   await page.click('#inb'); await T.until(() => document.querySelector('#ip').open);
   const soundCheck = async m => { await page.click('#ipb [data-a="chk"]'); await T.until(() => /Your turn/.test(document.querySelector('#ipc')?.textContent || ''), 8000); for (let i = 0; i < 3; i++) { await T.strike(m); await sleep(1000); } await T.until(() => !/Your turn|I heard \d of 3\. Again/.test(document.querySelector('#ipc').textContent), 6000); return page.textContent('#ipc'); };
@@ -271,7 +286,8 @@ async function main(browser, url) {
   await page.click('#ipb [data-a="untr"]'); check('and that can be undone', await page.evaluate(() => __t.IN.tr) === 0);
   await page.click('#ipx');
 
-  /* a USB keyboard */
+}
+    /* a USB keyboard */
   await T.level('c'); await T.quiet();
   await page.click('#inb'); await T.until(() => document.querySelector('#ip').open);
   check('no USB permission is asked before the player asks', await page.evaluate(() => __midi.asked) === 0);
@@ -287,8 +303,8 @@ async function main(browser, url) {
   ok = await T.until(() => __t.G.r === 2, 3000);
   check('its first C answers "Tap a C" and the game plays the note', ok && await page.evaluate(() => __t.GT.length) === g0 + 1 && await page.evaluate(() => __t.HEARD.m) === 48, `heard ${await page.evaluate(() => __t.HEARD?.m)}`);
   await T.until(() => __t.G.r === 2 && !__t.G.lock);
-  await T.strike(60); await sleep(1200);
-  check('the microphone is ignored while a USB keyboard is being played', (await T.S()).r === 2);
+  if (MIC) { await T.strike(60); await sleep(1200);
+  check('the microphone is ignored while a USB keyboard is being played', (await T.S()).r === 2); }
   /* its OCTAVE buttons were pressed: "find its first key" sets it straight */
   await page.click('#inb'); await T.until(() => document.querySelector('#ip').open); await page.click('#ipb [data-a="line"]'); await T.until(() => __t.USB[0].learning);
   let r0 = (await T.S()).r; await page.evaluate(id => __midi.send(id, [0x90, 24, 90]), k1); await T.until(() => __t.USB[0].low === 24);      /* its first key, now two octaves lower */
@@ -897,8 +913,8 @@ async function main(browser, url) {
   check('a key on the Yamaha answers and the game stays silent', ok && await page.evaluate(() => __t.GT.length) === g0);
   await page.evaluate(id => __midi.unplug(id), k2); await T.until(() => __t.USB.length === 0);
   await sleep(3200); await T.until(() => !__t.G.lock); await T.quiet();
-  const r1 = (await T.S()).r; await T.strike(60); ok = await T.until(r => __t.G.r === r + 1 || (__t.G.found && __t.G.found.size === 1), 3000, r1);
-  check('after the USB keyboard goes quiet the microphone counts again', ok, JSON.stringify(await T.S()));
+  if (MIC) { const r1 = (await T.S()).r; await T.strike(60); ok = await T.until(r => __t.G.r === r + 1 || (__t.G.found && __t.G.found.size === 1), 3000, r1);
+  check('after the USB keyboard goes quiet the microphone counts again', ok, JSON.stringify(await T.S())); }
 
   /* saving */
   const before = cloud.calls.length;
@@ -946,7 +962,7 @@ async function phone(browser, url) {
   const T = await open(browser, url, { saves: { yan: blank('yan', 'Yan', { skip: true }) }, viewport: { width: 740, height: 360 } }), { page } = T;
   await page.click('#plist .pc[data-id="yan"]'); await T.until(() => __t.SCREEN === 'map'); await T.shot('phone-map');
   const fits = sel => page.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return r.width > 20 && r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1; }, sel);
-  check('phone: the Real piano button is on screen', await fits('#goIn'));
+  check('phone: the USB keyboard button is on screen', await fits('#goIn'));
   await T.level('c'); await sleep(1700); await T.shot('phone-play');
   check('phone: the piano button on the play bar is on screen', await fits('#inb'));
   const bar = await page.evaluate(() => { const b = document.querySelector('.pbar'); return b.scrollWidth <= b.clientWidth + 1; });
@@ -994,7 +1010,7 @@ async function phone(browser, url) {
   await page.evaluate(() => __midi.plug('Keystation Mini 32 MK3')); check('phone: nothing is asked before the first tap', await page.evaluate(() => __midi.asked) === 0);
   if (await page.evaluate(() => __t.SCREEN !== 'map')) await page.click('#plist .pc[data-id="yan"]'); else await page.click('#goJam'); await T.until(() => __t.SCREEN === 'map' || (__t.G && __t.G.free));
   check('phone: next time, the first tap connects again and finds the keyboard already plugged in', await T.until(() => __t.USB.length === 1, 3000) && await page.evaluate(() => __midi.asked) === 1);
-  if (await page.evaluate(() => __t.SCREEN === 'map')) { check('phone upright: the Real piano button on the map is on screen', await fits('#goIn')); await page.click('#goJam'); } await T.until(() => __t.G && __t.G.free); await sleep(300);
+  if (await page.evaluate(() => __t.SCREEN === 'map')) { check('phone upright: the USB keyboard button on the map is on screen', await fits('#goIn')); await page.click('#goJam'); } await T.until(() => __t.G && __t.G.free); await sleep(300);
   await page.setViewportSize({ width: 740, height: 360 }); await sleep(400);
   await page.evaluate(() => __t.srLesson('1.1')); await sleep(900);
   check('phone back on its side: landscape layout again, full-width page', await page.evaluate(() => !document.body.classList.contains('port') && __t.PG.o?.pg?.pw > 420), await page.evaluate(() => String(__t.PG.o?.pg?.pw)));
@@ -1021,13 +1037,13 @@ async function smoke(url) {
 }
 
 const { srv, url } = await serve();
-const only = process.argv[2] || '';
+const only = process.argv[2] === 'mic' ? 'main' : process.argv[2] || '';
 try {
   if (only !== 'smoke') {
     const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
     try { for (const [k, f] of [['main', main], ['sync', sync], ['phone', phone]]) if (!only || only === k) await f(browser, url); } finally { await browser.close(); }
   }
-  if (!only || only === 'smoke') await smoke(url);
+  if (MIC && (!only || only === 'smoke' || process.argv[2] === 'mic')) await smoke(url);      /* the real microphone path: only with the microphone on */
 } catch (e) { failed++; console.log('FAIL the run stopped:', e && e.stack || e); }
 srv.close();
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
