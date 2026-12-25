@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='15.2';</script>
-<script>window.PP_BUILD='2026-12-25 17:20';</script>
+window.PP_VERSION='15.3';</script>
+<script>window.PP_BUILD='2026-12-25 17:30';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -464,7 +464,7 @@ body.csm #fpsvg{visibility:hidden}
 #cssv .csw{font:800 24px 'Baloo 2',sans-serif;fill:#ffe14d;text-anchor:middle;stroke:#0b071f;stroke-width:4;paint-order:stroke}
 #csaxo .axb{animation:csbob 2.4s ease-in-out infinite}@keyframes csbob{50%{transform:translateY(-5px)}}
 #cshud{position:absolute;top:4px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 22px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45);pointer-events:none}
-#vtag{position:fixed;top:1px;right:6px;z-index:60;font:700 10px/1.2 'Baloo 2',sans-serif;color:#9fe8ff;opacity:.6;pointer-events:none}body.csm .fwp{display:none}body.csm #ans>:not(#fsong){display:none!important}
+.kfocus{outline:3px solid #ffe14d!important;outline-offset:3px}.mkh{font-size:12px;opacity:.7;margin:8px 0 0;text-align:center}#csend .mkh{margin:2px 0 0}@media (max-height:500px){#csend .mkh{display:none}}#vtag{position:fixed;top:1px;right:6px;z-index:60;font:700 10px/1.2 'Baloo 2',sans-serif;color:#9fe8ff;opacity:.6;pointer-events:none}body.csm .fwp{display:none}body.csm #ans>:not(#fsong){display:none!important}
 @container app (max-height:520px){body.csm #ans{position:absolute;top:4px;right:8px;z-index:9;width:auto}#cshud{font-size:17px}#cstop,#csstreak{font-size:14px}}#cshud b{font-weight:800}#csstreak{color:#ffe14d;font-style:normal;font-size:18px}#cstop{font-size:16px;opacity:.85}
 #csend{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#fff;background:rgba(6,14,36,.66);border-radius:22px;font-family:'Baloo 2',sans-serif;animation:csin .4s ease-out}
 #csend b{font-size:clamp(22px,5vmin,34px);line-height:1.1}#csend .cse-s{font:800 clamp(36px,9vmin,64px)/1 'Baloo 2',sans-serif;color:#ffe14d}#csend .cse-nb{color:#ff8ae6;font-weight:800;font-size:22px;line-height:1.1}
@@ -1067,7 +1067,25 @@ document.addEventListener('keyup',e=>{if(!G?.free)return;if(e.key==' ')return fp
 addEventListener('blur',()=>{if(!G?.free)return;[...FP.held].forEach(fpUp);fpPedal('sp',false)});
 /* m: the key. src: nothing for the picture and the computer keyboard, 'midi' for a USB keyboard, 'mic' for a piano the
    microphone heard. x: {when: on the sound clock, own: the instrument sounds by itself, conf, sure, game, pair} */
-function press(m,src,x){if(SCREEN!='play'||!G)return;if(G.free)return fpDown(m,src,x||{});neTap(m);if(G.L?.mode=='rhythm'&&G.phase=='play'){MODES.rhythm.tap(src,x);return}
+/* 15.3 (Yan: "Allow the keyboard to be used to input into the menu, for example middle C would be ok/next. another key can be
+   cancel or go back to menu"): while a menu, card or results screen is up (a dialog such as Songs or Lessons, the Cascade
+   round card, the results after a level, the map, the player list), Middle C is OK (the highlighted button, else the main
+   one), the B just below it is back or cancel, and D and E move the highlight back and on. From a USB keyboard or the keys
+   on the screen. Never during play or Free play (with no menu up), and a key within 0.6 s of a played note or of the menu
+   appearing is ignored, so the last note of a round never presses a button. The input panel (#ip) keeps its own keys. */
+let MK={c:null,at:0},LASTPLAY=0;
+function mkBox(){const ds=[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!='ip');if(ds.length)return ds.at(-1);
+ if(CS.on&&CS.end)return $('#csend');if(SCREEN=='res')return $('#resc');if(SCREEN=='map')return $('#s-map');if(SCREEN=='prof')return $('#s-prof');return null}
+const mkBtns=c=>[...c.querySelectorAll('button,.pad,.pc')].filter(b=>!b.disabled&&!b.hidden&&b.offsetParent!==null&&!b.classList.contains('lock')&&!b.classList.contains('mkh'));
+function mkKey(m){if(![59,60,62,64].includes(m))return false;const c=mkBox();if(!c)return false;const now=performance.now();if(now-LASTPLAY<600||now-MK.at<600||c!==MK.c)return true;
+ const bs=mkBtns(c),i=bs.findIndex(b=>b.classList.contains('kfocus')),hi=j=>{const l=mkBtns(c);l.forEach(b=>b.classList.remove('kfocus'));const b=l[(j+l.length)%l.length];if(!b)return;b.classList.add('kfocus');b.focus({preventScroll:true});b.scrollIntoView({block:'nearest',inline:'nearest'})};
+ if(m==62){hi(i<0?bs.length-1:i-1);return true}if(m==64){hi(i<0?0:i+1);return true}
+ if(m==60){const d=i>=0?bs[i]:['[data-a="again"]','#rnext','#ragain','.pad.cur'].map(q=>c.querySelector(q)).find(b=>b&&b.offsetParent!==null);
+  if(!d){hi(0);return true}d.classList.remove('kfocus');d.click();if(c.tagName=='DIALOG'&&i>=0)setTimeout(()=>{if(c.open&&mkBox()===c)hi(i)},60);return true}
+ const back=['[data-a="done"]','#rmap','#spx','#tpx'].map(q=>c.querySelector(q)).find(Boolean);if(back)back.click();else if(c.tagName=='DIALOG')c.close();return true}
+setInterval(()=>{const c=mkBox();if(c!==MK.c){MK.c=c;MK.at=performance.now()}
+ if(c&&(c.tagName=='DIALOG'||c.id=='csend'||c.id=='resc')&&!c.querySelector('.mkh')){const h=document.createElement('p');h.className='mkh';h.textContent='Piano keys: Middle C = OK · B = back · D / E = move';c.append(h)}},150);
+function press(m,src,x){if(mkKey(m))return;if(SCREEN!='play'||!G)return;LASTPLAY=performance.now();if(G.free)return fpDown(m,src,x||{});neTap(m);if(G.L?.mode=='rhythm'&&G.phase=='play'){MODES.rhythm.tap(src,x);return}
  const live=!G.free&&G.phase=='play'&&!G.lock&&!!MODES[G.L.mode].key;let near=0;
  if(src&&live&&!wants(m)){if(x.pair!=null&&wants(x.pair))m=x.pair;      /* two neighbours struck together: either may be the answer */
   else{if(src=='mic'&&(IN.soft||!x.sure||x.conf<.8||x.game||gameSnd(x.when)))return;      /* not sure enough to call it wrong */
@@ -2185,14 +2203,14 @@ function csHud(){const s=$('#csscore'),k=$('#csstreak'),b=$('#cstop');CS.rb=Math
 function csEnd(){CS.end=true;CS.endAt=CS.t;const A=csGet(),top=A.top||0,rn=CS.n-CS.r0n,rk=CS.ok-CS.r0ok,pct=CS.rpct=rn?rk/rn:0,st=pct>=.9?3:pct>=.75?2:1,nb=CS.score>top&&top>0;
  Object.assign(A,{npm:+CS.tgt.toFixed(2),known:CS.known,best:Math.max(A.best||0,CS.best),top:Math.max(top,CS.score),pops:CS.tot,friends:CS.A.friends||A.friends||[]});csPut(A);CS.A.top=A.top;
  const fl=(CS.A.friends||[]).length,left=fl<CS_FRIENDS.length?Math.max(1,20+50*fl-CS.tot):0,d=document.createElement('div');d.id='csend';
- d.innerHTML=`<b>Round done!</b><div class="cse-s">★ ${CS.score}</div>${nb?'<div class="cse-nb">New best!</div>':''}<div class="cse-st">${'⭐'.repeat(st)}${'<span>⭐</span>'.repeat(3-st)}</div><p>${rk} of ${rn} read right · best streak ${CS.rb||0}</p>${left?`<p class="cse-f">${left} more bubble${left>1?'s':''} until a new pond friend</p>`:''}<div class="cse-b"><button class="btn" data-a="again">Play again</button><button class="btn alt" data-a="done">Done</button></div><small>The next round starts by itself<i class="cse-t"></i></small>`;
+ d.innerHTML=`<b>Round done!</b><div class="cse-s">★ ${CS.score}</div>${nb?'<div class="cse-nb">New best!</div>':''}<div class="cse-st">${'⭐'.repeat(st)}${'<span>⭐</span>'.repeat(3-st)}</div><p>${rk} of ${rn} read right · best streak ${CS.rb||0}</p>${left?`<p class="cse-f">${left} more bubble${left>1?'s':''} until a new pond friend</p>`:''}<div class="cse-b"><button class="btn" data-a="again">Play again</button><button class="btn alt" data-a="done">Done</button></div><small>The next round starts by itself (Middle C: now)<i class="cse-t"></i></small>`;
  $('.stf.fpst')?.append(d);d.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a=='again')csAgain();else if(a=='done')songsBtn()};
  [0,4,7,12,16].forEach((x,i)=>bell(72+x,i*.08,.08,.9));csMark()}
 function csAgain(){$('#csend')?.remove();Object.assign(CS,{said:1,end:false,score:0,sp:0,r0n:CS.n,r0ok:CS.ok,rb:0,streak:0,lead:CS.t+1.6});csLay();
  if(CS.rpct>=.85&&CS.hold==0&&CS.since>=8)csLearn()}
 function csBan(t){const b=$('#csban');if(!b)return;b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 /* a key: the lowest bubble with that note bursts, from anywhere in the water */
-function csHit(m){if(!CS.on||m==null)return;if(CS.end){if(CS.t-CS.endAt>1.5)csAgain();return}if(CS.t<CS.lead)return;const live=CS.notes.filter(n=>n.st=='live'&&CS.t-n.born>.12).sort((a,b)=>b.y-a.y);if(!live.length)return;const hit=live.find(n=>n.m===m),calm=calmFX();
+function csHit(m){if(!CS.on||m==null)return;if(CS.end)return;if(CS.t<CS.lead)return;const live=CS.notes.filter(n=>n.st=='live'&&CS.t-n.born>.12).sort((a,b)=>b.y-a.y);if(!live.length)return;const hit=live.find(n=>n.m===m),calm=calmFX();
  if(hit){hit.st='pop';hit.tm=0;kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));const fr=Math.max(0,Math.min(1,(hit.y-CS.y0)/(CS.floor-CS.y0)));
   if(!hit.bad){const s=CS.stat[m]=CS.stat[m]||{n:0,b:0,k:0,t:0};s.k++;s.t+=Math.min(9,CS.t-hit.born);csRes(hit,true);const pts=Math.round((10+20*(1-fr))*(hit.gold?3:1)*csMul());CS.score+=pts;CS.tot=(CS.tot||0)+1;csLife(1);
    csFx(hit.x,hit.y-10,0,-60,.9,`<text class="csw">+${pts}</text>`,'csp');if(hit.gold){csBan('Golden bubble! ×3');[0,4,7,12].forEach((d,i)=>bell(84+d,i*.06,.08,.7))}

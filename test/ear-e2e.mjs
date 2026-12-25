@@ -795,7 +795,17 @@ if (MIC) {      /* the sound check listens */
   await page.evaluate(() => localStorage.setItem('apond.cascade.' + __t.P.id, JSON.stringify({ known: [60, 67, 53], npm: 40, ses: 0, pops: 15 })));
   await lessons();
   const csB = await page.evaluate(() => !!document.querySelector('#spb [data-a="cascade"]'));
-  await page.click('#spb [data-a="cascade"]'); await sleep(400);
+  /* 15.3: piano keys work the menus: E and D move the highlight, Middle C presses it, B goes back */
+  const mkK = async m => { await send([0x90, m, 90]); await sleep(40); await send([0x80, m, 0]); await sleep(90); };
+  const mkF = () => page.evaluate(() => { const b = document.querySelector('#sp .kfocus'); return b ? (b.dataset.a || '') + ':' + b.textContent.trim().slice(0, 30) : null; });
+  await sleep(900); await mkK(64); const mk1 = await mkF(); await mkK(64); const mk2 = await mkF(); await mkK(62); const mk3 = await mkF();
+  const mkh = await page.evaluate(() => document.querySelector('#sp .mkh')?.textContent);
+  await mkK(59); await sleep(150); const mk4 = await page.evaluate(() => !document.querySelector('#sp').open);
+  check('piano keys work the menus (15.3): E and D move the highlight, B closes the menu, and the keys are shown in small print', mk1 && mk2 && mk1 !== mk2 && mk3 === mk1 && mk4 && /Middle C = OK/.test(mkh || ''), JSON.stringify([mk1, mk2, mk3, mk4, mkh]));
+  await lessons(); await sleep(900);
+  for (let q = 0; q < 60 && !(await mkF() || '').startsWith('cascade'); q++) await mkK(64);
+  const mk5 = await mkF(); await mkK(60); await sleep(300);
+  check('piano keys work the menus (15.3): Middle C presses the highlighted button (Cascade starts)', /^cascade/.test(mk5 || '') && await page.evaluate(() => __t.CS.on), mk5);
   const cs0 = await page.evaluate(() => ({ on: __t.CS.on, npm: __t.CS.npm, tempo: getComputedStyle(document.querySelector('#ftempo')).display, rd: document.querySelector('#cibig')?.textContent, song: document.querySelector('#fsong').textContent, n: __t.CS.notes.length, smv: document.body.classList.contains('smv'), pond: !!document.querySelector('#cspond #cssv #csaxo svg'), lsn: getComputedStyle(document.querySelector('#flsn')).display, hud: document.querySelector('#cshud')?.textContent }));
   check('Cascade: a button under Lessons; it opens the pond at the saved pace (40) with a quiet "Get ready…" and no bubbles yet, only Stop on the button row, the Speed button hidden', csB && cs0.on && cs0.npm === 40 && cs0.tempo === 'none' && /Get ready/.test(cs0.rd) && /Stop/.test(cs0.song) && cs0.n === 0 && cs0.smv && cs0.pond && cs0.lsn === 'none' && /★ 0/.test(cs0.hud) && /0\/30/.test(cs0.hud), JSON.stringify(cs0));
   await page.evaluate(() => __t.spdSet(200)); await sleep(500);
