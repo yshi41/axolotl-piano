@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='13.1';</script>
-<script>window.PP_BUILD='2026-12-25 12:38';</script>
+window.PP_VERSION='14.0';</script>
+<script>window.PP_BUILD='2026-12-25 13:57';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -439,6 +439,7 @@ svg .cur{color:#ff6fe0}svg .done{color:#3dff9a}
 #fpsvg .dyw{font:800 11px 'Baloo 2',sans-serif;fill:#ffe9a0}
 #fpsvg .dl{opacity:.45}
 #fpsvg .rwr{fill:none;stroke:#ff4d6d;stroke-width:3.2}
+#fpsvg .csl{fill:rgba(255,79,216,.14);stroke:#ff4fd8;stroke-width:2}#fpsvg .cs .rwr{display:none}#fpsvg .cs.bad .rwr{display:inline}#fpsvg .cs.ok .nh{fill:#3dff8b}#fpsvg .cs.ok{opacity:.6}#fpsvg .cs.miss{opacity:.22}#fpsvg .cs.cu .nh{stroke:#fff;stroke-width:3}
 #fpsvg .rmr{fill:none;stroke:#c9c3ff;stroke-width:2.4;stroke-dasharray:4 4}
 #fpsvg .rpt{font:800 11px 'Baloo 2',sans-serif;text-anchor:middle}#fpsvg .rpt.wrong{fill:#ff6b85}#fpsvg .rpt.miss{fill:#c9c3ff}#fpsvg .rpt.tm{fill:#ffb347}
 #fpsvg .hpn{fill:none;stroke:#ffe14d;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}#fpsvg .trl{font:italic 800 15px Georgia,serif;fill:#ffe14d}#fpsvg .trw{fill:none;stroke:#ffe14d;stroke-width:1.8}
@@ -496,6 +497,7 @@ body.fp.pg.smv .stf.fpst{flex:1 1 0;min-height:0;width:min(100%,1500px);position
 body.fp.pg.smv .stf.fpst svg{position:absolute;left:8px;top:8px;width:calc(100% - 16px);height:calc(100% - 16px);max-height:none}
 .tsl{display:inline-flex;align-items:center;gap:10px;padding:0 14px;min-height:44px;border:3px solid var(--cy);border-radius:999px;background:rgba(21,14,60,.84);box-shadow:0 0 14px rgba(46,242,255,.35);font:800 16px 'Baloo 2',sans-serif;color:#ffe14d;white-space:nowrap}
 #ftempo{min-width:8.6em;color:#ffe14d}
+body.csm #ftempo{display:none}
 #tpop{position:fixed;z-index:60;top:50%;left:50%;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 16px;border:3px solid var(--cy);border-radius:22px;background:rgba(21,14,60,.97);box-shadow:0 0 28px rgba(46,242,255,.5);height:min(92vh,480px);font:800 15px 'Baloo 2',sans-serif;color:#ffe14d}
 #tpop[hidden]{display:none}#tpop .tpv{font-size:20px;white-space:nowrap;line-height:1.1}#tpop .btn{min-height:40px;font-size:15px;padding:0 14px}#tpop .pm{width:110px;min-height:44px;font-size:28px;line-height:1;padding:0}
 #tpop .tpm{display:flex;flex:1 1 0;min-height:60px;gap:6px;align-items:stretch}#tpop .tpn{position:relative;width:96px}
@@ -1299,7 +1301,7 @@ function fpDown(m,src,x){const now=AC?AC.currentTime:0,vel=src=='play'?(x.v||.7)
  if(!src||src=='play'||(src=='midi'&&!x.own)){FP.v.get(m)?.stop();FP.v.delete(m);FP.v.set(m,voice(m,vel));
   if(FP.v.size>24){const k=FP.v.keys().next().value;FP.v.get(k).stop();FP.v.delete(k)}}
  if(src=='mic')flashK(m,'on',450);else{FP.held.add(m);keyOn(m,'on')}
- neDown(m,vel,src);if(src!='play')recEv('d',m,vel,src);fpCol(m,src=='play');if(src!='play'){fwHit(m);lsHit(m,src,x);rtHit(m,src,x);shHit(m);nlHit(m,src,x);srHit(m)}fpShow()}
+ neDown(m,vel,src);if(src!='play')recEv('d',m,vel,src);fpCol(m,src=='play');if(src!='play'){fwHit(m);lsHit(m,src,x);rtHit(m,src,x);shHit(m);nlHit(m,src,x);srHit(m);csHit(m)}fpShow()}
 function fpUp(m,src){if(!G?.free||!FP.held.has(m))return;neUp(m);if(src!='play')recEv('u',m);FP.held.delete(m);keyOff(m,'on');if(!pedOn()){FP.v.get(m)?.stop();FP.v.delete(m)}fpStaff();fpShow()}
 function fpPedal(k,on){FP.ped[k]=on;if(k!='pb')recEv('p',0,pedOn()?1:0);if(!pedOn())FP.v.forEach((v,m)=>{if(!FP.held.has(m)){v.stop();FP.v.delete(m)}});const b=$('#fped');if(b){b.setAttribute('aria-pressed',pedOn());b.textContent=pedOn()?'Sustain on':'Sustain'}fpStaff()}
 function fpAll(){FP.v.forEach(v=>v.stop());FP.v.clear();FP.held.clear();FP.ped.cc=FP.ped.sp=FP.ped.pb=false;PTR.clear()}
@@ -1334,7 +1336,7 @@ function fpFrame(){let s='';for(const by of[108,196])for(let i=0;i<5;i++)s+=`<li
  s+=`<line class="sl" x1="4" x2="4" y1="60" y2="196"/><text class="clef" x="10" y="121" font-size="64">𝄞</text><text class="clef" x="12" y="190" font-size="48">𝄢</text>`;
  return `<svg id="fpsvg" viewBox="0 44 ${FPW} 168" role="img" aria-label="the notes you played, on the staff">${s}<clipPath id="fpclip"><rect x="64" y="-400" width="${FPW}" height="1200"/></clipPath><g clip-path="url(#fpclip)"><g id="fpn"></g></g></svg>`}
 function fpRestore(){const sv=$('#fpsvg');if(sv&&!$('#fpn'))sv.outerHTML=fpFrame()}
-function fpStaff(){if(PG.o)return pgDraw();fpRestore();const g=$('#fpn');if(!g)return;let s='',y0=44,y1=212;const now=AC?AC.currentTime:0;
+function fpStaff(){if(CS.on)return;if(PG.o)return pgDraw();fpRestore();const g=$('#fpn');if(!g)return;let s='',y0=44,y1=212;const now=AC?AC.currentTime:0;
  FP.cols.forEach(c=>{const x=c.i*FPG;let pm=null,pu=false;[...c.ms].sort((a,b)=>a-b).forEach(m=>{const top=m>=60,by=top?108:196,off=dia(m)-(top?30:18),y=by-off*6;
   y0=Math.min(y0,y-16);y1=Math.max(y1,y+12);
   const up=pm!=null&&dia(m)-dia(pm)==1&&!pu&&(m>=60)==(pm>=60);pu=up;pm=m;const xx=x+(up?21:0);      /* the upper of two keys next to each other sits to the side */
@@ -1715,7 +1717,7 @@ function fwMark(){kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('
 function fwHit(m){if(!FW.o)return;const w=kz(FW.st[FW.i]);if(!w.some(n=>pc(n)==pc(m)))return;FW.got.add(pc(m));if(!w.every(n=>FW.got.has(pc(n))))return fwMark();FW.got.clear();FW.i++;
  if(FW.i<FW.st.length)return fwMark();const t=FW.o.t;fwStop();neParty();coach(R([`You played ${t}! Amazing!`,`${t}, all by yourself! Bravo!`,`You did it! ${t} sounds great!`]),'yay')}
 function fwStop(){if(FW.o&&PG.o===FW.o)pgOff();FW.o=null;fwMark();songBtn()}
-function songBtn(){const b=$('#fsong');if(b)b.textContent=PB.ev||FW.o||LRN.o||RT.o||SM.o||NL.o||SR.L?'■ Stop song':'♫ Songs';const h=$('#fhear');if(h)h.hidden=!LRN.o||!!LRN.drill;const k=$('#fskip');if(k)k.hidden=!(LRN.st=='tap'||LRN.st=='rhythm')}
+function songBtn(){const b=$('#fsong');if(b)b.textContent=PB.ev||FW.o||LRN.o||RT.o||SM.o||NL.o||SR.L||CS.on?'■ Stop song':'♫ Songs';const h=$('#fhear');if(h)h.hidden=!LRN.o||!!LRN.drill;const k=$('#fskip');if(k)k.hidden=!(LRN.st=='tap'||LRN.st=='rhythm')}
 
 /* ---- Learn a song, the way a beginners' teacher would, part by part (a part ends at a rest or a long note, 3 to 8 notes):
    1 listen: the part plays; the cursor runs along the page and the notes fall from the staff to their keys.
@@ -1892,7 +1894,7 @@ function pageDraw(S,lay,extra){const sv=$('#fpsvg');if(!sv||!S.o)return;const P_
  const fr=`<line class="sl" x1="4" x2="4" y1="60" y2="196"/><text class="clef" x="10" y="121" font-size="64">𝄞</text><text class="clef" x="12" y="190" font-size="48">𝄢</text>`+[108,196].flatMap(by=>[0,1,2,3,4].map(i=>`<line class="sl" x1="4" x2="${W}" y1="${by-i*12}" y2="${by-i*12}"/>`)).join('');
  let s='';for(let k=0;k<n&&S.L+k<lines.length;k++){const [a,b]=lines[S.L+k];S.sys.push({a,b,y:k*h-v0});s+=`<g class="sys" transform="translate(0 ${k*h-v0})">${fr}${pgSys(P_,a,b,W,0,0,null)}</g>`}
  sv.innerHTML=s+(extra||'');sv.setAttribute('viewBox',`0 0 ${W} ${n*h}`);sv.setAttribute('preserveAspectRatio','xMidYMin meet')}
-addEventListener('resize',()=>{if(SM.o&&PG.o===SM.o){pgDraw();shMark()}if(NL.o&&PG.o===NL.o){pgDraw();nlMark()}});
+addEventListener('resize',()=>{if(CS.on)csLay();if(SM.o&&PG.o===SM.o){pgDraw();shMark()}if(NL.o&&PG.o===NL.o){pgDraw();nlMark()}});
 function shGo(d){if(!SM.o)return;const {lines,n}=smLay(),L=Math.max(0,Math.min(lines.length-1,SM.L+d*n));clearTimeout(SM.tm);if(L==SM.L)return;SM.L=L;SM.n=0;PG.ln=L;pgDraw();shMark()}
 function shHit(m){if(!SM.o||m==null)return;const P_=pgPrep(SM.o),{lines,n}=smLay(),last=Math.min(lines.length,SM.L+n)-1,s0=lines[SM.L][0],s1=lines[last][1],its=P_.its.filter(i=>i.b>=s0-1e-6&&i.b<s1-1e-6&&(i.ms.length||i.lh.length));SM.n++;
  if(last>=lines.length-1||!its.length)return;const L=SM.L;if(SM.n>=Math.max(2,Math.ceil(.6*its.length))&&kz(SM.o.st[its.at(-1).k]).includes(m)){clearTimeout(SM.tm);SM.tm=setTimeout(()=>{if(SM.L==L)shGo(1)},250)}}
@@ -1989,7 +1991,7 @@ const srStars=e=>!e?.pass?0:e.best>=97?3:e.best>=92?2:1,yday=()=>{const d=new Da
 const srHelp=L=>Math.min(2,(L.u>=5?1:0)+(srGet().les[L.id]?.pass||0));
 function srShelf(row,c='sr'){const rh=c=='rh',A=rh?RHL:SRL,U=rh?RHU:SRU,S=srGet(),nx=srNextL(S,A),started=A.some(L=>S.les[L.id]),stars=A.reduce((q,L)=>q+srStars(S.les[L.id]),0),strk=S.day==today()||S.day==yday()?S.streak||0:0;
  let h=`<div class="sgl">${row(rh?'Rhythm course':'Sight-reading course',`${nx?`Next: ${lid(nx)} ${nx.t}`:'Every lesson mastered!'} · 🔥 ${strk} day${strk==1?'':'s'} in a row · ★ ${stars}. ${rh?'Read the rhythm, then tap it on any key with the metronome. A fresh rhythm every time.':'Like a typing course: one or two new notes a lesson, long runs read straight on, and the notes you miss come back more often. Fresh music every time.'}`,
-  `<button class="pl" data-a="${rh?'rh':'sr'}">▶ ${started?'Continue':'Start'}</button>${!rh&&!started&&!S.placed?'<button data-a="srplace">Placement check</button>':''}${!rh&&Object.keys(S.notes).length?'<button data-a="srweak">🎯 Weak notes</button>':''}`)}</div><div class="srl">`;
+  `<button class="pl" data-a="${rh?'rh':'sr'}">▶ ${started?'Continue':'Start'}</button>${!rh&&!started&&!S.placed?'<button data-a="srplace">Placement check</button>':''}${!rh&&Object.keys(S.notes).length?'<button data-a="srweak">🎯 Weak notes</button>':''}${rh?'':'<button data-a="cascade" title="Notes flow along the music to a line; play each as it arrives. The speed follows how you do.">🌊 Cascade</button>'}`)}</div><div class="srl">`;
  U.forEach((u,q)=>{h+=`<div class="sru"><b>${q+1}. ${u}</b>${A.filter(L=>L.u==q+1).map(L=>{const e=S.les[L.id],ok=srOpen(S,L);return `<button data-a="srl" data-id="${L.id}"${ok?'':' disabled'} class="${srDone(S,L.id)?'on':''}${nx===L?' cur':''}" title="${L.t}">${lid(L)} ${L.t}${srStars(e)?' '+'★'.repeat(srStars(e)):''}</button>`}).join('')}</div>`});
  return h+'</div>'}
 function rhGo(){const S=srGet();srLesson((srNextL(S,RHL)||RHL.at(-1)).id)}
@@ -2034,6 +2036,74 @@ function srFlashDone(){const n=SR.cards.length,pct=Math.round(100*SR.ok/n),avg=S
   coach(`Warm-up done: ${SR.ok} of ${n} right the first time.`);const nx=srNextL(S)||SRL.at(-1);SR.tm=setTimeout(()=>{if(SR.L===L)srLesson(nx.id)},800);return}
  srRunDone({pct,pass:pct>=90,avg,npm,missed:SR.missed,txt:`${SR.ok} of ${n} right the first time, ${npm} notes a minute`})}
 function srPlace(){srBegin({id:'P',u:0,t:'Placement check',kind:'flash'});coach("Placement check: 12 notes, from easy to harder. Play each note you see; I'll find the right lesson to start with.");srFlash([60,67,53,62,59,65,55,64,72,50,69,76])}
+/* ---- Cascade (Yan 12/25: "For Sight Reading have a cascading key mode that almost imperceptibly gets faster as they get
+   better at it. Don't make it get too hard too quickly, or else they will hate it. Let it speed up and slow down very
+   subtly when they get a lot of things right in a row or a lot of things wrong in a row. Slowly introduce keys"). Real
+   notes on the grand staff flow in from the right to a glowing line by the clefs (a note's height is its pitch, so they
+   flow along the staff rather than fall); each is played as it reaches the line, from one note's distance before it.
+   Nothing ever stops: a missed note slides on, faded, and comes back a few notes later; a wrong key rings the note red (no
+   buzzer) and after two the right key glows. The speed is notes a minute: it starts at CS_START (20, a note every 3 s),
+   never goes below CS_MIN (14) or above CS_MAX (72); CS_RUN (8) right in a row raise it 2% (CS_UP), CS_BAD (3) wrong or
+   missed in a row lower it 3% (CS_DN), each change eased in over about four notes and never said; a session can rise at
+   most 15% above where it began (CS_CAP), and the next starts 5% below where the last ended (CS_NEXT). Notes come in one
+   at a time, in the course's order (CS_ORDER, from Middle C and treble G), only once 22 of the last 24 are right; a new
+   note shows its letter and lights its key the first three times, comes up three times as often for 16 notes, and the speed
+   holds still meanwhile; a speed change and a new note never come in the same 8 notes. Its own speed (the Speed button
+   does not apply). Kept per player (apond.cascade.<player>); misses go into the course's weak-note record, which also
+   picks the notes. ---- */
+var CS={on:false};
+const CS_START=20,CS_MIN=14,CS_MAX=72,CS_UP=1.02,CS_DN=.97,CS_RUN=8,CS_BAD=3,CS_CAP=1.15,CS_NEXT=.95,CS_GAP=40,CS_G=96,CS_ORDER=[60,67,53,59,62,64,65,69,71,72,55,57,52,50,48];
+const csKey=()=>'apond.cascade.'+(P?.id||'x');
+function csGet(){let a={};try{a=JSON.parse(localStorage.getItem(csKey())||'{}')||{}}catch{}a.known=Array.isArray(a.known)&&a.known.length>=2?a.known.filter(m=>CS_ORDER.includes(m)):[60,67];a.npm=Math.max(CS_MIN,Math.min(CS_MAX,+a.npm||CS_START));return a}
+function csPut(a){try{localStorage.setItem(csKey(),JSON.stringify(a))}catch{}}
+function csStart(){songsOff();if(FP.lo!=KLO[FP.kn]){FP.lo=KLO[FP.kn];fpKeys()}const A=csGet(),npm=A.ses?Math.max(CS_MIN,A.npm*CS_NEXT):A.npm;
+ Object.assign(CS,{on:true,known:A.known.slice(),npm,tgt:npm,base:npm,notes:[],again:[],s:0,last:performance.now(),run:0,bad:0,streak:0,best:0,hold:0,cool:0,since:0,hist:[],ok:0,n:0,stat:{},nid:0,newM:null,newSeen:9,force:null});
+ document.body.classList.add('smv','csm');tpClose();csLay();songBtn();csMark();coach('Cascade! The notes come along the music to the glowing line: play each one as it gets there. No hurry: it goes at your speed. Get ready…');
+ cancelAnimationFrame(CS.raf);CS.raf=requestAnimationFrame(csLoop)}
+function csStop(){if(!CS.on)return;CS.on=false;cancelAnimationFrame(CS.raf);const A=csGet();A.npm=+CS.tgt.toFixed(2);A.known=CS.known;A.ses=(A.ses||0)+1;A.best=Math.max(A.best||0,CS.best);csPut(A);
+ const S=srGet(),keep=SR.stat;SR.stat=CS.stat;srStatIn(S);SR.stat=keep;srPut(S);
+ $('#cibig')?.replaceChildren();kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));document.body.classList.remove('smv','csm');fpRestore();fpStaff();songBtn();csMark();
+ if(CS.n)coach(`Cascade: ${CS.ok} of ${CS.n} notes right, best streak ${CS.best}. You know ${CS.known.length} notes in the cascade.`)}
+/* the picture: a grand staff the width of the box, the line by the clefs, and the notes as a group each, moved every frame */
+function csLay(){const sv=$('#fpsvg');if(!sv)return;const r=$('.stf.fpst')?.getBoundingClientRect(),bw=Math.max(240,(r?.width||FPW)-16),bh=Math.max(80,(r?.height||200)-16),v0=34,h=196,sc=Math.min(1.1,bh/h);
+ CS.W=Math.round(Math.max(300,bw/sc));CS.X=PGX+34;const W=CS.W;
+ sv.innerHTML=`<line class="sl" x1="4" x2="4" y1="60" y2="196"/><text class="clef" x="10" y="121" font-size="64">𝄞</text><text class="clef" x="12" y="190" font-size="48">𝄢</text>`+[108,196].flatMap(by=>[0,1,2,3,4].map(i=>`<line class="sl" x1="4" x2="${W}" y1="${by-i*12}" y2="${by-i*12}"/>`)).join('')
+  +`<rect class="csl" x="${CS.X-17}" y="50" width="34" height="156" rx="12"/><g id="csn"></g>`;sv.setAttribute('viewBox',`0 ${v0} ${W} ${h}`);sv.setAttribute('preserveAspectRatio','xMidYMid meet');
+ CS.notes.forEach(n=>n.el=null)}
+function csSVG(n){const m=n.m,tr=m>=60,by=tr?108:196,off=dia(m)-(tr?30:18),y=by-off*6,up=y>(tr?84:172);let t='';
+ for(let e=-2;e>=off;e-=2)t+=`<line class="lg" x1="-16" x2="16" y1="${by-e*6}" y2="${by-e*6}"/>`;for(let e=10;e<=off;e+=2)t+=`<line class="lg" x1="-16" x2="16" y1="${by-e*6}" y2="${by-e*6}"/>`;
+ if(LAND.has(m))t+=`<ellipse class="lmr" cx="0" cy="${y}" rx="15.5" ry="11.5" transform="rotate(-12 0 ${y})"/>`;
+ t+=`<ellipse class="rwr" cx="0" cy="${y}" rx="17" ry="13" transform="rotate(-12 0 ${y})"/><ellipse class="nh" style="--h:${hueOf(m)}" cx="0" cy="${y}" rx="11" ry="7.6" transform="rotate(-12 0 ${y})"/>`;
+ if(n.intro)t+=`<text class="nl" x="0" y="${y+4.2}">${SH[pc(m)]}</text>`;return t+`<line class="stm" x1="${up?10:-10}" x2="${up?10:-10}" y1="${y}" y2="${up?y-34:y+34}"/>`}
+/* the next note: a missed one coming back, a new one, or one of the known notes, weak and new ones more often, mostly near the last */
+function csPick(){if(CS.force!=null){const m=CS.force;CS.force=null;return m}if(CS.again.length&&CS.again[0].at<=CS.nid){CS.re=1;return CS.again.shift().m}
+ const k=[...CS.known].sort((a,b)=>a-b),wk=srWeak(k),q=CS.notes.at(-1)?.m,p2=CS.notes.slice(-2).map(n=>n.m),near=m=>q==null?1:[.5,1,.8,.5,.3,.2][Math.min(5,Math.abs(k.indexOf(m)-k.indexOf(q)))];
+ const ws=k.filter(m=>!(p2.length==2&&p2[0]===m&&p2[1]===m)).map(m=>[m,(CS.hold>0&&m===CS.newM?3:1)*(1+2*(wk[m]||0))*near(m)]);let s=ws.reduce((a,x)=>a+x[1],0)*Math.random();for(const [m,w] of ws)if((s-=w)<=0)return m;return ws.at(-1)[0]}
+function csAdd(){CS.re=0;const m=csPick(),n={id:CS.nid++,m,p:CS.notes.length?CS.notes.at(-1).p+CS_G:CS_G*CS.npm/60*4.5,st:'live',bad:0,intro:false,re:CS.re};if(m===CS.newM&&CS.newSeen<3){CS.newSeen++;n.intro=true}CS.notes.push(n)}
+function csLoop(now){if(!CS.on)return;now=performance.now();const dt=dlg()?0:Math.min(.1,(now-CS.last)/1000);CS.last=now;
+ CS.npm+=(CS.tgt-CS.npm)*(1-Math.exp(-dt*CS.npm/60/4));const pps=CS_G*CS.npm/60,gap=60/CS.npm,late=Math.max(.3,.35*gap)*pps;CS.s+=pps*dt;
+ for(const n of CS.notes)if(n.st=='live'&&n.p-CS.s<-late){n.st='miss';csRes(n,false);CS.again.push({m:n.m,at:CS.nid})}
+ while(!CS.notes.length||CS.notes.at(-1).p-CS.s<CS.W-CS.X+CS_G)csAdd();
+ while(CS.notes.length&&CS.notes[0].p-CS.s<-CS.X-30){CS.notes[0].el?.remove();CS.notes.shift()}
+ csPaint(pps,gap);CS.raf=requestAnimationFrame(csLoop)}
+function csPaint(pps,gap){const g=$('#csn');if(!g)return csLay();const t=CS.notes.find(n=>n.st=='live');
+ for(const n of CS.notes){if(!n.el){n.el=document.createElementNS('http://www.w3.org/2000/svg','g');n.el.innerHTML=csSVG(n);g.append(n.el)}
+  n.el.setAttribute('class',`it cs${n.st=='ok'?' ok':n.st=='miss'?' miss':''}${n.bad?' bad':''}${n===t?' cu':''}`);n.el.setAttribute('transform',`translate(${(CS.X+n.p-CS.s).toFixed(1)} 0)`)}
+ if(t&&(t.intro||t.bad>=2)&&(t.p-CS.s)/pps<=gap*1.05&&!keyEl(t.m)?.classList.contains('next'))keyOn(t.m,'next');
+ const e=$('#cibig')||(()=>{const d=document.createElement('div');d.id='cibig';d.className='cnt';document.body.append(d);return d})(),rd=!CS.n&&t&&(t.p-CS.s)/pps>gap*1.2;
+ if(rd){const r=$('.stf.fpst')?.getBoundingClientRect();if(r){e.style.left=r.left+r.width/2+'px';e.style.top=r.top+r.height/2+'px'}if(e.textContent!='Get ready…'){e.textContent='Get ready…';e.classList.add('sm')}}else if(e.textContent=='Get ready…')e.textContent=''}
+function csHit(m){if(!CS.on||m==null)return;const t=CS.notes.find(n=>n.st=='live');if(!t)return;const pps=CS_G*CS.npm/60,gap=60/CS.npm,tau=(t.p-CS.s)/pps;if(tau>gap*1.05)return;
+ if(m===t.m){t.st='ok';kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));if(!t.bad){const s=CS.stat[m]=CS.stat[m]||{n:0,b:0,k:0,t:0};s.k++;s.t+=Math.max(0,gap*1.05-tau);csRes(t,true)}return}
+ t.bad++;if(t.bad==1){csRes(t,false);CS.again.push({m:t.m,at:CS.nid})}coach(pc(m)==pc(t.m)?octMsg(m,t.m):R(['Not that one: read the note at the line.','Nearly! Look at the note again.']))}
+/* every note decides: speed up a little after a run of right ones, ease off sooner after wrong ones, or bring in a new note */
+function csRes(n,ok){CS.n++;const s=CS.stat[n.m]=CS.stat[n.m]||{n:0,b:0,k:0,t:0};s.n++;if(!ok)s.b++;CS.hist.push(ok?1:0);if(CS.hist.length>24)CS.hist.shift();
+ if(CS.hold>0)CS.hold--;if(CS.cool>0)CS.cool--;CS.since++;
+ if(ok){CS.ok++;CS.run++;CS.streak++;CS.bad=0;CS.best=Math.max(CS.best,CS.streak)}else{CS.bad++;CS.run=0;CS.streak=0}
+ if(ok&&CS.run>=CS_RUN&&CS.hold==0){CS.run=0;const t=Math.min(CS_MAX,CS.base*CS_CAP,CS.tgt*CS_UP);if(t>CS.tgt+1e-6){CS.tgt=t;CS.cool=8}}
+ else if(!ok&&CS.bad>=CS_BAD){CS.bad=0;const t=Math.max(CS_MIN,CS.tgt*CS_DN);if(t<CS.tgt-1e-6){CS.tgt=t;CS.cool=8}}
+ if(ok&&CS.hold==0&&CS.cool==0&&CS.since>=CS_GAP&&CS.hist.length>=24&&CS.hist.reduce((a,b)=>a+b,0)>=22)csLearn();csMark()}
+function csLearn(){const nx=CS_ORDER.find(m=>!CS.known.includes(m));if(nx==null)return;CS.known.push(nx);Object.assign(CS,{newM:nx,newSeen:0,hold:16,since:0,force:nx,run:0});coach(`A new note: ${srNm(nx)}. Its key lights up the first few times.`,'yay')}
+function csMark(){const p=$('#fwp');if(p&&CS.on)p.textContent=`Cascade · ${CS.known.length} notes · ${CS.ok} of ${CS.n} right · streak ${CS.streak}`;else if(p&&!CS.on&&p.textContent.startsWith('Cascade'))p.textContent=''}
 /* patterns, phrases and timed lessons run on the Learn engine */
 function srPart(){const L=SR.L,o=srGen(L),h=srHelp(L),timed=['tap','time','ahead'].includes(L.kind);SR.st='play';SR.o=o;
  nlStart(o,{sr:{done:r=>srPartDone(r)},nolit:h>=2||L.kind=='tap',names:L.kind=='tap'?'none':h==0?'all':h==1?'land':'none',tempo:timed,any:L.kind=='tap',ahead:L.kind=='ahead',
@@ -2147,8 +2217,8 @@ function nlMark(){const p=$('#fwp'),o=NL.o,n=$('#fnext'),g=$('#fagain');if(NL.sr
  if(p&&!FW.o&&!LRN.o&&!RT.o)p.textContent=st=='notes'||st=='ndone'?`Learn ${o.t} · step 1: notes · ${Math.min(NL.i+(st=='notes'?1:0),NL.ks.length)} of ${NL.ks.length}`
   :`Learn ${o.t} · step 2: tempo · line ${NL.L+1}${y.n>1&&NL.L+1<y.lines.length?`–${Math.min(y.lines.length,NL.L+y.n)}`:''} of ${y.lines.length} · ${tLab(o)}`}
 
-function songsBtn(){if(PB.ev||FW.o||LRN.o||RT.o||SM.o||NL.o||SR.L){srStop();pbStop();fwStop();lsStop();rtStop();shStop();nlStop();pgOff();return coach('Stopped. Pick another song any time!')}renderSongs();const d=$('#sp');if(!d.open)d.show();d.scrollTop=0}
-function songsOff(){srStop();pbStop();fwStop();lsStop();rtStop();shStop();nlStop();pgOff();recStop();if($('#sp').open)$('#sp').close()}
+function songsBtn(){if(PB.ev||FW.o||LRN.o||RT.o||SM.o||NL.o||SR.L||CS.on){const cs=CS.on&&CS.n;csStop();srStop();pbStop();fwStop();lsStop();rtStop();shStop();nlStop();pgOff();return cs?0:coach('Stopped. Pick another song any time!')}renderSongs();const d=$('#sp');if(!d.open)d.show();d.scrollTop=0}
+function songsOff(){csStop();srStop();pbStop();fwStop();lsStop();rtStop();shStop();nlStop();pgOff();recStop();if($('#sp').open)$('#sp').close()}
 const SPL={};
 const spRow=(t,sm,btns,x='')=>`<div class="sg"><div><b>${t}</b><small>${sm}</small>${x}</div>${btns}</div>`;
 /* one course on its own (from the main menu); the Songs button shows everything */
@@ -2169,7 +2239,7 @@ $('#spb').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;co
  if(a=='del'){b.textContent='Delete it?';b.dataset.a='del2';return}
  if(a=='del2'){recSave(recList().filter(s=>s.id!=id));return renderSongs()}
  if(a=='lv'){SPL[b.dataset.g]=+b.dataset.lv;return renderSongs()}
- $('#sp').close();srStop();rtStop();shStop();nlStop();if(a=='sr')return srGo();if(a=='rh')return rhGo();if(a=='srplace')return srPlace();if(a=='srweak')return srWarm(true);if(a=='srl')return srLesson(id);if(a=='drill')return drStart();if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)pbPlay(s.ev,s.n);return}
+ $('#sp').close();csStop();srStop();rtStop();shStop();nlStop();if(a=='cascade')return csStart();if(a=='sr')return srGo();if(a=='rh')return rhGo();if(a=='srplace')return srPlace();if(a=='srweak')return srWarm(true);if(a=='srl')return srLesson(id);if(a=='drill')return drStart();if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)pbPlay(s.ev,s.n);return}
  const o=TUNES.find(o=>o.id==id);if(!o)return;spdNew('song:'+o.id);if(a=='listen')songListen(o);else if(a=='learn')nlStart(o);else if(a=='learnc')lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else fwStart(o)};
 /* the Speed button: as written, or a tempo by name; the Fingering button shows the finger numbers on the page */
 /* the speed slider: slow on the left, quick on the right, named the way musicians name speeds (it clicks onto each name);

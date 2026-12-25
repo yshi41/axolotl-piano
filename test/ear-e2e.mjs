@@ -25,7 +25,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- the page, served from this folder with a small window into the game for the test ---------- */
 const ANCHOR = 'window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});';
-const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge,SM,PN,NL,MT,nlGet,SR,SRL,srGet,srLesson,RHL,CI_READY,CI_BARS,spdSet:v=>{SPD=v},srStream};';
+const HOOK = 'window.__t={get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge,SM,PN,NL,MT,nlGet,SR,SRL,srGet,srLesson,RHL,CI_READY,CI_BARS,spdSet:v=>{SPD=v},srStream,get CS(){return CS},csStart,csStop,csRes,csGet};';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -724,6 +724,72 @@ async function main(browser, url) {
   check('Start then goes to the first lesson not mastered', sr17.id === '4.1', JSON.stringify(sr17));
   await page.click('#fsong'); await sleep(100); const sr18 = await page.evaluate(() => ({ L: __t.SR.L, nl: __t.NL.o, smv: document.body.classList.contains('smv'), lit: document.querySelectorAll('#kb .insong').length }));
   check('Stop song ends the lesson and puts the keys back', !sr18.L && !sr18.nl && !sr18.smv && !sr18.lit, JSON.stringify(sr18));
+  /* Cascade (14.0): the speed rules with a simulated good player and a struggling one, worked note by note */
+  const csL = await page.evaluate(() => {
+    const K = 'apond.cascade.' + __t.P.id, SK = 'apond.sight.' + __t.P.id, sk = localStorage.getItem(SK); localStorage.setItem(K, JSON.stringify({ known: [60, 67], npm: 20, ses: 0 }));
+    __t.csStart(); const C = __t.CS; C.on = false; cancelAnimationFrame(C.raf);
+    const run = (pat, N) => { const tg = [C.tgt], ln = []; for (let i = 0; i < N; i++) { const k0 = C.known.length; __t.csRes({ m: C.known[0] }, pat(i)); if (C.known.length > k0) ln.push(i); tg.push(C.tgt); } return { tg, ln }; };
+    const ratios = tg => tg.slice(1).map((t, i) => t / tg[i]).filter(r => Math.abs(r - 1) > 1e-9);
+    const reset = () => Object.assign(C, { known: [60, 67], npm: 20, tgt: 20, base: 20, run: 0, bad: 0, streak: 0, hold: 0, cool: 0, since: 0, hist: [], newM: null, force: null });
+    const gd = run(() => true, 400), gr = ratios(gd.tg);
+    const good = { max: +Math.max(...gd.tg).toFixed(3), up: +Math.max(...gr).toFixed(4), firstUp: gd.tg.findIndex(t => t > 20), learn: gd.ln, gaps: gd.ln.slice(1).map((x, i) => x - gd.ln[i]),
+      hold: gd.ln.every(i => gd.tg.slice(i + 1, i + 17).every(t => t === gd.tg[i + 1])), order: C.known.slice(0, 6).join() };
+    reset(); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const bd = run(() => rnd() < .5, 200), br = ratios(bd.tg);
+    const bad = { min: +Math.min(...bd.tg).toFixed(3), end: +bd.tg.at(-1).toFixed(3), down: +Math.min(...br).toFixed(4), learned: C.known.length - 2, firstDown: bd.tg.findIndex(t => t < 20) };
+    reset(); const wr = run(() => false, 80); bad.floor = Math.min(...wr.tg); bad.stepsToFloor = wr.tg.indexOf(14);
+    reset(); const mx = run(i => i % 10 != 9, 300); const mid = { min: +Math.min(...mx.tg).toFixed(3), max: +Math.max(...mx.tg).toFixed(3), learned: C.known.length - 2 };
+    reset(); C.base = 70; C.tgt = C.npm = 71.5; run(() => true, 40); const top = C.tgt;
+    C.on = true; __t.csStop(); localStorage.removeItem(K); sk == null ? localStorage.removeItem(SK) : localStorage.setItem(SK, sk);
+    return { good, bad, mid, top };
+  });
+  check('Cascade, good player: speeds up only after 8 right in a row, by 2% at a time (20 → 20.4 notes a minute), never more than 15% above where the session started', csL.good.firstUp === 8 && csL.good.up <= 1.0201 && csL.good.max <= 23.0001 && csL.good.max >= 22.9, JSON.stringify(csL.good));
+  check('Cascade, good player: new notes come one at a time in the planned order, at least 40 notes apart, with no speed change for 16 notes after each', csL.good.learn.length >= 2 && csL.good.learn[0] >= 40 && csL.good.gaps.every(g => g >= 40) && csL.good.hold && csL.good.order === '60,67,53,59,62,64', JSON.stringify(csL.good));
+  check('Cascade, struggling player (half wrong): slows by 3% at a time after 3 wrong in a row, no new notes', csL.bad.down >= 0.9699 && csL.bad.end < 20 && csL.bad.learned === 0 && csL.bad.firstDown > 0, JSON.stringify(csL.bad));
+  check('Cascade, all wrong: the speed stops at 14 notes a minute and goes no lower', csL.bad.floor === 14 && csL.bad.stepsToFloor > 30, JSON.stringify(csL.bad));
+  check('Cascade, 9 in 10 right: the speed only moves a little (within 20 ± 15%)', csL.mid.min >= 17 && csL.mid.max <= 23.0001, JSON.stringify(csL.mid));
+  check('Cascade: never above 72 notes a minute', csL.top <= 72, csL.top);
+  /* Cascade in real time, played on the USB keyboard */
+  await page.evaluate(() => localStorage.setItem('apond.cascade.' + __t.P.id, JSON.stringify({ known: [60, 67, 53], npm: 40, ses: 0 })));
+  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
+  const csB = await page.evaluate(() => !!document.querySelector('#spb [data-a="cascade"]'));
+  await page.click('#spb [data-a="cascade"]'); await sleep(400);
+  const cs0 = await page.evaluate(() => ({ on: __t.CS.on, npm: __t.CS.npm, tempo: getComputedStyle(document.querySelector('#ftempo')).display, rd: document.querySelector('#cibig')?.textContent, song: document.querySelector('#fsong').textContent, n: document.querySelectorAll('#csn .cs').length, smv: document.body.classList.contains('smv') }));
+  check('Cascade: a button on the sight-reading shelf; it starts at the saved pace (40), "Get ready…" first, the Speed button hidden', csB && cs0.on && cs0.npm === 40 && cs0.tempo === 'none' && /Get ready/.test(cs0.rd) && /Stop/.test(cs0.song) && cs0.n >= 3 && cs0.smv, JSON.stringify(cs0));
+  await page.evaluate(() => __t.spdSet(200)); await sleep(500);
+  check('Moderato and the Speed setting do not apply in the cascade', await page.evaluate(() => Math.abs(__t.CS.tgt - 40) < 1e-6 && Math.abs(__t.CS.npm - 40) < 1e-6));
+  await page.evaluate(() => __t.spdSet(108));
+  const csLive = () => page.evaluate(() => { const C = __t.CS, n = C.notes.find(n => n.st == 'live'); return n ? { id: n.id, m: n.m, tau: (n.p - C.s) / (96 * C.npm / 60), bad: n.bad, n: C.n, ok: C.ok } : null; });
+  const csKey = async m => { await send([0x90, m, 90]); await sleep(40); await send([0x80, m, 0]); };
+  const csPlay = async (until, ms = 25000, skip = () => false) => { const t0 = Date.now(); let last = -1; while (Date.now() - t0 < ms) { if (await until()) return true; const t = await csLive(); if (t && t.id !== last && t.tau < 0.15) { last = t.id; if (!skip(t)) await csKey(t.m); } await sleep(20); } return false; };
+  const cs1ok = await csPlay(() => page.evaluate(() => __t.CS.ok >= 5));
+  const cs1 = await page.evaluate(() => ({ n: __t.CS.n, ok: __t.CS.ok, okEls: document.querySelectorAll('#csn .cs.ok').length, rd: document.querySelector('#cibig')?.textContent, p: document.querySelector('#fwp').textContent }));
+  check('Cascade: notes played as they reach the line count as right and turn green', cs1ok && cs1.n === 5 && cs1.ok === 5 && cs1.okEls >= 2 && !cs1.rd && /5 of 5 right · streak 5/.test(cs1.p), JSON.stringify(cs1));
+  let csW = null; for (let q = 0; q < 300; q++) { csW = await csLive(); if (csW && csW.tau < 0.7 && csW.tau > 0.2) break; await sleep(20); }
+  const wm = csW.m === 72 ? 71 : 72; await csKey(wm); await sleep(120);
+  const cs2 = await page.evaluate(id => { const n = __t.CS.notes.find(n => n.id === id); return { bad: n.bad, cls: n.el?.getAttribute('class'), again: __t.CS.again.map(a => a.m), n: __t.CS.n, streak: __t.CS.streak }; }, csW.id);
+  await csKey(wm); await sleep(150);
+  const cs3 = await page.evaluate(([id, m]) => ({ bad: __t.CS.notes.find(n => n.id === id).bad, glow: document.querySelector('#kb [data-m="' + m + '"]')?.classList.contains('next') }), [csW.id, csW.m]);
+  await csKey(csW.m); await sleep(120);
+  const cs4 = await page.evaluate(([id, m]) => ({ st: __t.CS.notes.find(n => n.id === id).st, glow: document.querySelector('#kb [data-m="' + m + '"]')?.classList.contains('next'), n: __t.CS.n, ok: __t.CS.ok }), [csW.id, csW.m]);
+  check('Cascade: a wrong key rings the note red and counts once; after 2 wrong its key lights up; the right key then clears it without counting as right', cs2.bad === 1 && /\bbad\b/.test(cs2.cls) && cs2.n === 6 && cs2.streak === 0 && cs3.bad === 2 && cs3.glow && cs4.st === 'ok' && !cs4.glow && cs4.n === 6 && cs4.ok === 5, JSON.stringify([csW, cs2, cs3, cs4]));
+  let sk = null; const csMissOk = await csPlay(() => page.evaluate(id => id != null && __t.CS.notes.find(n => n.id === id)?.st === 'miss', sk?.id), 15000, t => { if (!sk && t.id > csW.id) { sk = t; return true; } return t.id === sk?.id; });
+  const cs5 = await page.evaluate(id => { const n = __t.CS.notes.find(n => n.id === id); return { st: n?.st, cls: n?.el?.getAttribute('class') }; }, sk?.id);
+  const reBack = (id, m) => page.evaluate(([id, m]) => __t.CS.notes.filter(n => n.re && n.id > id && n.m === m).map(n => n.id - id), [id, m]);
+  const csBack = await csPlay(async () => (await reBack(sk?.id, sk?.m)).length > 0, 25000);
+  const cs6 = { miss: await reBack(sk?.id, sk?.m), wrong: await reBack(csW.id, csW.m), ids: await page.evaluate(() => __t.CS.notes.map(n => n.id + ':' + n.m + ':' + n.st + (n.re ? ':re' : '')).join(' ')) };
+  check('Cascade: a note let go past the line fades; it and the note played wrong both come back, just after the notes already on the staff', csMissOk && cs5.st === 'miss' && /\bmiss\b/.test(cs5.cls) && csBack && cs6.miss.length >= 1 && cs6.miss[0] <= 16 && cs6.wrong.length >= 1 && cs6.wrong[0] <= 18, JSON.stringify([sk, cs5, cs6]));
+  const e0 = await page.evaluate(() => { const C = __t.CS; C.tgt = C.npm * 1.1; return { npm: C.npm, tgt: C.tgt }; }); await sleep(1000);
+  const e1 = await page.evaluate(() => __t.CS.npm), eFrac = (e1 - e0.npm) / (e0.tgt - e0.npm);
+  check('Cascade: a new speed is eased in over a few notes, not jumped to', eFrac > 0.03 && eFrac < 0.45, JSON.stringify([e0, e1, eFrac]));
+  await page.evaluate(() => { const C = __t.CS; C.tgt = 40; });
+  await page.click('#fsong'); await sleep(200);
+  const cs7 = await page.evaluate(() => { const A = JSON.parse(localStorage.getItem('apond.cascade.' + __t.P.id)), S = __t.srGet(); return { A, on: __t.CS.on, tempo: getComputedStyle(document.querySelector('#ftempo')).display, smv: document.body.classList.contains('smv'), fpn: !!document.querySelector('#fpn'), msg: document.querySelector('#fpmsg')?.textContent, rec: S.notes }; });
+  check('Cascade: Stop song saves the pace and the notes known, adds the notes to the sight-reading record, and brings the Speed button back', !cs7.on && cs7.A.ses === 1 && cs7.A.npm === 40 && cs7.A.known.join() === '60,67,53' && cs7.tempo !== 'none' && !cs7.smv && cs7.fpn && /Cascade: \d+ of \d+ notes right/.test(cs7.msg) && Object.values(cs7.rec).some(r => r.b >= 1), JSON.stringify(cs7));
+  await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open); await page.click('#spb [data-a="cascade"]'); await sleep(200);
+  const cs8 = await page.evaluate(() => ({ npm: __t.CS.npm, base: __t.CS.base }));
+  check('Cascade: the next session starts 5% slower than the last one ended (40 → 38)', Math.abs(cs8.base - 38) < 1e-6 && Math.abs(cs8.npm - 38) < 0.05, JSON.stringify(cs8));
+  await page.click('#fsong'); await sleep(150); await page.evaluate(() => localStorage.removeItem('apond.cascade.' + __t.P.id));
   check('Stop song puts the music away', !sm5.o && !sm5.pg && sm5.b && sm5.p === '' && await page.evaluate(() => !!document.querySelector('#fpn') && !document.body.classList.contains('smv')), JSON.stringify(sm5));
   /* the real piano sound: recordings, kept as a choice on this device */
   await page.click('#fsnd'); await T.until(() => __t.PN.buf.size >= 15, 15000);
