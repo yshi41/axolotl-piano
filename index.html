@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='14.0';</script>
-<script>window.PP_BUILD='2026-12-25 13:57';</script>
+window.PP_VERSION='14.1';</script>
+<script>window.PP_BUILD='2026-12-25 14:08';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -439,7 +439,7 @@ svg .cur{color:#ff6fe0}svg .done{color:#3dff9a}
 #fpsvg .dyw{font:800 11px 'Baloo 2',sans-serif;fill:#ffe9a0}
 #fpsvg .dl{opacity:.45}
 #fpsvg .rwr{fill:none;stroke:#ff4d6d;stroke-width:3.2}
-#fpsvg .csl{fill:rgba(255,79,216,.14);stroke:#ff4fd8;stroke-width:2}#fpsvg .cs .rwr{display:none}#fpsvg .cs.bad .rwr{display:inline}#fpsvg .cs.ok .nh{fill:#3dff8b}#fpsvg .cs.ok{opacity:.6}#fpsvg .cs.miss{opacity:.22}#fpsvg .cs.cu .nh{stroke:#fff;stroke-width:3}
+#fpsvg .csl{fill:rgba(255,79,216,.12);stroke:#ff4fd8;stroke-width:2.4}#fpsvg .cc{fill:#1a1142;stroke:rgba(214,230,255,.3);stroke-width:1.5}#fpsvg .cs.cu .cc{stroke:#fff;stroke-width:2}#fpsvg .cs .nh{fill:#f4f7ff;stroke:none}#fpsvg .cs .stm{stroke:#f4f7ff;stroke-width:2.2}#fpsvg .cs .sl{opacity:.9}#fpsvg .cs .rwr{display:none}#fpsvg .cs.bad .rwr{display:inline}#fpsvg .cs.ok .nh{fill:#3dff8b}#fpsvg .cs.ok{opacity:.55}#fpsvg .cs.miss{opacity:.25}#fpsvg .cs.cu .nh{stroke:none;stroke-width:3}
 #fpsvg .rmr{fill:none;stroke:#c9c3ff;stroke-width:2.4;stroke-dasharray:4 4}
 #fpsvg .rpt{font:800 11px 'Baloo 2',sans-serif;text-anchor:middle}#fpsvg .rpt.wrong{fill:#ff6b85}#fpsvg .rpt.miss{fill:#c9c3ff}#fpsvg .rpt.tm{fill:#ffb347}
 #fpsvg .hpn{fill:none;stroke:#ffe14d;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}#fpsvg .trl{font:italic 800 15px Georgia,serif;fill:#ffe14d}#fpsvg .trw{fill:none;stroke:#ffe14d;stroke-width:1.8}
@@ -2038,57 +2038,60 @@ function srFlashDone(){const n=SR.cards.length,pct=Math.round(100*SR.ok/n),avg=S
 function srPlace(){srBegin({id:'P',u:0,t:'Placement check',kind:'flash'});coach("Placement check: 12 notes, from easy to harder. Play each note you see; I'll find the right lesson to start with.");srFlash([60,67,53,62,59,65,55,64,72,50,69,76])}
 /* ---- Cascade (Yan 12/25: "For Sight Reading have a cascading key mode that almost imperceptibly gets faster as they get
    better at it. Don't make it get too hard too quickly, or else they will hate it. Let it speed up and slow down very
-   subtly when they get a lot of things right in a row or a lot of things wrong in a row. Slowly introduce keys"). Real
-   notes on the grand staff flow in from the right to a glowing line by the clefs (a note's height is its pitch, so they
-   flow along the staff rather than fall); each is played as it reaches the line, from one note's distance before it.
+   subtly when they get a lot of things right in a row or a lot of things wrong in a row. Slowly introduce keys"). 14.1 (Yan:
+   "should not have the scale on display in the middle. However, the notes as they drop should show the note on the actual
+   scale"): no staff across the screen; each note falls down the middle on its own small card (its clef, five lines and the
+   note, no letters) to a pink box above the keys, and is played as it gets there, from one note's distance before it.
    Nothing ever stops: a missed note slides on, faded, and comes back a few notes later; a wrong key rings the note red (no
    buzzer) and after two the right key glows. The speed is notes a minute: it starts at CS_START (20, a note every 3 s),
    never goes below CS_MIN (14) or above CS_MAX (72); CS_RUN (8) right in a row raise it 2% (CS_UP), CS_BAD (3) wrong or
    missed in a row lower it 3% (CS_DN), each change eased in over about four notes and never said; a session can rise at
    most 15% above where it began (CS_CAP), and the next starts 5% below where the last ended (CS_NEXT). Notes come in one
-   at a time, in the course's order (CS_ORDER, from Middle C and treble G), only once 22 of the last 24 are right; a new
-   note shows its letter and lights its key the first three times, comes up three times as often for 16 notes, and the speed
+   at a time (CS_ORDER, a beginner's order: Middle C alone, then D, E, G, F, A, B and high C on the treble clef, then the bass
+   clef from B down to C), once 12 notes for each note known (up to CS_GAP, 40) have gone by and 9 in 10 were right; a new
+   note lights its key the first three times, comes up three times as often for 16 notes, and the speed
    holds still meanwhile; a speed change and a new note never come in the same 8 notes. Its own speed (the Speed button
    does not apply). Kept per player (apond.cascade.<player>); misses go into the course's weak-note record, which also
    picks the notes. ---- */
 var CS={on:false};
-const CS_START=20,CS_MIN=14,CS_MAX=72,CS_UP=1.02,CS_DN=.97,CS_RUN=8,CS_BAD=3,CS_CAP=1.15,CS_NEXT=.95,CS_GAP=40,CS_G=96,CS_ORDER=[60,67,53,59,62,64,65,69,71,72,55,57,52,50,48];
+const CS_START=20,CS_MIN=14,CS_MAX=72,CS_UP=1.02,CS_DN=.97,CS_RUN=8,CS_BAD=3,CS_CAP=1.15,CS_NEXT=.95,CS_GAP=40,CS_G=130,CS_ORDER=[60,62,64,67,65,69,71,72,59,57,53,55,52,50,48];
 const csKey=()=>'apond.cascade.'+(P?.id||'x');
-function csGet(){let a={};try{a=JSON.parse(localStorage.getItem(csKey())||'{}')||{}}catch{}a.known=Array.isArray(a.known)&&a.known.length>=2?a.known.filter(m=>CS_ORDER.includes(m)):[60,67];a.npm=Math.max(CS_MIN,Math.min(CS_MAX,+a.npm||CS_START));return a}
+function csGet(){let a={};try{a=JSON.parse(localStorage.getItem(csKey())||'{}')||{}}catch{}a.known=Array.isArray(a.known)?a.known.filter(m=>CS_ORDER.includes(m)):[];if(!a.known.length)a.known=[60];a.npm=Math.max(CS_MIN,Math.min(CS_MAX,+a.npm||CS_START));return a}
 function csPut(a){try{localStorage.setItem(csKey(),JSON.stringify(a))}catch{}}
 function csStart(){songsOff();if(FP.lo!=KLO[FP.kn]){FP.lo=KLO[FP.kn];fpKeys()}const A=csGet(),npm=A.ses?Math.max(CS_MIN,A.npm*CS_NEXT):A.npm;
- Object.assign(CS,{on:true,known:A.known.slice(),npm,tgt:npm,base:npm,notes:[],again:[],s:0,last:performance.now(),run:0,bad:0,streak:0,best:0,hold:0,cool:0,since:0,hist:[],ok:0,n:0,stat:{},nid:0,newM:null,newSeen:9,force:null});
- document.body.classList.add('smv','csm');tpClose();csLay();songBtn();csMark();coach('Cascade! The notes come along the music to the glowing line: play each one as it gets there. No hurry: it goes at your speed. Get ready…');
+ Object.assign(CS,{on:true,known:A.known.slice(),npm,tgt:npm,base:npm,notes:[],again:[],s:0,last:performance.now(),run:0,bad:0,streak:0,best:0,hold:0,cool:0,since:0,hist:[],ok:0,n:0,stat:{},nid:0,newM:null,newSeen:9,force:null,G:CS_G});
+ document.body.classList.add('smv','csm','pg');tpClose();csLay();songBtn();csMark();coach('Cascade! Each note falls down to the pink box: play it when it gets there. No hurry: it goes at your speed. Get ready…');
  cancelAnimationFrame(CS.raf);CS.raf=requestAnimationFrame(csLoop)}
 function csStop(){if(!CS.on)return;CS.on=false;cancelAnimationFrame(CS.raf);const A=csGet();A.npm=+CS.tgt.toFixed(2);A.known=CS.known;A.ses=(A.ses||0)+1;A.best=Math.max(A.best||0,CS.best);csPut(A);
  const S=srGet(),keep=SR.stat;SR.stat=CS.stat;srStatIn(S);SR.stat=keep;srPut(S);
- $('#cibig')?.replaceChildren();kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));document.body.classList.remove('smv','csm');fpRestore();fpStaff();songBtn();csMark();
+ $('#cibig')?.replaceChildren();kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));document.body.classList.remove('smv','csm','pg');fpRestore();fpStaff();songBtn();csMark();
  if(CS.n)coach(`Cascade: ${CS.ok} of ${CS.n} notes right, best streak ${CS.best}. You know ${CS.known.length} notes in the cascade.`)}
 /* the picture: a grand staff the width of the box, the line by the clefs, and the notes as a group each, moved every frame */
-function csLay(){const sv=$('#fpsvg');if(!sv)return;const r=$('.stf.fpst')?.getBoundingClientRect(),bw=Math.max(240,(r?.width||FPW)-16),bh=Math.max(80,(r?.height||200)-16),v0=34,h=196,sc=Math.min(1.1,bh/h);
- CS.W=Math.round(Math.max(300,bw/sc));CS.X=PGX+34;const W=CS.W;
- sv.innerHTML=`<line class="sl" x1="4" x2="4" y1="60" y2="196"/><text class="clef" x="10" y="121" font-size="64">𝄞</text><text class="clef" x="12" y="190" font-size="48">𝄢</text>`+[108,196].flatMap(by=>[0,1,2,3,4].map(i=>`<line class="sl" x1="4" x2="${W}" y1="${by-i*12}" y2="${by-i*12}"/>`)).join('')
-  +`<rect class="csl" x="${CS.X-17}" y="50" width="34" height="156" rx="12"/><g id="csn"></g>`;sv.setAttribute('viewBox',`0 ${v0} ${W} ${h}`);sv.setAttribute('preserveAspectRatio','xMidYMid meet');
+function csLay(){const sv=$('#fpsvg');if(!sv)return;const r=$('.stf.fpst')?.getBoundingClientRect(),bw=Math.max(200,(r?.width||FPW)-16),bh=Math.max(120,(r?.height||300)-16),sc=Math.min(1.5,bh/(bh>=300?340:230));
+ CS.W=Math.round(bw/sc);CS.H=Math.round(bh/sc);CS.cx=Math.round(CS.W/2);CS.Y=CS.H-72;
+ sv.innerHTML=`<rect class="csl" x="${CS.cx-84}" y="${CS.Y-68}" width="168" height="136" rx="18"/><g id="csn"></g>`;sv.setAttribute('viewBox',`0 0 ${CS.W} ${CS.H}`);sv.setAttribute('preserveAspectRatio','xMidYMid meet');
  CS.notes.forEach(n=>n.el=null)}
-function csSVG(n){const m=n.m,tr=m>=60,by=tr?108:196,off=dia(m)-(tr?30:18),y=by-off*6,up=y>(tr?84:172);let t='';
- for(let e=-2;e>=off;e-=2)t+=`<line class="lg" x1="-16" x2="16" y1="${by-e*6}" y2="${by-e*6}"/>`;for(let e=10;e<=off;e+=2)t+=`<line class="lg" x1="-16" x2="16" y1="${by-e*6}" y2="${by-e*6}"/>`;
- if(LAND.has(m))t+=`<ellipse class="lmr" cx="0" cy="${y}" rx="15.5" ry="11.5" transform="rotate(-12 0 ${y})"/>`;
- t+=`<ellipse class="rwr" cx="0" cy="${y}" rx="17" ry="13" transform="rotate(-12 0 ${y})"/><ellipse class="nh" style="--h:${hueOf(m)}" cx="0" cy="${y}" rx="11" ry="7.6" transform="rotate(-12 0 ${y})"/>`;
- if(n.intro)t+=`<text class="nl" x="0" y="${y+4.2}">${SH[pc(m)]}</text>`;return t+`<line class="stm" x1="${up?10:-10}" x2="${up?10:-10}" y1="${y}" y2="${up?y-34:y+34}"/>`}
+/* one card: its own clef (treble from Middle C up, bass below), five lines and the note, nothing else on it */
+function csSVG(n){const m=n.m,tr=m>=60,off=dia(m)-(tr?30:18),y=24-off*6,up=y>0;let t=`<rect class="cc" x="-70" y="-58" width="140" height="116" rx="14"/>`;
+ for(let i=0;i<5;i++)t+=`<line class="sl" x1="-62" x2="62" y1="${24-i*12}" y2="${24-i*12}"/>`;
+ t+=tr?`<text class="clef" x="-60" y="34" font-size="56">𝄞</text>`:`<text class="clef" x="-60" y="19" font-size="44">𝄢</text>`;
+ for(let e=-2;e>=off;e-=2)t+=`<line class="lg" x1="5" x2="35" y1="${24-e*6}" y2="${24-e*6}"/>`;for(let e=10;e<=off;e+=2)t+=`<line class="lg" x1="5" x2="35" y1="${24-e*6}" y2="${24-e*6}"/>`;
+ t+=`<ellipse class="rwr" cx="20" cy="${y}" rx="15" ry="11.5" transform="rotate(-20 20 ${y})"/><ellipse class="nh" cx="20" cy="${y}" rx="9.2" ry="6.8" transform="rotate(-20 20 ${y})"/>`;
+ return t+`<line class="stm" x1="${up?28.6:11.4}" x2="${up?28.6:11.4}" y1="${y}" y2="${up?y-36:y+36}"/>`}
 /* the next note: a missed one coming back, a new one, or one of the known notes, weak and new ones more often, mostly near the last */
 function csPick(){if(CS.force!=null){const m=CS.force;CS.force=null;return m}if(CS.again.length&&CS.again[0].at<=CS.nid){CS.re=1;return CS.again.shift().m}
  const k=[...CS.known].sort((a,b)=>a-b),wk=srWeak(k),q=CS.notes.at(-1)?.m,p2=CS.notes.slice(-2).map(n=>n.m),near=m=>q==null?1:[.5,1,.8,.5,.3,.2][Math.min(5,Math.abs(k.indexOf(m)-k.indexOf(q)))];
- const ws=k.filter(m=>!(p2.length==2&&p2[0]===m&&p2[1]===m)).map(m=>[m,(CS.hold>0&&m===CS.newM?3:1)*(1+2*(wk[m]||0))*near(m)]);let s=ws.reduce((a,x)=>a+x[1],0)*Math.random();for(const [m,w] of ws)if((s-=w)<=0)return m;return ws.at(-1)[0]}
+ let kk=k.filter(m=>!(p2.length==2&&p2[0]===m&&p2[1]===m));if(!kk.length)kk=k;const ws=kk.map(m=>[m,(CS.hold>0&&m===CS.newM?3:1)*(1+2*(wk[m]||0))*near(m)]);let s=ws.reduce((a,x)=>a+x[1],0)*Math.random();for(const [m,w] of ws)if((s-=w)<=0)return m;return ws.at(-1)[0]}
 function csAdd(){CS.re=0;const m=csPick(),n={id:CS.nid++,m,p:CS.notes.length?CS.notes.at(-1).p+CS_G:CS_G*CS.npm/60*4.5,st:'live',bad:0,intro:false,re:CS.re};if(m===CS.newM&&CS.newSeen<3){CS.newSeen++;n.intro=true}CS.notes.push(n)}
 function csLoop(now){if(!CS.on)return;now=performance.now();const dt=dlg()?0:Math.min(.1,(now-CS.last)/1000);CS.last=now;
  CS.npm+=(CS.tgt-CS.npm)*(1-Math.exp(-dt*CS.npm/60/4));const pps=CS_G*CS.npm/60,gap=60/CS.npm,late=Math.max(.3,.35*gap)*pps;CS.s+=pps*dt;
  for(const n of CS.notes)if(n.st=='live'&&n.p-CS.s<-late){n.st='miss';csRes(n,false);CS.again.push({m:n.m,at:CS.nid})}
- while(!CS.notes.length||CS.notes.at(-1).p-CS.s<CS.W-CS.X+CS_G)csAdd();
- while(CS.notes.length&&CS.notes[0].p-CS.s<-CS.X-30){CS.notes[0].el?.remove();CS.notes.shift()}
+ while(!CS.notes.length||CS.notes.at(-1).p-CS.s<CS.Y+60+CS_G)csAdd();
+ while(CS.notes.length&&CS.notes[0].p-CS.s<-(CS.H-CS.Y)-60){CS.notes[0].el?.remove();CS.notes.shift()}
  csPaint(pps,gap);CS.raf=requestAnimationFrame(csLoop)}
 function csPaint(pps,gap){const g=$('#csn');if(!g)return csLay();const t=CS.notes.find(n=>n.st=='live');
  for(const n of CS.notes){if(!n.el){n.el=document.createElementNS('http://www.w3.org/2000/svg','g');n.el.innerHTML=csSVG(n);g.append(n.el)}
-  n.el.setAttribute('class',`it cs${n.st=='ok'?' ok':n.st=='miss'?' miss':''}${n.bad?' bad':''}${n===t?' cu':''}`);n.el.setAttribute('transform',`translate(${(CS.X+n.p-CS.s).toFixed(1)} 0)`)}
+  n.el.setAttribute('class',`it cs${n.st=='ok'?' ok':n.st=='miss'?' miss':''}${n.bad?' bad':''}${n===t?' cu':''}`);n.el.setAttribute('transform',`translate(${CS.cx} ${(CS.Y-(n.p-CS.s)).toFixed(1)})`)}
  if(t&&(t.intro||t.bad>=2)&&(t.p-CS.s)/pps<=gap*1.05&&!keyEl(t.m)?.classList.contains('next'))keyOn(t.m,'next');
  const e=$('#cibig')||(()=>{const d=document.createElement('div');d.id='cibig';d.className='cnt';document.body.append(d);return d})(),rd=!CS.n&&t&&(t.p-CS.s)/pps>gap*1.2;
  if(rd){const r=$('.stf.fpst')?.getBoundingClientRect();if(r){e.style.left=r.left+r.width/2+'px';e.style.top=r.top+r.height/2+'px'}if(e.textContent!='Get ready…'){e.textContent='Get ready…';e.classList.add('sm')}}else if(e.textContent=='Get ready…')e.textContent=''}
@@ -2101,9 +2104,11 @@ function csRes(n,ok){CS.n++;const s=CS.stat[n.m]=CS.stat[n.m]||{n:0,b:0,k:0,t:0}
  if(ok){CS.ok++;CS.run++;CS.streak++;CS.bad=0;CS.best=Math.max(CS.best,CS.streak)}else{CS.bad++;CS.run=0;CS.streak=0}
  if(ok&&CS.run>=CS_RUN&&CS.hold==0){CS.run=0;const t=Math.min(CS_MAX,CS.base*CS_CAP,CS.tgt*CS_UP);if(t>CS.tgt+1e-6){CS.tgt=t;CS.cool=8}}
  else if(!ok&&CS.bad>=CS_BAD){CS.bad=0;const t=Math.max(CS_MIN,CS.tgt*CS_DN);if(t<CS.tgt-1e-6){CS.tgt=t;CS.cool=8}}
- if(ok&&CS.hold==0&&CS.cool==0&&CS.since>=CS_GAP&&CS.hist.length>=24&&CS.hist.reduce((a,b)=>a+b,0)>=22)csLearn();csMark()}
+ if(ok&&CS.hold==0&&CS.cool==0&&csReady())csLearn();csMark()}
+/* ready for a new note: 12 notes for each note known, up to CS_GAP (40), since the last new one, and 9 in 10 of the last ones right */
+function csReady(){const need=Math.min(CS_GAP,12*CS.known.length),w=Math.min(24,need);return CS.since>=need&&CS.hist.length>=w&&CS.hist.slice(-w).reduce((a,b)=>a+b,0)>=Math.ceil(w*.9)}
 function csLearn(){const nx=CS_ORDER.find(m=>!CS.known.includes(m));if(nx==null)return;CS.known.push(nx);Object.assign(CS,{newM:nx,newSeen:0,hold:16,since:0,force:nx,run:0});coach(`A new note: ${srNm(nx)}. Its key lights up the first few times.`,'yay')}
-function csMark(){const p=$('#fwp');if(p&&CS.on)p.textContent=`Cascade · ${CS.known.length} notes · ${CS.ok} of ${CS.n} right · streak ${CS.streak}`;else if(p&&!CS.on&&p.textContent.startsWith('Cascade'))p.textContent=''}
+function csMark(){const p=$('#fwp');if(p&&CS.on)p.textContent=`Cascade · ${CS.known.length} note${CS.known.length>1?"s":""} · ${CS.ok} of ${CS.n} right · streak ${CS.streak}`;else if(p&&!CS.on&&p.textContent.startsWith('Cascade'))p.textContent=''}
 /* patterns, phrases and timed lessons run on the Learn engine */
 function srPart(){const L=SR.L,o=srGen(L),h=srHelp(L),timed=['tap','time','ahead'].includes(L.kind);SR.st='play';SR.o=o;
  nlStart(o,{sr:{done:r=>srPartDone(r)},nolit:h>=2||L.kind=='tap',names:L.kind=='tap'?'none':h==0?'all':h==1?'land':'none',tempo:timed,any:L.kind=='tap',ahead:L.kind=='ahead',

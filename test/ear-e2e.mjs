@@ -726,25 +726,25 @@ async function main(browser, url) {
   check('Stop song ends the lesson and puts the keys back', !sr18.L && !sr18.nl && !sr18.smv && !sr18.lit, JSON.stringify(sr18));
   /* Cascade (14.0): the speed rules with a simulated good player and a struggling one, worked note by note */
   const csL = await page.evaluate(() => {
-    const K = 'apond.cascade.' + __t.P.id, SK = 'apond.sight.' + __t.P.id, sk = localStorage.getItem(SK); localStorage.setItem(K, JSON.stringify({ known: [60, 67], npm: 20, ses: 0 }));
+    const K = 'apond.cascade.' + __t.P.id, SK = 'apond.sight.' + __t.P.id, sk = localStorage.getItem(SK); localStorage.setItem(K, JSON.stringify({ known: [60], npm: 20, ses: 0 }));
     __t.csStart(); const C = __t.CS; C.on = false; cancelAnimationFrame(C.raf);
     const run = (pat, N) => { const tg = [C.tgt], ln = []; for (let i = 0; i < N; i++) { const k0 = C.known.length; __t.csRes({ m: C.known[0] }, pat(i)); if (C.known.length > k0) ln.push(i); tg.push(C.tgt); } return { tg, ln }; };
     const ratios = tg => tg.slice(1).map((t, i) => t / tg[i]).filter(r => Math.abs(r - 1) > 1e-9);
-    const reset = () => Object.assign(C, { known: [60, 67], npm: 20, tgt: 20, base: 20, run: 0, bad: 0, streak: 0, hold: 0, cool: 0, since: 0, hist: [], newM: null, force: null });
+    const reset = () => Object.assign(C, { known: [60], npm: 20, tgt: 20, base: 20, run: 0, bad: 0, streak: 0, hold: 0, cool: 0, since: 0, hist: [], newM: null, force: null });
     const gd = run(() => true, 400), gr = ratios(gd.tg);
     const good = { max: +Math.max(...gd.tg).toFixed(3), up: +Math.max(...gr).toFixed(4), firstUp: gd.tg.findIndex(t => t > 20), learn: gd.ln, gaps: gd.ln.slice(1).map((x, i) => x - gd.ln[i]),
-      hold: gd.ln.every(i => gd.tg.slice(i + 1, i + 17).every(t => t === gd.tg[i + 1])), order: C.known.slice(0, 6).join() };
+      hold: gd.ln.every(i => gd.tg.slice(i + 1, i + 17).every(t => t === gd.tg[i + 1])), order: C.known.slice(0, 9).join() };
     reset(); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const bd = run(() => rnd() < .5, 200), br = ratios(bd.tg);
-    const bad = { min: +Math.min(...bd.tg).toFixed(3), end: +bd.tg.at(-1).toFixed(3), down: +Math.min(...br).toFixed(4), learned: C.known.length - 2, firstDown: bd.tg.findIndex(t => t < 20) };
+    const bad = { min: +Math.min(...bd.tg).toFixed(3), end: +bd.tg.at(-1).toFixed(3), down: +Math.min(...br).toFixed(4), learned: C.known.length - 1, firstDown: bd.tg.findIndex(t => t < 20) };
     reset(); const wr = run(() => false, 80); bad.floor = Math.min(...wr.tg); bad.stepsToFloor = wr.tg.indexOf(14);
-    reset(); const mx = run(i => i % 10 != 9, 300); const mid = { min: +Math.min(...mx.tg).toFixed(3), max: +Math.max(...mx.tg).toFixed(3), learned: C.known.length - 2 };
+    reset(); const mx = run(i => i % 10 != 9, 300); const mid = { min: +Math.min(...mx.tg).toFixed(3), max: +Math.max(...mx.tg).toFixed(3), learned: C.known.length - 1 };
     reset(); C.base = 70; C.tgt = C.npm = 71.5; run(() => true, 40); const top = C.tgt;
     C.on = true; __t.csStop(); localStorage.removeItem(K); sk == null ? localStorage.removeItem(SK) : localStorage.setItem(SK, sk);
     return { good, bad, mid, top };
   });
   check('Cascade, good player: speeds up only after 8 right in a row, by 2% at a time (20 → 20.4 notes a minute), never more than 15% above where the session started', csL.good.firstUp === 8 && csL.good.up <= 1.0201 && csL.good.max <= 23.0001 && csL.good.max >= 22.9, JSON.stringify(csL.good));
-  check('Cascade, good player: new notes come one at a time in the planned order, at least 40 notes apart, with no speed change for 16 notes after each', csL.good.learn.length >= 2 && csL.good.learn[0] >= 40 && csL.good.gaps.every(g => g >= 40) && csL.good.hold && csL.good.order === '60,67,53,59,62,64', JSON.stringify(csL.good));
+  check('Cascade, good player: Middle C alone first, then one new note at a time in a beginner\'s order (D, E, G, F, A, B, high C, then the bass clef), 12 notes apart per note known up to 40, with no speed change for 16 notes after each', csL.good.learn.length >= 6 && csL.good.learn[0] >= 12 && csL.good.gaps.every((g, i) => g >= Math.min(40, 12 * (i + 2))) && csL.good.hold && csL.good.order === '60,62,64,67,65,69,71,72,59', JSON.stringify(csL.good));
   check('Cascade, struggling player (half wrong): slows by 3% at a time after 3 wrong in a row, no new notes', csL.bad.down >= 0.9699 && csL.bad.end < 20 && csL.bad.learned === 0 && csL.bad.firstDown > 0, JSON.stringify(csL.bad));
   check('Cascade, all wrong: the speed stops at 14 notes a minute and goes no lower', csL.bad.floor === 14 && csL.bad.stepsToFloor > 30, JSON.stringify(csL.bad));
   check('Cascade, 9 in 10 right: the speed only moves a little (within 20 ± 15%)', csL.mid.min >= 17 && csL.mid.max <= 23.0001, JSON.stringify(csL.mid));
@@ -755,11 +755,11 @@ async function main(browser, url) {
   const csB = await page.evaluate(() => !!document.querySelector('#spb [data-a="cascade"]'));
   await page.click('#spb [data-a="cascade"]'); await sleep(400);
   const cs0 = await page.evaluate(() => ({ on: __t.CS.on, npm: __t.CS.npm, tempo: getComputedStyle(document.querySelector('#ftempo')).display, rd: document.querySelector('#cibig')?.textContent, song: document.querySelector('#fsong').textContent, n: document.querySelectorAll('#csn .cs').length, smv: document.body.classList.contains('smv') }));
-  check('Cascade: a button on the sight-reading shelf; it starts at the saved pace (40), "Get ready…" first, the Speed button hidden', csB && cs0.on && cs0.npm === 40 && cs0.tempo === 'none' && /Get ready/.test(cs0.rd) && /Stop/.test(cs0.song) && cs0.n >= 3 && cs0.smv, JSON.stringify(cs0));
+  check('Cascade: a button on the sight-reading shelf; it starts at the saved pace (40), "Get ready…" first, the Speed button hidden', csB && cs0.on && cs0.npm === 40 && cs0.tempo === 'none' && /Get ready/.test(cs0.rd) && /Stop/.test(cs0.song) && cs0.n >= 2 && cs0.smv, JSON.stringify(cs0));
   await page.evaluate(() => __t.spdSet(200)); await sleep(500);
   check('Moderato and the Speed setting do not apply in the cascade', await page.evaluate(() => Math.abs(__t.CS.tgt - 40) < 1e-6 && Math.abs(__t.CS.npm - 40) < 1e-6));
   await page.evaluate(() => __t.spdSet(108));
-  const csLive = () => page.evaluate(() => { const C = __t.CS, n = C.notes.find(n => n.st == 'live'); return n ? { id: n.id, m: n.m, tau: (n.p - C.s) / (96 * C.npm / 60), bad: n.bad, n: C.n, ok: C.ok } : null; });
+  const csLive = () => page.evaluate(() => { const C = __t.CS, n = C.notes.find(n => n.st == 'live'); return n ? { id: n.id, m: n.m, tau: (n.p - C.s) / (C.G * C.npm / 60), bad: n.bad, n: C.n, ok: C.ok } : null; });
   const csKey = async m => { await send([0x90, m, 90]); await sleep(40); await send([0x80, m, 0]); };
   const csPlay = async (until, ms = 25000, skip = () => false) => { const t0 = Date.now(); let last = -1; while (Date.now() - t0 < ms) { if (await until()) return true; const t = await csLive(); if (t && t.id !== last && t.tau < 0.15) { last = t.id; if (!skip(t)) await csKey(t.m); } await sleep(20); } return false; };
   const cs1ok = await csPlay(() => page.evaluate(() => __t.CS.ok >= 5));
