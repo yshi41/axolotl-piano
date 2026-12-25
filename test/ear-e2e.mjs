@@ -349,7 +349,11 @@ async function main(browser, url) {
   await send([0x90, 61, 80]); await sleep(250); await send([0x80, 61, 0]);
   check('each rising bar carries its note name', await page.evaluate(() => { const b = __t.NE.bars.filter(b => b.m === 61).at(-1); return !!b && b.lab === 'C' && b.sh; }));
   check('free play has no axolotl and no letters on the keys', await page.evaluate(() => getComputedStyle(document.querySelector('.crow')).display === 'none' && !document.querySelector('#kb').classList.contains('labels') && getComputedStyle(document.querySelector('#kb .wk span')).opacity === '0'));
-  check('each note on the staff has its letter inside the note head', await page.evaluate(() => { const h = [...document.querySelectorAll('#fpn .nh')], l = [...document.querySelectorAll('#fpn .nl')]; return h.length > 5 && h.length === l.length && h.every((e, i) => Math.abs(+e.getAttribute('cx') - +l[i].getAttribute('x')) < .01 && +e.getAttribute('rx') >= 10); }));
+  const lt0 = await page.evaluate(() => { const h = [...document.querySelectorAll('#fpn .nh')]; return { h: h.length, l: document.querySelectorAll('#fpn .nl').length, fill: getComputedStyle(h[0]).fill, b: document.querySelector('#flab').textContent }; });
+  await more(); await page.click('#flab'); await sleep(100);
+  const lt1 = await page.evaluate(() => { const h = [...document.querySelectorAll('#fpn .nh')], l = [...document.querySelectorAll('#fpn .nl')]; return { ok: h.length > 5 && h.length === l.length && h.every((e, i) => Math.abs(+e.getAttribute('cx') - +l[i].getAttribute('x')) < .01 && +e.getAttribute('rx') >= 10), b: document.querySelector('#flab').textContent }; });
+  await page.click('#flab'); await page.click('#fmore');
+  check('the staff is clean (14.3): solid white note heads and no letters; More → Letters puts each letter inside its note head', lt0.h > 5 && !lt0.l && /244, 247, 255/.test(lt0.fill) && lt0.b === 'Letters: off' && lt1.ok && lt1.b === 'Letters: on', JSON.stringify([lt0, lt1]));
   check('notes on the staff are crisp: solid, no glow', await page.evaluate(() => { const h = [...document.querySelectorAll('#fpn .nh')]; return h.length > 5 && h.every(e => getComputedStyle(e).filter === 'none'); }));
   /* record, keep, play back */
   await page.click('#frec');
@@ -496,7 +500,7 @@ async function main(browser, url) {
   check('the page shows accents, the next bar ahead (faded), and finger numbers when asked', pg1.ac >= 1 && pg1.fg === 0 && pg1.its >= 6 && pg1.la >= 1 && fg.length >= 4 && fg.every(f => /^[1-5]$/.test(f)), JSON.stringify([pg1, fg]));
   const dv = await page.evaluate(() => { const v = id => __t.tuneEv(__t.TUNES.find(o => o.id === id)).filter(e => e[1] === 'd').map(e => e[3]); const h = v('hall'), s = v('surprise'), b = v('buns');
     return { hall: [h[0], h.at(-1)], surprise: [s[0], s.at(-1)], buns: [...new Set(b)], marks: __t.TUNES.filter(o => o.st.some(x => x.dy)).length }; });
-  check('loudness marks: shown under the staff with what they mean, and played softer and louder', pg1.dy === 'f' && pg1.dyw === 'loud' && dv.hall[0] < .35 && dv.hall[1] > .95 && dv.surprise[0] < .45 && dv.surprise[1] > .95 && dv.buns.length === 1 && Math.abs(dv.buns[0] - .7) < .01 && dv.marks >= 30, JSON.stringify([pg1.dy, pg1.dyw, dv]));
+  check('loudness marks: shown under the staff with no words beside them (14.3), and played softer and louder', pg1.dy === 'f' && !pg1.dyw && dv.hall[0] < .35 && dv.hall[1] > .95 && dv.surprise[0] < .45 && dv.surprise[1] > .95 && dv.buns.length === 1 && Math.abs(dv.buns[0] - .7) < .01 && dv.marks >= 30, JSON.stringify([pg1.dy, pg1.dyw, dv]));
   await page.click('#fsong'); await sleep(100); await page.click('#fsong'); await T.until(() => document.querySelector('#sp').open);
   await songGo('morning', 'along');
   const hp = await page.evaluate(() => { __t.PG.cur = 12; __t.pgDraw(); return { n: document.querySelectorAll('#fpn .hpn').length, w: [...document.querySelectorAll('#fpn .dy')].map(e => e.textContent).join(' ') }; });
