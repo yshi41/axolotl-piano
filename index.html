@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='15.1';</script>
-<script>window.PP_BUILD='2026-12-25 17:09';</script>
+window.PP_VERSION='15.2';</script>
+<script>window.PP_BUILD='2026-12-25 17:20';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -464,11 +464,11 @@ body.csm #fpsvg{visibility:hidden}
 #cssv .csw{font:800 24px 'Baloo 2',sans-serif;fill:#ffe14d;text-anchor:middle;stroke:#0b071f;stroke-width:4;paint-order:stroke}
 #csaxo .axb{animation:csbob 2.4s ease-in-out infinite}@keyframes csbob{50%{transform:translateY(-5px)}}
 #cshud{position:absolute;top:4px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 22px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45);pointer-events:none}
-body.csm .fwp{display:none}body.csm #ans>:not(#fsong){display:none!important}
+#vtag{position:fixed;top:1px;right:6px;z-index:60;font:700 10px/1.2 'Baloo 2',sans-serif;color:#9fe8ff;opacity:.6;pointer-events:none}body.csm .fwp{display:none}body.csm #ans>:not(#fsong){display:none!important}
 @container app (max-height:520px){body.csm #ans{position:absolute;top:4px;right:8px;z-index:9;width:auto}#cshud{font-size:17px}#cstop,#csstreak{font-size:14px}}#cshud b{font-weight:800}#csstreak{color:#ffe14d;font-style:normal;font-size:18px}#cstop{font-size:16px;opacity:.85}
 #csend{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#fff;background:rgba(6,14,36,.66);border-radius:22px;font-family:'Baloo 2',sans-serif;animation:csin .4s ease-out}
 #csend b{font-size:clamp(22px,5vmin,34px);line-height:1.1}#csend .cse-s{font:800 clamp(36px,9vmin,64px)/1 'Baloo 2',sans-serif;color:#ffe14d}#csend .cse-nb{color:#ff8ae6;font-weight:800;font-size:22px;line-height:1.1}
-#csend .cse-st{font-size:clamp(26px,6vmin,40px);line-height:1.2}#csend .cse-st span{filter:grayscale(1);opacity:.35}#csend p{margin:0;font-size:16px;line-height:1.3}#csend .cse-b{display:flex;gap:10px;margin:6px 0 2px}#csend small{opacity:.7}
+#csend .cse-st{font-size:clamp(26px,6vmin,40px);line-height:1.2}#csend .cse-st span{filter:grayscale(1);opacity:.35}#csend p{margin:0;font-size:16px;line-height:1.3}#csend .cse-b{display:flex;gap:10px;margin:6px 0 2px}#csend small{opacity:.75;display:flex;flex-direction:column;align-items:center;gap:3px}#csend .cse-t{display:block;height:4px;width:120px;border-radius:2px;background:#ffe14d;transform-origin:left;animation:cset 4.5s linear forwards}@keyframes cset{to{transform:scaleX(0)}}
 @keyframes csin{from{opacity:0;transform:scale(.92)}}
 @media (max-height:500px){#csend{flex-direction:row;flex-wrap:wrap;gap:2px 14px;padding:0 10px}#csend b,#csend small,#csend .cse-f{display:none}#csend .cse-s{font-size:40px}#csend p{flex-basis:100%;order:5}#csend .cse-b{margin:0}}
 #csban{position:absolute;left:5%;right:5%;top:28%;text-align:center;font:800 clamp(22px,5vmin,38px)/1.15 'Baloo 2',sans-serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.45);opacity:0;pointer-events:none}
@@ -2104,7 +2104,7 @@ function srPlace(){srBegin({id:'P',u:0,t:'Placement check',kind:'flash'});coach(
 var CS={on:false};
 const CS_START=20,CS_MIN=14,CS_MAX=72,CS_UP=1.02,CS_DN=.97,CS_RUN=8,CS_BAD=3,CS_CAP=1.15,CS_NEXT=.95,CS_GAP=40,CS_G=130,CS_ORDER=[60,62,64,67,65,69,71,72,59,57,53,55,52,50,48];
 const csKey=()=>'apond.cascade.'+(P?.id||'x');
-function csGet(){let a={};try{a=JSON.parse(localStorage.getItem(csKey())||'{}')||{}}catch{}a.known=Array.isArray(a.known)?a.known.filter(m=>CS_ORDER.includes(m)):[];if(!a.known.length)a.known=[60];a.npm=Math.max(CS_MIN,Math.min(CS_MAX,+a.npm||CS_START));return a}
+function csGet(){let a={};try{a=JSON.parse(localStorage.getItem(csKey())||'{}')||{}}catch{}a.known=Array.isArray(a.known)?a.known.filter(m=>CS_ORDER.includes(m)):[];for(const m of CS_ORDER.slice(0,3))if(!a.known.includes(m))a.known.push(m);      /* 15.2: never fewer than C, D and E */a.npm=Math.max(CS_MIN,Math.min(CS_MAX,+a.npm||CS_START));return a}
 function csPut(a){try{localStorage.setItem(csKey(),JSON.stringify(a))}catch{}}
 function csStart(){songsOff();if(FP.lo!=KLO[FP.kn]){FP.lo=KLO[FP.kn];fpKeys()}const A=csGet(),npm=A.ses?Math.max(CS_MIN,A.npm*CS_NEXT):A.npm;
  Object.assign(CS,{on:true,A,known:A.known.slice(),npm,tgt:npm,base:npm,notes:[],again:[],fx:[],t:0,lead:2.4,lastAdd:-9,last:performance.now(),run:0,bad:0,streak:0,best:0,hold:0,cool:0,since:0,hist:[],ok:0,n:0,stat:{},nid:0,newM:null,newSeen:9,force:null,score:0,tot:A.pops||0,life:0,ax:null,axT:null,hop:0,sp:0,end:false,r0n:0,r0ok:0,rb:0});
@@ -2153,7 +2153,7 @@ function csSVG(n){const m=n.m,tr=m>=60,off=dia(m)-(tr?30:18),G=12.5,B=2*G,y=B-of
  t+=`<ellipse class="rwr" cx="${x}" cy="${y}" rx="15" ry="12" transform="rotate(-20 ${x} ${y})"/><ellipse class="nh" cx="${x}" cy="${y}" rx="9.8" ry="7.1" transform="rotate(-20 ${x} ${y})"/><line class="stm" x1="${up?x+9:x-9}" x2="${up?x+9:x-9}" y1="${y}" y2="${up?y-37:y+37}"/>`;
  return t+`<path class="hl" d="M${-.62*R} ${-.66*R}A${.85*R} ${.85*R} 0 0 1 ${.07*R} ${-.9*R}"/>`}
 /* the next note: a missed one coming back, a new one, or one of the known notes, weak and new ones more often, mostly near the last */
-function csPick(){if(CS.force!=null){const m=CS.force;CS.force=null;return m}if(CS.again.length&&CS.again[0].at<=CS.nid){CS.re=1;return CS.again.shift().m}
+function csPick(){if(CS.force!=null){const m=CS.force;CS.force=null;return m}const l2=CS.notes.slice(-2).map(n=>n.m),thr=m=>l2.length==2&&l2[0]===m&&l2[1]===m;if(CS.again.length&&CS.again[0].at<=CS.nid&&!thr(CS.again[0].m)){CS.re=1;return CS.again.shift().m}
  const k=[...CS.known].sort((a,b)=>a-b),wk=srWeak(k),q=CS.notes.at(-1)?.m,p2=CS.notes.slice(-2).map(n=>n.m),near=m=>q==null?1:[.5,1,.8,.5,.3,.2][Math.min(5,Math.abs(k.indexOf(m)-k.indexOf(q)))];
  let kk=k.filter(m=>!(p2.length==2&&p2[0]===m&&p2[1]===m));if(!kk.length)kk=k;const ws=kk.map(m=>[m,(CS.hold>0&&m===CS.newM?3:1)*(1+2*(wk[m]||0))*near(m)]);let s=ws.reduce((a,x)=>a+x[1],0)*Math.random();for(const [m,w] of ws)if((s-=w)<=0)return m;return ws.at(-1)[0]}
 /* a new bubble at the top, away from the last two so they never sit in a column */
@@ -2167,7 +2167,7 @@ function csLoop(){if(!CS.on)return;const now=performance.now(),dt=dlg()?0:Math.m
  for(let i=CS.notes.length-1;i>=0;i--){const n=CS.notes[i];if(n.st=='pop'&&n.tm>.4||n.st=='miss'&&n.tm>1.3){n.el?.remove();CS.notes.splice(i,1)}}
  for(let i=CS.fx.length-1;i>=0;i--){const f=CS.fx[i];f.l-=dt;if(f.l<=0){f.el.remove();CS.fx.splice(i,1);continue}f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=(f.g||0)*dt;f.el.setAttribute('transform',`translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})`);f.el.setAttribute('opacity',Math.min(1,f.l/(f.l0*.6)).toFixed(2))}
  if(!CS.said&&CS.t>=CS.lead){CS.said=1;coach('Pop a bubble: play its note as soon as you read it!')}CS.ax+=(CS.axT-CS.ax)*(1-Math.exp(-dt*7));if(CS.hop>0)CS.hop=Math.max(0,CS.hop-dt);
- if(!CS.end&&CS.sp>=CS_ROUND&&!CS.notes.some(n=>n.st=='live')&&CS.t-CS.lastAdd>1)csEnd();csPaint();CS.raf=requestAnimationFrame(csLoop)}
+ if(CS.end&&CS.t-CS.endAt>4.5)csAgain();if(!CS.end&&CS.sp>=CS_ROUND&&!CS.notes.some(n=>n.st=='live')&&CS.t-CS.lastAdd>1)csEnd();csPaint();CS.raf=requestAnimationFrame(csLoop)}
 function csPaint(){const g=$('#csn');if(!g)return csLay();const calm=calmFX();
  for(const n of CS.notes){if(!n.el){n.el=svgN('g');n.el.innerHTML=csSVG(n);g.append(n.el)}
   const ag=CS.t-n.born;let x=n.x+(calm?0:Math.sin(CS.t*1.3+n.ph)*7),y=n.y,s=calm||ag>=.25?1:.3+.7*Math.sin(ag/.25*Math.PI/2),o=1;if(n.sh>0)x+=Math.sin(n.sh*60)*6*n.sh/.4;
@@ -2182,13 +2182,14 @@ function csFx(x,y,vx,vy,l,html,cls,g){if(CS.fx.length>70)return;const el=svgN('g
 /* the pond's life: up with each bubble, down a little with a miss; five steps of fireflies, lilies, fish, light and sparkle */
 function csLife(d){CS.life=Math.max(0,Math.min(60,(CS.life||0)+d));const lv=CS_LIFE.filter(t=>CS.life>=t).length,pd=$('#cspond');if(pd&&pd.dataset.lv!=lv){pd.dataset.lv=lv;pd.className='l'+lv}}
 function csHud(){const s=$('#csscore'),k=$('#csstreak'),b=$('#cstop');CS.rb=Math.max(CS.rb||0,CS.streak);if(s)s.textContent='★ '+(CS.score||0);if(b)b.textContent=`${Math.min(CS.sp,CS_ROUND)}/${CS_ROUND}${CS.A?.top?' · Best ★ '+CS.A.top:''}`;if(k)k.textContent=CS.streak>=3?`${CS.streak} in a row${csMul()>1?' · ×'+csMul():''}`:''}
-function csEnd(){CS.end=true;CS.endAt=CS.t;const A=csGet(),top=A.top||0,rn=CS.n-CS.r0n,rk=CS.ok-CS.r0ok,pct=rn?rk/rn:0,st=pct>=.9?3:pct>=.75?2:1,nb=CS.score>top&&top>0;
+function csEnd(){CS.end=true;CS.endAt=CS.t;const A=csGet(),top=A.top||0,rn=CS.n-CS.r0n,rk=CS.ok-CS.r0ok,pct=CS.rpct=rn?rk/rn:0,st=pct>=.9?3:pct>=.75?2:1,nb=CS.score>top&&top>0;
  Object.assign(A,{npm:+CS.tgt.toFixed(2),known:CS.known,best:Math.max(A.best||0,CS.best),top:Math.max(top,CS.score),pops:CS.tot,friends:CS.A.friends||A.friends||[]});csPut(A);CS.A.top=A.top;
  const fl=(CS.A.friends||[]).length,left=fl<CS_FRIENDS.length?Math.max(1,20+50*fl-CS.tot):0,d=document.createElement('div');d.id='csend';
- d.innerHTML=`<b>Round done!</b><div class="cse-s">★ ${CS.score}</div>${nb?'<div class="cse-nb">New best!</div>':''}<div class="cse-st">${'⭐'.repeat(st)}${'<span>⭐</span>'.repeat(3-st)}</div><p>${rk} of ${rn} read right · best streak ${CS.rb||0}</p>${left?`<p class="cse-f">${left} more bubble${left>1?'s':''} until a new pond friend</p>`:''}<div class="cse-b"><button class="btn" data-a="again">Play again</button><button class="btn alt" data-a="done">Done</button></div><small>or play any key</small>`;
+ d.innerHTML=`<b>Round done!</b><div class="cse-s">★ ${CS.score}</div>${nb?'<div class="cse-nb">New best!</div>':''}<div class="cse-st">${'⭐'.repeat(st)}${'<span>⭐</span>'.repeat(3-st)}</div><p>${rk} of ${rn} read right · best streak ${CS.rb||0}</p>${left?`<p class="cse-f">${left} more bubble${left>1?'s':''} until a new pond friend</p>`:''}<div class="cse-b"><button class="btn" data-a="again">Play again</button><button class="btn alt" data-a="done">Done</button></div><small>The next round starts by itself<i class="cse-t"></i></small>`;
  $('.stf.fpst')?.append(d);d.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a=='again')csAgain();else if(a=='done')songsBtn()};
  [0,4,7,12,16].forEach((x,i)=>bell(72+x,i*.08,.08,.9));csMark()}
-function csAgain(){$('#csend')?.remove();Object.assign(CS,{said:1,end:false,score:0,sp:0,r0n:CS.n,r0ok:CS.ok,rb:0,streak:0,lead:CS.t+1.6});csLay()}
+function csAgain(){$('#csend')?.remove();Object.assign(CS,{said:1,end:false,score:0,sp:0,r0n:CS.n,r0ok:CS.ok,rb:0,streak:0,lead:CS.t+1.6});csLay();
+ if(CS.rpct>=.85&&CS.hold==0&&CS.since>=8)csLearn()}
 function csBan(t){const b=$('#csban');if(!b)return;b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 /* a key: the lowest bubble with that note bursts, from anywhere in the water */
 function csHit(m){if(!CS.on||m==null)return;if(CS.end){if(CS.t-CS.endAt>1.5)csAgain();return}if(CS.t<CS.lead)return;const live=CS.notes.filter(n=>n.st=='live'&&CS.t-n.born>.12).sort((a,b)=>b.y-a.y);if(!live.length)return;const hit=live.find(n=>n.m===m),calm=calmFX();
@@ -2211,7 +2212,7 @@ function csRes(n,ok){CS.n++;const s=CS.stat[n.m]=CS.stat[n.m]||{n:0,b:0,k:0,t:0}
  else if(!ok&&CS.bad>=CS_BAD){CS.bad=0;const t=Math.max(CS_MIN,CS.tgt*CS_DN);if(t<CS.tgt-1e-6){CS.tgt=t;CS.cool=8}}
  if(ok&&CS.hold==0&&CS.cool==0&&csReady())csLearn();csMark()}
 /* ready for a new note: 12 notes for each note known, up to CS_GAP (40), since the last new one, and 9 in 10 of the last ones right */
-function csReady(){const need=Math.min(CS_GAP,12*CS.known.length),w=Math.min(24,need);return CS.since>=need&&CS.hist.length>=w&&CS.hist.slice(-w).reduce((a,b)=>a+b,0)>=Math.ceil(w*.9)}
+function csReady(){return CS.since>=16&&CS.hist.length>=12&&CS.hist.slice(-12).reduce((a,b)=>a+b,0)>=11}
 function csLearn(){const nx=CS_ORDER.find(m=>!CS.known.includes(m));if(nx==null)return;CS.known.push(nx);Object.assign(CS,{newM:nx,newSeen:0,hold:16,since:0,force:nx,run:0});coach(`A new note: ${srNm(nx)}. Its key lights up the first few times.`,'yay');csBan(`New note: ${SH[pc(nx)]}!`);[0,7,12].forEach((d,i)=>bell(nx+12+d,i*.1,.07,.8))}
 function csMark(){const p=$('#fwp');if(p&&CS.on)p.textContent=`Cascade · ★ ${CS.score} · ${CS.known.length} note${CS.known.length>1?"s":""} · ${CS.ok} of ${CS.n} right · streak ${CS.streak}`;else if(p&&!CS.on&&p.textContent.startsWith('Cascade'))p.textContent=''}
 /* patterns, phrases and timed lessons run on the Learn engine */
@@ -2481,6 +2482,7 @@ $('#tpb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  save(P,true);renderTools();if(SCREEN=='map')renderMap();if(SCREEN=='clo')renderClo()});
 
 /* the version line under the player list; after an update loaded by itself, a short note says which version it is now */
+(()=>{const t=document.createElement('div');t.id='vtag';t.setAttribute('aria-hidden','true');t.textContent='v'+(window.PP_VERSION||'');document.body.append(t)})();
 (()=>{const v=window.PP_VERSION,e=$('#ver');if(e&&v)e.textContent=`Version ${v}${window.PP_BUILD&&window.PP_BUILD!='dev'?' · '+window.PP_BUILD:''}`;
  if(v&&new URLSearchParams(location.search).get('b'))setTimeout(()=>toast(`Updated to version ${v}`),1200)})();
 /* a newer copy of the game on the server: load it when nobody is in the middle of a level (tools/stamp.mjs sets the two stamps) */

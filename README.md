@@ -245,6 +245,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 14.4 | 12/25 | Play along, Cascading learn and Today's drill only through Test tools → Old modes (test player only) |
 | 15.0 | 12/25 | Cascade rebuilt as the bubble pond: play any bubble as soon as you read it (early reads score more), the axolotl pops it; streaks, golden bubbles, the pond coming alive, pond friends, rounds of 30 with a results card |
 | 15.1 | 12/25 | Microphone listening switched off (code kept); the panel button is now USB keyboard; microphone checks only in the `mic` test run |
+| 15.2 | 12/25 | Cascade progression: starts on C D E (players saved on Middle C move up), a new note when 11 of the last 12 are right and 16 bubbles since the last (about one or two a round reading well), no note more than twice in a row; rounds flow on by themselves after 4.5 s, a good round brings the next note; version shown small in the top corner of every screen |
 
 ## Publishing
 
