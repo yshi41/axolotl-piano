@@ -774,46 +774,87 @@ async function main(browser, url) {
   check('Cascade, all wrong: the speed stops at 14 notes a minute and goes no lower', csL.bad.floor === 14 && csL.bad.stepsToFloor > 30, JSON.stringify(csL.bad));
   check('Cascade, 9 in 10 right: the speed only moves a little (within 20 ± 15%)', csL.mid.min >= 17 && csL.mid.max <= 23.0001, JSON.stringify(csL.mid));
   check('Cascade: never above 72 notes a minute', csL.top <= 72, csL.top);
-  /* Cascade in real time, played on the USB keyboard */
-  await page.evaluate(() => localStorage.setItem('apond.cascade.' + __t.P.id, JSON.stringify({ known: [60, 67, 53], npm: 40, ses: 0 })));
+  /* Cascade in real time (15.0, the bubble pond), played on the USB keyboard */
+  await page.evaluate(() => localStorage.setItem('apond.cascade.' + __t.P.id, JSON.stringify({ known: [60, 67, 53], npm: 40, ses: 0, pops: 15 })));
   await lessons();
   const csB = await page.evaluate(() => !!document.querySelector('#spb [data-a="cascade"]'));
   await page.click('#spb [data-a="cascade"]'); await sleep(400);
-  const cs0 = await page.evaluate(() => ({ on: __t.CS.on, npm: __t.CS.npm, tempo: getComputedStyle(document.querySelector('#ftempo')).display, rd: document.querySelector('#cibig')?.textContent, song: document.querySelector('#fsong').textContent, n: document.querySelectorAll('#csn .cs').length, smv: document.body.classList.contains('smv') }));
-  check('Cascade: a button with the sight-reading course under Lessons; it starts at the saved pace (40), "Get ready…" first, the Speed button hidden', csB && cs0.on && cs0.npm === 40 && cs0.tempo === 'none' && /Get ready/.test(cs0.rd) && /Stop/.test(cs0.song) && cs0.n >= 2 && cs0.smv, JSON.stringify(cs0));
+  const cs0 = await page.evaluate(() => ({ on: __t.CS.on, npm: __t.CS.npm, tempo: getComputedStyle(document.querySelector('#ftempo')).display, rd: document.querySelector('#cibig')?.textContent, song: document.querySelector('#fsong').textContent, n: __t.CS.notes.length, smv: document.body.classList.contains('smv'), pond: !!document.querySelector('#cspond #cssv #csaxo svg'), lsn: getComputedStyle(document.querySelector('#flsn')).display, hud: document.querySelector('#cshud')?.textContent }));
+  check('Cascade: a button under Lessons; it opens the pond at the saved pace (40) with a quiet "Get ready…" and no bubbles yet, only Stop on the button row, the Speed button hidden', csB && cs0.on && cs0.npm === 40 && cs0.tempo === 'none' && /Get ready/.test(cs0.rd) && /Stop/.test(cs0.song) && cs0.n === 0 && cs0.smv && cs0.pond && cs0.lsn === 'none' && /★ 0/.test(cs0.hud) && /0\/30/.test(cs0.hud), JSON.stringify(cs0));
   await page.evaluate(() => __t.spdSet(200)); await sleep(500);
   check('Moderato and the Speed setting do not apply in the cascade', await page.evaluate(() => Math.abs(__t.CS.tgt - 40) < 1e-6 && Math.abs(__t.CS.npm - 40) < 1e-6));
   await page.evaluate(() => __t.spdSet(108));
-  const csLive = () => page.evaluate(() => { const C = __t.CS, n = C.notes.find(n => n.st == 'live'); return n ? { id: n.id, m: n.m, tau: (n.p - C.s) / (C.G * C.npm / 60), bad: n.bad, n: C.n, ok: C.ok } : null; });
+  /* the visible bubbles, lowest first */
+  const csVis = () => page.evaluate(() => { const C = __t.CS; return C.notes.filter(n => n.st == 'live' && C.t - n.born > .15).sort((a, b) => b.y - a.y).map(n => ({ id: n.id, m: n.m, fr: (n.y - C.y0) / (C.floor - C.y0), bad: n.bad, gold: n.gold })); });
+  const csNow = () => page.evaluate(() => { const C = __t.CS; return { n: C.n, ok: C.ok, score: C.score, streak: C.streak, t: C.t, sp: C.sp, live: C.notes.filter(n => n.st == 'live').length }; });
+  const csSt = id => page.evaluate(id => { const n = __t.CS.notes.find(n => n.id === id); return n ? { st: n.st, bad: n.bad, cls: n.el?.getAttribute('class') } : { st: 'gone' }; }, id);
   const csKey = async m => { await send([0x90, m, 90]); await sleep(40); await send([0x80, m, 0]); };
-  const csPlay = async (until, ms = 25000, skip = () => false) => { const t0 = Date.now(); let last = -1; while (Date.now() - t0 < ms) { if (await until()) return true; const t = await csLive(); if (t && t.id !== last && t.tau < 0.15) { last = t.id; if (!skip(t)) await csKey(t.m); } await sleep(20); } return false; };
-  const cs1ok = await csPlay(() => page.evaluate(() => __t.CS.ok >= 5));
-  const cs1 = await page.evaluate(() => ({ n: __t.CS.n, ok: __t.CS.ok, okEls: document.querySelectorAll('#csn .cs.ok').length, rd: document.querySelector('#cibig')?.textContent, p: document.querySelector('#fwp').textContent }));
-  check('Cascade: notes played as they reach the line count as right and turn green', cs1ok && cs1.n === 5 && cs1.ok === 5 && cs1.okEls >= 2 && !cs1.rd && /5 of 5 right · streak 5/.test(cs1.p), JSON.stringify(cs1));
-  let csW = null; for (let q = 0; q < 300; q++) { csW = await csLive(); if (csW && csW.tau < 0.7 && csW.tau > 0.2) break; await sleep(20); }
-  const wm = csW.m === 72 ? 71 : 72; await csKey(wm); await sleep(120);
-  const cs2 = await page.evaluate(id => { const n = __t.CS.notes.find(n => n.id === id); return { bad: n.bad, cls: n.el?.getAttribute('class'), again: __t.CS.again.map(a => a.m), n: __t.CS.n, streak: __t.CS.streak }; }, csW.id);
-  await csKey(wm); await sleep(150);
-  const cs3 = await page.evaluate(([id, m]) => ({ bad: __t.CS.notes.find(n => n.id === id).bad, glow: document.querySelector('#kb [data-m="' + m + '"]')?.classList.contains('next') }), [csW.id, csW.m]);
+  const csWait = async (f, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await f(); if (v) return v; await sleep(20); } return null; };
+  const csRoom = () => page.evaluate(() => { __t.CS.sp = 0; if (__t.CS.end) throw Error("the round ended during a test"); });
+  /* a bubble played the moment it shows: right, and worth close to the most */
+  const pb1 = (await csWait(async () => (await csVis())[0]))?.at?.(0) || (await csVis())[0];
+  const ps0 = await csNow(); await csKey(pb1.m); await sleep(120); const ps1 = await csNow(), pb1s = await csSt(pb1.id);
+  check('Cascade: a bubble can be played as soon as it shows, high in the water; it pops and counts as right', pb1 && pb1.fr < .35 && /pop/.test(pb1s.st + pb1s.cls) && ps1.ok === ps0.ok + 1 && ps1.n === ps0.n + 1, JSON.stringify([pb1, pb1s, ps0, ps1]));
+  check('Cascade: an early read scores close to the most (30)', ps1.score - ps0.score >= 24 && ps1.score - ps0.score <= 30, ps1.score - ps0.score);
+  /* the same note read late, near the sand, scores less */
+  const pb2 = await csWait(async () => (await csVis()).find(b => b.fr > .78 && !b.gold), 9000);
+  const ps2 = await csNow(); if (pb2) await csKey(pb2.m); await sleep(120); const ps3 = await csNow();
+  check('Cascade: a late read, near the sand, still counts but scores less (under 16)', pb2 && ps3.ok === ps2.ok + 1 && ps3.score - ps2.score >= 10 && ps3.score - ps2.score < 16, JSON.stringify([pb2, ps2, ps3]));
+  /* any bubble can be played, not only the lowest */
+  await csRoom();
+  const pr = await csWait(async () => { const v = await csVis(); const up = v.slice(1).find(b => b.m !== v[0].m); return up ? [v[0], up] : null; }, 12000);
+  if (pr) await csKey(pr[1].m); await sleep(120);
+  const prS = pr ? [await csSt(pr[0].id), await csSt(pr[1].id)] : [];
+  check('Cascade: a higher bubble can be played first; the lower one keeps falling', pr && /pop/.test(prS[1].st) && prS[0].st === 'live', JSON.stringify([pr, prS]));
+  /* an empty pond fills again at once */
+  const e0t = await page.evaluate(() => { const C = __t.CS; for (const n of C.notes) if (n.st == 'live') { n.st = 'pop'; n.tm = 0; } C.lastAdd = C.t; return { t: C.t, live: C.notes.filter(n => n.st == 'live').length, gap: 60 / C.npm }; });
+  const eB = await csWait(() => page.evaluate(() => __t.CS.notes.find(n => n.st == 'live')?.born ?? null), 3000);
+  check('Cascade: when every bubble is popped the next one comes at once (within half a second), not on a timer', e0t.live === 0 && eB != null && eB - e0t.t < .5 && e0t.gap > 1, JSON.stringify([e0t, eB]));
+  /* a wrong key: counts once against the lowest bubble, which shakes; after two its key lights; the right key then pops it without counting as right */
+  await csRoom();
+  const csW = await csWait(async () => (await csVis()).find((b, i) => i === 0 && b.fr < .45), 9000);
+  const w0 = await csNow(); await csKey(72); await sleep(100);
+  const cs2 = { ...(await csSt(csW.id)), ...(await csNow()), again: await page.evaluate(() => __t.CS.again.map(a => a.m)) };
+  await csKey(72); await sleep(150);
+  const cs3 = { ...(await csSt(csW.id)), glow: await page.evaluate(m => document.querySelector('#kb [data-m="' + m + '"]')?.classList.contains('next'), csW.m) };
   await csKey(csW.m); await sleep(120);
-  const cs4 = await page.evaluate(([id, m]) => ({ st: __t.CS.notes.find(n => n.id === id).st, glow: document.querySelector('#kb [data-m="' + m + '"]')?.classList.contains('next'), n: __t.CS.n, ok: __t.CS.ok }), [csW.id, csW.m]);
-  check('Cascade: a wrong key rings the note red and counts once; after 2 wrong its key lights up; the right key then clears it without counting as right', cs2.bad === 1 && /\bbad\b/.test(cs2.cls) && cs2.n === 6 && cs2.streak === 0 && cs3.bad === 2 && cs3.glow && cs4.st === 'ok' && !cs4.glow && cs4.n === 6 && cs4.ok === 5, JSON.stringify([csW, cs2, cs3, cs4]));
-  let sk = null; const csMissOk = await csPlay(() => page.evaluate(id => id != null && __t.CS.notes.find(n => n.id === id)?.st === 'miss', sk?.id), 15000, t => { if (!sk && t.id > csW.id) { sk = t; return true; } return t.id === sk?.id; });
-  const cs5 = await page.evaluate(id => { const n = __t.CS.notes.find(n => n.id === id); return { st: n?.st, cls: n?.el?.getAttribute('class') }; }, sk?.id);
+  const cs4 = { ...(await csSt(csW.id)), ...(await csNow()), glow: await page.evaluate(m => document.querySelector('#kb [data-m="' + m + '"]')?.classList.contains('next'), csW.m) };
+  check('Cascade: a key that is in no bubble counts once against the lowest bubble (it shakes, red ring); after 2 its key lights up; the right key then pops it without counting as right', csW && cs2.bad === 1 && /\bbad\b/.test(cs2.cls) && cs2.n === w0.n + 1 && cs2.streak === 0 && cs2.again.includes(csW.m) && cs3.bad === 2 && cs3.glow && /pop/.test(cs4.st) && !cs4.glow && cs4.n === w0.n + 1 && cs4.ok === w0.ok, JSON.stringify([csW, w0, cs2, cs3, cs4]));
+  /* a bubble left alone reaches the sand, drifts off, and comes back later */
+  await csRoom();
+  let sk = null; const csMissOk = await csWait(async () => { await csRoom(); const v = await csVis(); if (!sk && v.length) sk = v.at(-1); for (const b of v) if (b.id !== sk?.id && b.m !== sk?.m && b.fr > .2) await csKey(b.m); return sk && (await csSt(sk.id)).st === 'miss'; }, 15000);
+  const cs5 = await csSt(sk?.id);
   const reBack = (id, m) => page.evaluate(([id, m]) => __t.CS.notes.filter(n => n.re && n.id > id && n.m === m).map(n => n.id - id), [id, m]);
-  const csBack = await csPlay(async () => (await reBack(sk?.id, sk?.m)).length > 0, 25000);
-  const cs6 = { miss: await reBack(sk?.id, sk?.m), wrong: await reBack(csW.id, csW.m), ids: await page.evaluate(() => __t.CS.notes.map(n => n.id + ':' + n.m + ':' + n.st + (n.re ? ':re' : '')).join(' ')) };
-  check('Cascade: a note let go past the line fades; it and the note played wrong both come back, just after the notes already on the staff', csMissOk && cs5.st === 'miss' && /\bmiss\b/.test(cs5.cls) && csBack && cs6.miss.length >= 1 && cs6.miss[0] <= 16 && cs6.wrong.length >= 1 && cs6.wrong[0] <= 18, JSON.stringify([sk, cs5, cs6]));
+  const csBack = await csWait(async () => { await csRoom(); const v = await csVis(); for (const b of v) if (b.fr > .2 && b.m !== sk.m) await csKey(b.m); return (await reBack(sk?.id, sk?.m)).length > 0; }, 25000);
+  const cs6 = { miss: await reBack(sk?.id, sk?.m), wrong: await reBack(csW.id, csW.m) };
+  check('Cascade: a bubble left alone sinks to the sand and drifts off faded (a miss); it and the one played wrong both come back a few bubbles later', csMissOk && /miss/.test(cs5.st + cs5.cls) && csBack && cs6.miss.length >= 1 && cs6.miss[0] <= 16 && cs6.wrong.length >= 1 && cs6.wrong[0] <= 24, JSON.stringify([sk, cs5, cs6]));
+  await csWait(async () => { await csRoom(); for (const b of await csVis()) await csKey(b.m); return page.evaluate(() => __t.CS.tot >= 21); }, 15000); await sleep(300);
+  const fr0 = await page.evaluate(() => ({ A: JSON.parse(localStorage.getItem('apond.cascade.' + __t.P.id)), tot: __t.CS.tot, els: document.querySelectorAll('#csfr text').length }));
+  check('Cascade: after 20 bubbles (counted across sessions) a pond friend moves in for good', fr0.tot >= 20 && fr0.A.friends?.join() === '0' && fr0.els === 1, JSON.stringify(fr0));
   const e0 = await page.evaluate(() => { const C = __t.CS; C.tgt = C.npm * 1.1; return { npm: C.npm, tgt: C.tgt }; }); await sleep(1000);
   const e1 = await page.evaluate(() => __t.CS.npm), eFrac = (e1 - e0.npm) / (e0.tgt - e0.npm);
   check('Cascade: a new speed is eased in over a few notes, not jumped to', eFrac > 0.03 && eFrac < 0.45, JSON.stringify([e0, e1, eFrac]));
   await page.evaluate(() => { const C = __t.CS; C.tgt = 40; });
-  await page.click('#fsong'); await sleep(200);
-  const cs7 = await page.evaluate(() => { const A = JSON.parse(localStorage.getItem('apond.cascade.' + __t.P.id)), S = __t.srGet(); return { A, on: __t.CS.on, tempo: getComputedStyle(document.querySelector('#ftempo')).display, smv: document.body.classList.contains('smv'), fpn: !!document.querySelector('#fpn'), msg: document.querySelector('#fpmsg')?.textContent, rec: S.notes }; });
-  check('Cascade: Stop song saves the pace and the notes known, adds the notes to the sight-reading record, and brings the Speed button back', !cs7.on && cs7.A.ses === 1 && cs7.A.npm === 40 && cs7.A.known.join() === '60,67,53' && cs7.tempo !== 'none' && !cs7.smv && cs7.fpn && /Cascade: \d+ of \d+ notes right/.test(cs7.msg) && Object.values(cs7.rec).some(r => r.b >= 1), JSON.stringify(cs7));
+  /* the end of a round: 30 bubbles, then a card; a key in the first moment does nothing, then any key plays again */
+  await page.evaluate(() => { __t.CS.sp = 29; });
+  const rEnd = await csWait(async () => { const v = await csVis(); for (const b of v) if (b.fr > .15) await csKey(b.m); return page.evaluate(() => document.querySelector('#csend')?.textContent); }, 15000);
+  const pr0 = await page.evaluate(() => ({ A: JSON.parse(localStorage.getItem('apond.cascade.' + __t.P.id)), score: __t.CS.score, live: __t.CS.notes.filter(n => n.st == 'live').length, stars: document.querySelectorAll('#csend .cse-st').length, t: __t.CS.t, endAt: __t.CS.endAt }));
+  await csKey(60); await sleep(150); const pr1 = await page.evaluate(() => !!document.querySelector('#csend'));
+  await sleep(1500); await csKey(60); await sleep(200);
+  const pr2 = await page.evaluate(() => ({ card: !!document.querySelector('#csend'), score: __t.CS.score, sp: __t.CS.sp, end: __t.CS.end, rd: document.querySelector('#cibig')?.textContent }));
+  check('Cascade: after 30 bubbles the round ends on a card (score, stars, Play again) and the best score is saved; a key at once does nothing, a key after a moment starts the next round', rEnd && /Round done/.test(rEnd) && /Play again/.test(rEnd) && pr0.stars === 1 && pr0.live === 0 && pr0.A.top === pr0.score && pr0.score > 0 && pr1 && !pr2.card && pr2.score === 0 && pr2.sp === 0 && !pr2.end && /Get ready/.test(pr2.rd), JSON.stringify([rEnd, pr0, pr1, pr2]));
+  /* reduced motion: no wobble, no burst of droplets */
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const rm0 = await csWait(async () => (await csVis())[0], 6000); if (rm0) await csKey(rm0.m); await sleep(80);
+  const rm = await page.evaluate(() => ({ drops: document.querySelectorAll('#csfx .csd,#csfx .csg,#csfx .csz').length, wob: __t.CS.notes.filter(n => n.st == 'live' && n.el).every(n => Math.abs(+n.el.getAttribute('transform').match(/translate\(([-\d.]+)/)[1] - n.x) < .2 || n.sh > 0) }));
+  await page.emulateMedia({ reducedMotion: null });
+  check('Cascade: with reduced motion the bubbles do not wobble and pops send no droplets', rm0 && rm.drops === 0 && rm.wob, JSON.stringify(rm));
+  await page.evaluate(() => { __t.CS.tgt = 40; }); await page.click('#fsong'); await sleep(200);
+  const cs7 = await page.evaluate(() => { const A = JSON.parse(localStorage.getItem('apond.cascade.' + __t.P.id)), S = __t.srGet(); return { A, on: __t.CS.on, tempo: getComputedStyle(document.querySelector('#ftempo')).display, smv: document.body.classList.contains('smv'), fpn: !!document.querySelector('#fpn'), pond: !!document.querySelector('#cspond'), msg: document.querySelector('#fpmsg')?.textContent, rec: S.notes, lsn: getComputedStyle(document.querySelector('#flsn')).display }; });
+  check('Cascade: Stop song saves the pace, the notes known, the bubbles popped and the friends, adds the notes to the sight-reading record, and puts the pond and the buttons away', !cs7.on && cs7.A.ses === 1 && cs7.A.npm === 40 && cs7.A.known.join() === '60,67,53' && cs7.A.pops >= 20 && cs7.A.friends.join() === '0' && cs7.A.top > 0 && cs7.tempo !== 'none' && cs7.lsn !== 'none' && !cs7.smv && !cs7.pond && cs7.fpn && /Cascade: ★ \d+/.test(cs7.msg) && Object.values(cs7.rec).some(r => r.b >= 1), JSON.stringify(cs7));
   await lessons(); await page.click('#spb [data-a="cascade"]'); await sleep(200);
-  const cs8 = await page.evaluate(() => ({ npm: __t.CS.npm, base: __t.CS.base }));
-  check('Cascade: the next session starts 5% slower than the last one ended (40 → 38)', Math.abs(cs8.base - 38) < 1e-6 && Math.abs(cs8.npm - 38) < 0.05, JSON.stringify(cs8));
+  const cs8 = await page.evaluate(() => ({ npm: __t.CS.npm, base: __t.CS.base, fr: document.querySelectorAll('#csfr text').length }));
+  check('Cascade: the next session starts 5% slower than the last one ended (40 → 38), with the friend still in the pond', Math.abs(cs8.base - 38) < 1e-6 && Math.abs(cs8.npm - 38) < 0.05 && cs8.fr === 1, JSON.stringify(cs8));
   await page.click('#fsong'); await sleep(150); await page.evaluate(() => localStorage.removeItem('apond.cascade.' + __t.P.id));
   check('Stop song puts the music away', !sm5.o && !sm5.pg && sm5.b && sm5.p === '' && await page.evaluate(() => !!document.querySelector('#fpn') && !document.body.classList.contains('smv')), JSON.stringify(sm5));
   /* the real piano sound: recordings, kept as a choice on this device */

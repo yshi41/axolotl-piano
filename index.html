@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='14.4';</script>
-<script>window.PP_BUILD='2026-12-25 15:01';</script>
+window.PP_VERSION='15.0';</script>
+<script>window.PP_BUILD='2026-12-25 16:39';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -439,7 +439,41 @@ svg .cur{color:#ff6fe0}svg .done{color:#3dff9a}
 #fpsvg .dyw{font:800 11px 'Baloo 2',sans-serif;fill:#ffe9a0}
 #fpsvg .dl{opacity:.45}
 #fpsvg .rwr{fill:none;stroke:#ff4d6d;stroke-width:3.2}
-#fpsvg .csl{fill:rgba(255,79,216,.12);stroke:#ff4fd8;stroke-width:2.4}#fpsvg .cc{fill:#1a1142;stroke:rgba(214,230,255,.3);stroke-width:1.5}#fpsvg .cs.cu .cc{stroke:#fff;stroke-width:2}#fpsvg .cs .nh{fill:#f4f7ff;stroke:none}#fpsvg .cs .stm{stroke:#f4f7ff;stroke-width:2.2}#fpsvg .cs .sl{opacity:.9}#fpsvg .cs .rwr{display:none}#fpsvg .cs.bad .rwr{display:inline}#fpsvg .cs.ok .nh{fill:#3dff8b}#fpsvg .cs.ok{opacity:.55}#fpsvg .cs.miss{opacity:.25}#fpsvg .cs.cu .nh{stroke:none;stroke-width:3}
+body.csm #fpsvg{visibility:hidden}
+#cspond{position:absolute;inset:0;border-radius:22px;overflow:hidden;z-index:2;background:linear-gradient(#0f3566,#0b2850 50%,#091d3a);transition:background 1.5s}
+#cspond.l2{background:linear-gradient(#14457e,#0e3262 50%,#0b2546)}#cspond.l4,#cspond.l5{background:linear-gradient(#1a5a96,#124078 50%,#0d2c52)}
+#cspond::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(105deg,rgba(220,250,255,.07) 0 34px,transparent 34px 110px);opacity:0;transition:opacity 1.5s;pointer-events:none}
+#cspond.l4::before,#cspond.l5::before{opacity:1}
+#cspond #cssv{position:absolute;inset:0;width:100%;height:100%;max-height:none;color:#dfe9ff}
+#cssv .pad{fill:#2a9a55;stroke:#1b7440;stroke-width:1.5}#cssv .lf{opacity:0;transition:opacity 1.2s}#cspond.l2 #cssv .lf,#cspond.l3 #cssv .lf,#cspond.l4 #cssv .lf,#cspond.l5 #cssv .lf{opacity:1}
+#cssv .sand{fill:#c9a86a;opacity:.5}
+#cssv .weed{fill:none;stroke:#27b56c;stroke-width:5;stroke-linecap:round;opacity:.65;transform-box:fill-box;transform-origin:50% 100%;animation:csweed 4s ease-in-out infinite alternate}
+@keyframes csweed{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+#cssv .ff{fill:#fff59a;opacity:0}#cspond:not(.l0) #cssv .ff{animation:csff 6s ease-in-out infinite}
+@keyframes csff{0%,100%{opacity:0;transform:translate(0,0)}50%{opacity:.95;transform:translate(14px,-18px)}}
+#cssv .fish{opacity:0}#cspond.l3 #cssv .fish,#cspond.l4 #cssv .fish,#cspond.l5 #cssv .fish{opacity:.8;animation:csfish linear infinite}
+@keyframes csfish{from{transform:translateX(0)}to{transform:translateX(var(--fw))}}
+#cssv .frd{font-size:24px;animation:csfrd 5s ease-in-out infinite alternate}#cssv .frd.sw{animation-duration:7s}
+@keyframes csfrd{from{transform:translateX(-10px)}to{transform:translateX(10px)}}
+#cssv .bw{stroke:rgba(190,245,255,.85);stroke-width:2.6}#cspond.l5 #cssv .bw{stroke:#e6fdff;stroke-width:3}#cssv .bd{fill:rgba(9,16,44,.78)}
+#cssv .sl{stroke:#dfe9ff;stroke-width:1.6;opacity:.9}#cssv .clef{fill:#dfe9ff}#cssv .lg{stroke:#dfe9ff;stroke-width:1.9}
+#cssv .nh{fill:#f4f7ff}#cssv .stm{stroke:#f4f7ff;stroke-width:2.4}#cssv .hl{fill:none;stroke:rgba(255,255,255,.6);stroke-width:3;stroke-linecap:round}
+#cssv .rwr{display:none;fill:none;stroke:#ff6b6b;stroke-width:2.5}#cssv .bad .rwr{display:inline}
+#cssv .gold .bw{stroke:#ffd23c;stroke-width:3.4}#cssv .pop .nh{fill:#3dff8b}#cssv .miss .nh{fill:#9aa6c8}
+#cssv .csd circle{fill:#c4f8ff}#cssv .csg circle{fill:#ffd23c}#cssv .csz circle{fill:none;stroke:#c4f8ff;stroke-width:1.6}
+#cssv .csw{font:800 24px 'Baloo 2',sans-serif;fill:#ffe14d;text-anchor:middle;stroke:#0b071f;stroke-width:4;paint-order:stroke}
+#csaxo .axb{animation:csbob 2.4s ease-in-out infinite}@keyframes csbob{50%{transform:translateY(-5px)}}
+#cshud{position:absolute;top:4px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 22px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45);pointer-events:none}
+body.csm .fwp{display:none}body.csm #ans>:not(#fsong){display:none!important}
+@container app (max-height:520px){body.csm #ans{position:absolute;top:4px;right:8px;z-index:9;width:auto}#cshud{font-size:17px}#cstop,#csstreak{font-size:14px}}#cshud b{font-weight:800}#csstreak{color:#ffe14d;font-style:normal;font-size:18px}#cstop{font-size:16px;opacity:.85}
+#csend{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#fff;background:rgba(6,14,36,.66);border-radius:22px;font-family:'Baloo 2',sans-serif;animation:csin .4s ease-out}
+#csend b{font-size:clamp(22px,5vmin,34px);line-height:1.1}#csend .cse-s{font:800 clamp(36px,9vmin,64px)/1 'Baloo 2',sans-serif;color:#ffe14d}#csend .cse-nb{color:#ff8ae6;font-weight:800;font-size:22px;line-height:1.1}
+#csend .cse-st{font-size:clamp(26px,6vmin,40px);line-height:1.2}#csend .cse-st span{filter:grayscale(1);opacity:.35}#csend p{margin:0;font-size:16px;line-height:1.3}#csend .cse-b{display:flex;gap:10px;margin:6px 0 2px}#csend small{opacity:.7}
+@keyframes csin{from{opacity:0;transform:scale(.92)}}
+@media (max-height:500px){#csend{flex-direction:row;flex-wrap:wrap;gap:2px 14px;padding:0 10px}#csend b,#csend small,#csend .cse-f{display:none}#csend .cse-s{font-size:40px}#csend p{flex-basis:100%;order:5}#csend .cse-b{margin:0}}
+#csban{position:absolute;left:5%;right:5%;top:28%;text-align:center;font:800 clamp(22px,5vmin,38px)/1.15 'Baloo 2',sans-serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.45);opacity:0;pointer-events:none}
+#csban.on{animation:csban 2.4s ease-out}@keyframes csban{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#cssv *,#csaxo *,#csend{animation:none!important}#csban.on{animation:csbanf 2.4s linear}@keyframes csbanf{0%,85%{opacity:1}100%{opacity:0}}}
 #fpsvg .rmr{fill:none;stroke:#c9c3ff;stroke-width:2.4;stroke-dasharray:4 4}
 #fpsvg .rpt{font:800 11px 'Baloo 2',sans-serif;text-anchor:middle}#fpsvg .rpt.wrong{fill:#ff6b85}#fpsvg .rpt.miss{fill:#c9c3ff}#fpsvg .rpt.tm{fill:#ffb347}
 #fpsvg .hpn{fill:none;stroke:#ffe14d;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}#fpsvg .trl{font:italic 800 15px Georgia,serif;fill:#ffe14d}#fpsvg .trw{fill:none;stroke:#ffe14d;stroke-width:1.8}
@@ -2069,45 +2103,102 @@ const csKey=()=>'apond.cascade.'+(P?.id||'x');
 function csGet(){let a={};try{a=JSON.parse(localStorage.getItem(csKey())||'{}')||{}}catch{}a.known=Array.isArray(a.known)?a.known.filter(m=>CS_ORDER.includes(m)):[];if(!a.known.length)a.known=[60];a.npm=Math.max(CS_MIN,Math.min(CS_MAX,+a.npm||CS_START));return a}
 function csPut(a){try{localStorage.setItem(csKey(),JSON.stringify(a))}catch{}}
 function csStart(){songsOff();if(FP.lo!=KLO[FP.kn]){FP.lo=KLO[FP.kn];fpKeys()}const A=csGet(),npm=A.ses?Math.max(CS_MIN,A.npm*CS_NEXT):A.npm;
- Object.assign(CS,{on:true,known:A.known.slice(),npm,tgt:npm,base:npm,notes:[],again:[],s:0,last:performance.now(),run:0,bad:0,streak:0,best:0,hold:0,cool:0,since:0,hist:[],ok:0,n:0,stat:{},nid:0,newM:null,newSeen:9,force:null,G:CS_G});
- document.body.classList.add('smv','csm','pg');tpClose();csLay();songBtn();csMark();coach('Cascade! Each note falls down to the pink box: play it when it gets there. No hurry: it goes at your speed. Get ready…');
+ Object.assign(CS,{on:true,A,known:A.known.slice(),npm,tgt:npm,base:npm,notes:[],again:[],fx:[],t:0,lead:2.4,lastAdd:-9,last:performance.now(),run:0,bad:0,streak:0,best:0,hold:0,cool:0,since:0,hist:[],ok:0,n:0,stat:{},nid:0,newM:null,newSeen:9,force:null,score:0,tot:A.pops||0,life:0,ax:null,axT:null,hop:0,sp:0,end:false,r0n:0,r0ok:0,rb:0});
+ document.body.classList.add('smv','csm','pg');tpClose();csLay();songBtn();csMark();coach('Cascade! Notes float down in bubbles. Play any note you can read, as soon as you read it: quick reads score more. Get ready…');
  cancelAnimationFrame(CS.raf);CS.raf=requestAnimationFrame(csLoop)}
-function csStop(){if(!CS.on)return;CS.on=false;cancelAnimationFrame(CS.raf);const A=csGet();A.npm=+CS.tgt.toFixed(2);A.known=CS.known;A.ses=(A.ses||0)+1;A.best=Math.max(A.best||0,CS.best);csPut(A);
+function csStop(){if(!CS.on)return;CS.on=false;cancelAnimationFrame(CS.raf);const A=csGet();A.npm=+CS.tgt.toFixed(2);A.known=CS.known;A.ses=(A.ses||0)+1;A.best=Math.max(A.best||0,CS.best);const top=A.top||0;A.top=Math.max(top,CS.score);A.pops=CS.tot;A.friends=CS.A.friends||A.friends||[];csPut(A);
  const S=srGet(),keep=SR.stat;SR.stat=CS.stat;srStatIn(S);SR.stat=keep;srPut(S);
- $('#cibig')?.replaceChildren();kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));document.body.classList.remove('smv','csm','pg');fpRestore();fpStaff();songBtn();csMark();
- if(CS.n)coach(`Cascade: ${CS.ok} of ${CS.n} notes right, best streak ${CS.best}. You know ${CS.known.length} notes in the cascade.`)}
-/* the picture: a grand staff the width of the box, the line by the clefs, and the notes as a group each, moved every frame */
-function csLay(){const sv=$('#fpsvg');if(!sv)return;const r=$('.stf.fpst')?.getBoundingClientRect(),bw=Math.max(200,(r?.width||FPW)-16),bh=Math.max(120,(r?.height||300)-16),sc=Math.min(1.5,bh/(bh>=300?340:230));
- CS.W=Math.round(bw/sc);CS.H=Math.round(bh/sc);CS.cx=Math.round(CS.W/2);CS.Y=CS.H-72;
- sv.innerHTML=`<rect class="csl" x="${CS.cx-84}" y="${CS.Y-68}" width="168" height="136" rx="18"/><g id="csn"></g>`;sv.setAttribute('viewBox',`0 0 ${CS.W} ${CS.H}`);sv.setAttribute('preserveAspectRatio','xMidYMid meet');
- CS.notes.forEach(n=>n.el=null)}
-/* one card: its own clef (treble from Middle C up, bass below), five lines and the note, nothing else on it */
-function csSVG(n){const m=n.m,tr=m>=60,off=dia(m)-(tr?30:18),y=24-off*6,up=y>0;let t=`<rect class="cc" x="-70" y="-58" width="140" height="116" rx="14"/>`;
- for(let i=0;i<5;i++)t+=`<line class="sl" x1="-62" x2="62" y1="${24-i*12}" y2="${24-i*12}"/>`;
- t+=tr?`<text class="clef" x="-60" y="34" font-size="56">𝄞</text>`:`<text class="clef" x="-60" y="19" font-size="44">𝄢</text>`;
- for(let e=-2;e>=off;e-=2)t+=`<line class="lg" x1="5" x2="35" y1="${24-e*6}" y2="${24-e*6}"/>`;for(let e=10;e<=off;e+=2)t+=`<line class="lg" x1="5" x2="35" y1="${24-e*6}" y2="${24-e*6}"/>`;
- t+=`<ellipse class="rwr" cx="20" cy="${y}" rx="15" ry="11.5" transform="rotate(-20 20 ${y})"/><ellipse class="nh" cx="20" cy="${y}" rx="9.2" ry="6.8" transform="rotate(-20 20 ${y})"/>`;
- return t+`<line class="stm" x1="${up?28.6:11.4}" x2="${up?28.6:11.4}" y1="${y}" y2="${up?y-36:y+36}"/>`}
+ $('#cibig')?.replaceChildren();$('#cspond')?.remove();$('#csend')?.remove();kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));document.body.classList.remove('smv','csm','pg');fpRestore();fpStaff();songBtn();csMark();
+ if(CS.n)coach(`Cascade: ★ ${CS.score}${CS.score>top&&top?', your best ever!':'.'} ${CS.ok} of ${CS.n} notes right, best streak ${CS.best}. You know ${CS.known.length} notes in the cascade.`,CS.score>top&&top?'yay':undefined)}
+/* ---- 15.0 Bubble pond (Yan 12/25: "for cascade mode you can hit the key at any time it doesn't have to be when the note hits
+   the bottom. this design that you have currently is really dumb and boring, i need you to do better"). The pond is the
+   stage: notes sink as bubbles, each with its own small clean staff and one note, from different places across the water (so
+   where a bubble falls says nothing about its key). Play any note you can read, as soon as you read it: the axolotl swims
+   under it and blows it to bits. Reading early scores more (10 to 30 points, x2 from 10 in a row, x3 from 20, x4 from 30); a
+   bubble that reaches the sand drifts off and comes back later. The quiet lead-in lasts 2.4 s.A wrong key counts once against the lowest bubble, which
+   shakes; after two its key glows. When the water is empty the next bubble comes at once, so a quick reader never waits.
+   The pond comes alive with a run of right notes (fireflies, lilies flowering, fish, brighter water, sparkles); a miss dims
+   it a step, never back to dark. Now and then a golden bubble (3x points), and a new friend moves into that player's pond
+   for good after 20 bubbles, then every 50 more (counted across sessions). The pace rules are 14.0's (csRes): bubbles come every 60/npm s at most and take 170/npm s (3.4 to
+   9 s) to sink. ---- */
+const CS_ROUND=30,CS_R=70,CS_LIFE=[5,12,20,30,45],CS_FRIENDS=[['🐌','A snail'],['🐟','A fish'],['🐸','A frog'],['🐢','A turtle'],['🦀','A crab'],['🦆','A duck'],['🐠','A rainbow fish'],['🦋','A butterfly'],['🐙','An octopus'],['🐳','A little whale'],['🦦','An otter'],['🐬','A dolphin']];
+const csFall=()=>Math.max(3.4,Math.min(9,170/CS.npm)),csMul=()=>1+Math.min(3,Math.floor(CS.streak/10)),svgN=t=>document.createElementNS('http://www.w3.org/2000/svg',t);
+/* the pond: water, lily pads, sand and weeds, fireflies and fish that wait for a good run, the friends, the bubbles, the axolotl */
+function csLay(){const box=$('.stf.fpst');if(!box)return;let pd=$('#cspond');if(!pd){pd=document.createElement('div');pd.id='cspond';box.append(pd)}
+ const r=box.getBoundingClientRect(),bw=Math.max(200,r.width),bh=Math.max(140,r.height),sc=Math.min(1.5,Math.max(.6,bh/400)),W=CS.W=Math.round(bw/sc),H=CS.H=Math.round(bh/sc);
+ const sh=H<360,axS=CS.axS=sh?66:104;CS.floor=H-axS-(sh?4:18);CS.y0=CS_R+(sh?18:34);CS.ax=CS.ax==null||CS.ax>W?W/2:CS.ax;CS.axT=CS.axT==null||CS.axT>W?W/2:CS.axT;const A=CS.A||{},rn=i=>((Math.sin(i*91.7+W*.013)+1)/2);
+ let lil='';for(let i=0,n=Math.max(3,Math.round(W/170));i<n;i++){const x=(i+.5)*W/n+(rn(i)-.5)*40,rx=34+rn(i+7)*14;const ry=rx*.34,P=a=>`${(rx*Math.cos(a)).toFixed(1)} ${(ry*Math.sin(a)).toFixed(1)}`;lil+=`<g transform="translate(${x.toFixed(0)} ${(6+rn(i+3)*8).toFixed(0)})"><path class="pad" d="M0 0L${P(-.32)}A${rx} ${ry.toFixed(1)} 0 1 0 ${P(.32)}Z" transform="rotate(${(rn(i+5)*20-10).toFixed(0)})"/>${i%2?'':`<g class="lf"><circle r="9" fill="#ff8ae6"/><circle r="4" fill="#ffe14d"/></g>`}</g>`}
+ let weeds='';for(let i=0,n=Math.round(W/60);i<n;i++){const x=(i+rn(i+11))*W/n,h=30+rn(i+2)*40;weeds+=`<path class="weed" style="animation-delay:-${(rn(i)*4).toFixed(1)}s" d="M${x.toFixed(0)} ${H}q${(rn(i+4)*16-8).toFixed(0)} -${(h/2).toFixed(0)} 0 -${h.toFixed(0)}"/>`}
+ let ff='';for(let i=0;i<9;i++)ff+=`<circle class="ff" r="2.6" cx="${(rn(i+20)*W).toFixed(0)}" cy="${(40+rn(i+30)*(H-200)).toFixed(0)}" style="animation-delay:-${(rn(i+9)*6).toFixed(1)}s"/>`;
+ const fish=(y,d,c)=>`<g class="fish" style="animation-duration:${d}s;--fw:${W+120}px"><g transform="translate(-60 ${y})"><ellipse rx="16" ry="8" fill="${c}"/><path d="M-14 0l-12 -8v16z" fill="${c}"/><circle cx="8" cy="-2" r="2" fill="#0b071f"/></g></g>`;
+ const fr=(A.friends||[]).map((f,i)=>{const F=CS_FRIENDS[f];if(!F)return'';const x=30+((i*137)%Math.max(60,W-60)),y=H-10-(i%3)*14;return `<text class="frd${i%2?' sw':''}" x="${x}" y="${y}" style="animation-delay:-${i*1.3}s">${F[0]}</text>`}).join('');
+ const ax=lotl({morph:P?.morph,stage:Math.max(1,stageOf(P?.xp||0)),acc:P?.acc,tight:1}).replace(/^<svg /,`<svg x="${-axS/2}" y="${-axS*.92}" width="${axS}" height="${axS}" style="width:${axS}px;height:${axS}px;overflow:visible" `);
+ pd.innerHTML=`<svg id="cssv" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>
+  <radialGradient id="csbub" cx="38%" cy="32%" r="68%"><stop offset="0" stop-color="#f2fdff" stop-opacity=".5"/><stop offset=".5" stop-color="#8ef0ff" stop-opacity=".1"/><stop offset="1" stop-color="#8ef0ff" stop-opacity=".42"/></radialGradient>
+  <radialGradient id="csgold" cx="38%" cy="32%" r="68%"><stop offset="0" stop-color="#fff6c8" stop-opacity=".7"/><stop offset=".55" stop-color="#ffd23c" stop-opacity=".18"/><stop offset="1" stop-color="#ffb400" stop-opacity=".6"/></radialGradient></defs>
+  <g id="csdeco">${ff}${fish(H*.35,11,'#ffb347')}${fish(H*.55,15,'#ff6fae')}<path class="sand" d="M0 ${H-26}Q${W*.25} ${H-40} ${W*.5} ${H-28}T${W} ${H-30}V${H}H0Z"/>${weeds}<g id="cslily">${lil}</g></g>
+  <g id="csfr">${fr}</g><g id="csn"></g><g id="csfx"></g><g id="csaxo"><g class="axb">${ax}</g></g></svg>
+  <div id="cshud"><span><b id="csscore">★ ${CS.score||0}</b> <i id="csstreak"></i></span><span id="cstop"></span></div><div id="csban"></div>`;
+ CS.notes.forEach(n=>n.el=null);csLife(0);csHud()}
+/* a bubble: the water glass, a dark disc so the staff reads clearly, five lines, the clef and the note, nothing else */
+function csSVG(n){const m=n.m,tr=m>=60,off=dia(m)-(tr?30:18),G=12.5,B=2*G,y=B-off*G/2,up=y>0,x=17,R=CS_R,L=e=>`<line class="lg" x1="${x-15}" x2="${x+15}" y1="${B-e*G/2}" y2="${B-e*G/2}"/>`;
+ let t=`<circle class="bw" r="${R}" fill="url(#${n.gold?'csgold':'csbub'})"/><circle class="bd" r="${R-7}"/>`;
+ for(let i=0;i<5;i++){const ly=B-i*G,hw=Math.sqrt((R-11)**2-ly*ly);t+=`<line class="sl" x1="${(-hw).toFixed(1)}" x2="${hw.toFixed(1)}" y1="${ly}" y2="${ly}"/>`}
+ t+=tr?`<text class="clef" x="-52" y="${B+10.4}" font-size="58">𝄞</text>`:`<text class="clef" x="-51" y="${B-5.1}" font-size="46">𝄢</text>`;
+ for(let e=-2;e>=off;e-=2)t+=L(e);for(let e=10;e<=off;e+=2)t+=L(e);
+ t+=`<ellipse class="rwr" cx="${x}" cy="${y}" rx="15" ry="12" transform="rotate(-20 ${x} ${y})"/><ellipse class="nh" cx="${x}" cy="${y}" rx="9.8" ry="7.1" transform="rotate(-20 ${x} ${y})"/><line class="stm" x1="${up?x+9:x-9}" x2="${up?x+9:x-9}" y1="${y}" y2="${up?y-37:y+37}"/>`;
+ return t+`<path class="hl" d="M${-.62*R} ${-.66*R}A${.85*R} ${.85*R} 0 0 1 ${.07*R} ${-.9*R}"/>`}
 /* the next note: a missed one coming back, a new one, or one of the known notes, weak and new ones more often, mostly near the last */
 function csPick(){if(CS.force!=null){const m=CS.force;CS.force=null;return m}if(CS.again.length&&CS.again[0].at<=CS.nid){CS.re=1;return CS.again.shift().m}
  const k=[...CS.known].sort((a,b)=>a-b),wk=srWeak(k),q=CS.notes.at(-1)?.m,p2=CS.notes.slice(-2).map(n=>n.m),near=m=>q==null?1:[.5,1,.8,.5,.3,.2][Math.min(5,Math.abs(k.indexOf(m)-k.indexOf(q)))];
  let kk=k.filter(m=>!(p2.length==2&&p2[0]===m&&p2[1]===m));if(!kk.length)kk=k;const ws=kk.map(m=>[m,(CS.hold>0&&m===CS.newM?3:1)*(1+2*(wk[m]||0))*near(m)]);let s=ws.reduce((a,x)=>a+x[1],0)*Math.random();for(const [m,w] of ws)if((s-=w)<=0)return m;return ws.at(-1)[0]}
-function csAdd(){CS.re=0;const m=csPick(),n={id:CS.nid++,m,p:CS.notes.length?CS.notes.at(-1).p+CS_G:CS_G*CS.npm/60*4.5,st:'live',bad:0,intro:false,re:CS.re};if(m===CS.newM&&CS.newSeen<3){CS.newSeen++;n.intro=true}CS.notes.push(n)}
-function csLoop(now){if(!CS.on)return;now=performance.now();const dt=dlg()?0:Math.min(.1,(now-CS.last)/1000);CS.last=now;
- CS.npm+=(CS.tgt-CS.npm)*(1-Math.exp(-dt*CS.npm/60/4));const pps=CS_G*CS.npm/60,gap=60/CS.npm,late=Math.max(.3,.35*gap)*pps;CS.s+=pps*dt;
- for(const n of CS.notes)if(n.st=='live'&&n.p-CS.s<-late){n.st='miss';csRes(n,false);CS.again.push({m:n.m,at:CS.nid})}
- while(!CS.notes.length||CS.notes.at(-1).p-CS.s<CS.Y+60+CS_G)csAdd();
- while(CS.notes.length&&CS.notes[0].p-CS.s<-(CS.H-CS.Y)-60){CS.notes[0].el?.remove();CS.notes.shift()}
- csPaint(pps,gap);CS.raf=requestAnimationFrame(csLoop)}
-function csPaint(pps,gap){const g=$('#csn');if(!g)return csLay();const t=CS.notes.find(n=>n.st=='live');
- for(const n of CS.notes){if(!n.el){n.el=document.createElementNS('http://www.w3.org/2000/svg','g');n.el.innerHTML=csSVG(n);g.append(n.el)}
-  n.el.setAttribute('class',`it cs${n.st=='ok'?' ok':n.st=='miss'?' miss':''}${n.bad?' bad':''}${n===t?' cu':''}`);n.el.setAttribute('transform',`translate(${CS.cx} ${(CS.Y-(n.p-CS.s)).toFixed(1)})`)}
- if(t&&(t.intro||t.bad>=2)&&(t.p-CS.s)/pps<=gap*1.05&&!keyEl(t.m)?.classList.contains('next'))keyOn(t.m,'next');
- const e=$('#cibig')||(()=>{const d=document.createElement('div');d.id='cibig';d.className='cnt';document.body.append(d);return d})(),rd=!CS.n&&t&&(t.p-CS.s)/pps>gap*1.2;
- if(rd){const r=$('.stf.fpst')?.getBoundingClientRect();if(r){e.style.left=r.left+r.width/2+'px';e.style.top=r.top+r.height/2+'px'}if(e.textContent!='Get ready…'){e.textContent='Get ready…';e.classList.add('sm')}}else if(e.textContent=='Get ready…')e.textContent=''}
-function csHit(m){if(!CS.on||m==null)return;const t=CS.notes.find(n=>n.st=='live');if(!t)return;const pps=CS_G*CS.npm/60,gap=60/CS.npm,tau=(t.p-CS.s)/pps;if(tau>gap*1.05)return;
- if(m===t.m){t.st='ok';kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));if(!t.bad){const s=CS.stat[m]=CS.stat[m]||{n:0,b:0,k:0,t:0};s.k++;s.t+=Math.max(0,gap*1.05-tau);csRes(t,true)}return}
- t.bad++;if(t.bad==1){csRes(t,false);CS.again.push({m:t.m,at:CS.nid})}coach(pc(m)==pc(t.m)?octMsg(m,t.m):R(['Not that one: read the note at the line.','Nearly! Look at the note again.']))}
+/* a new bubble at the top, away from the last two so they never sit in a column */
+function csAdd(){CS.re=0;const m=csPick(),lo=CS_R+8,hi=Math.max(lo+1,CS.W-CS_R-8),near=CS.notes.filter(n=>n.st=='live').slice(-2).map(n=>n.x);let x=lo+Math.random()*(hi-lo);
+ for(let i=0;i<12&&near.some(q=>Math.abs(q-x)<CS_R*1.7);i++)x=lo+Math.random()*(hi-lo);
+ CS.sp++;const n={id:CS.nid++,m,x,y:CS.y0,st:'live',bad:0,intro:false,re:CS.re,gold:CS.n>=10&&Math.random()<.05,born:CS.t,ph:Math.random()*6.3,tm:0,sh:0};if(m===CS.newM&&CS.newSeen<3){CS.newSeen++;n.intro=true}CS.notes.push(n);CS.lastAdd=CS.t;return n}
+function csLoop(){if(!CS.on)return;const now=performance.now(),dt=dlg()?0:Math.min(.1,(now-CS.last)/1000);CS.last=now;CS.t+=dt;
+ CS.npm+=(CS.tgt-CS.npm)*(1-Math.exp(-dt*CS.npm/60/4));const v=(CS.floor-CS.y0)/csFall(),gap=60/CS.npm,live=CS.notes.filter(n=>n.st=='live');
+ if(!CS.end&&CS.sp<CS_ROUND&&CS.t>=CS.lead&&live.length<5&&(CS.t-CS.lastAdd>=gap||(!live.length&&CS.t-CS.lastAdd>=.3)))csAdd();
+ for(const n of CS.notes){if(n.st=='live'){n.y+=v*dt;if(n.sh>0)n.sh=Math.max(0,n.sh-dt);if(n.y>=CS.floor){n.st='miss';n.tm=0;csRes(n,false);CS.again.push({m:n.m,at:CS.nid});csLife(-3);csHud();if(!calmFX())sweep(520,260,0,.25,.05,'sine');kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'))}}else n.tm+=dt}
+ for(let i=CS.notes.length-1;i>=0;i--){const n=CS.notes[i];if(n.st=='pop'&&n.tm>.4||n.st=='miss'&&n.tm>1.3){n.el?.remove();CS.notes.splice(i,1)}}
+ for(let i=CS.fx.length-1;i>=0;i--){const f=CS.fx[i];f.l-=dt;if(f.l<=0){f.el.remove();CS.fx.splice(i,1);continue}f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=(f.g||0)*dt;f.el.setAttribute('transform',`translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})`);f.el.setAttribute('opacity',Math.min(1,f.l/(f.l0*.6)).toFixed(2))}
+ if(!CS.said&&CS.t>=CS.lead){CS.said=1;coach('Pop a bubble: play its note as soon as you read it!')}CS.ax+=(CS.axT-CS.ax)*(1-Math.exp(-dt*7));if(CS.hop>0)CS.hop=Math.max(0,CS.hop-dt);
+ if(!CS.end&&CS.sp>=CS_ROUND&&!CS.notes.some(n=>n.st=='live')&&CS.t-CS.lastAdd>1)csEnd();csPaint();CS.raf=requestAnimationFrame(csLoop)}
+function csPaint(){const g=$('#csn');if(!g)return csLay();const calm=calmFX();
+ for(const n of CS.notes){if(!n.el){n.el=svgN('g');n.el.innerHTML=csSVG(n);g.append(n.el)}
+  const ag=CS.t-n.born;let x=n.x+(calm?0:Math.sin(CS.t*1.3+n.ph)*7),y=n.y,s=calm||ag>=.25?1:.3+.7*Math.sin(ag/.25*Math.PI/2),o=1;if(n.sh>0)x+=Math.sin(n.sh*60)*6*n.sh/.4;
+  if(n.st=='pop'){s=1+n.tm*1.2;o=Math.max(0,1-n.tm/.4)}else if(n.st=='miss'){x+=n.tm*46*(n.x<CS.W/2?-1:1);y-=n.tm*18;o=Math.max(0,1-n.tm/1.3)}
+  n.el.setAttribute('class',`csbb${n.gold?' gold':''}${n.st!='live'?' '+n.st:''}${n.bad?' bad':''}`);n.el.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`);n.el.setAttribute('opacity',o.toFixed(2))}
+ for(const n of CS.notes)if(n.st=='live'&&(n.intro||n.bad>=2)&&CS.t-n.born>.12&&!keyEl(n.m)?.classList.contains('next'))keyOn(n.m,'next');
+ const a=$('#csaxo');if(a)a.setAttribute('transform',`translate(${CS.ax.toFixed(1)} ${(CS.H-6-(CS.hop>0?Math.sin(Math.PI*CS.hop/.35)*16:0)).toFixed(1)})`);
+ const e=$('#cibig')||(()=>{const d=document.createElement('div');d.id='cibig';d.className='cnt';document.body.append(d);return d})();
+ if(CS.t<CS.lead){const r=$('.stf.fpst')?.getBoundingClientRect();if(r){e.style.left=r.left+r.width/2+'px';e.style.top=r.top+r.height*.42+'px'}if(e.textContent!='Get ready…'){e.textContent='Get ready…';e.classList.add('sm')}}else if(e.textContent=='Get ready…')e.textContent=''}
+/* a little effect: dots or a word that fly and fade */
+function csFx(x,y,vx,vy,l,html,cls,g){if(CS.fx.length>70)return;const el=svgN('g');el.setAttribute('class',cls||'csp');el.innerHTML=html;$('#csfx')?.append(el);CS.fx.push({el,x,y,vx,vy,l,l0:l,g})}
+/* the pond's life: up with each bubble, down a little with a miss; five steps of fireflies, lilies, fish, light and sparkle */
+function csLife(d){CS.life=Math.max(0,Math.min(60,(CS.life||0)+d));const lv=CS_LIFE.filter(t=>CS.life>=t).length,pd=$('#cspond');if(pd&&pd.dataset.lv!=lv){pd.dataset.lv=lv;pd.className='l'+lv}}
+function csHud(){const s=$('#csscore'),k=$('#csstreak'),b=$('#cstop');CS.rb=Math.max(CS.rb||0,CS.streak);if(s)s.textContent='★ '+(CS.score||0);if(b)b.textContent=`${Math.min(CS.sp,CS_ROUND)}/${CS_ROUND}${CS.A?.top?' · Best ★ '+CS.A.top:''}`;if(k)k.textContent=CS.streak>=3?`${CS.streak} in a row${csMul()>1?' · ×'+csMul():''}`:''}
+function csEnd(){CS.end=true;CS.endAt=CS.t;const A=csGet(),top=A.top||0,rn=CS.n-CS.r0n,rk=CS.ok-CS.r0ok,pct=rn?rk/rn:0,st=pct>=.9?3:pct>=.75?2:1,nb=CS.score>top&&top>0;
+ Object.assign(A,{npm:+CS.tgt.toFixed(2),known:CS.known,best:Math.max(A.best||0,CS.best),top:Math.max(top,CS.score),pops:CS.tot,friends:CS.A.friends||A.friends||[]});csPut(A);CS.A.top=A.top;
+ const fl=(CS.A.friends||[]).length,left=fl<CS_FRIENDS.length?Math.max(1,20+50*fl-CS.tot):0,d=document.createElement('div');d.id='csend';
+ d.innerHTML=`<b>Round done!</b><div class="cse-s">★ ${CS.score}</div>${nb?'<div class="cse-nb">New best!</div>':''}<div class="cse-st">${'⭐'.repeat(st)}${'<span>⭐</span>'.repeat(3-st)}</div><p>${rk} of ${rn} read right · best streak ${CS.rb||0}</p>${left?`<p class="cse-f">${left} more bubble${left>1?'s':''} until a new pond friend</p>`:''}<div class="cse-b"><button class="btn" data-a="again">Play again</button><button class="btn alt" data-a="done">Done</button></div><small>or play any key</small>`;
+ $('.stf.fpst')?.append(d);d.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a=='again')csAgain();else if(a=='done')songsBtn()};
+ [0,4,7,12,16].forEach((x,i)=>bell(72+x,i*.08,.08,.9));csMark()}
+function csAgain(){$('#csend')?.remove();Object.assign(CS,{said:1,end:false,score:0,sp:0,r0n:CS.n,r0ok:CS.ok,rb:0,streak:0,lead:CS.t+1.6});csLay()}
+function csBan(t){const b=$('#csban');if(!b)return;b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+/* a key: the lowest bubble with that note bursts, from anywhere in the water */
+function csHit(m){if(!CS.on||m==null)return;if(CS.end){if(CS.t-CS.endAt>1.5)csAgain();return}if(CS.t<CS.lead)return;const live=CS.notes.filter(n=>n.st=='live'&&CS.t-n.born>.12).sort((a,b)=>b.y-a.y);if(!live.length)return;const hit=live.find(n=>n.m===m),calm=calmFX();
+ if(hit){hit.st='pop';hit.tm=0;kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));const fr=Math.max(0,Math.min(1,(hit.y-CS.y0)/(CS.floor-CS.y0)));
+  if(!hit.bad){const s=CS.stat[m]=CS.stat[m]||{n:0,b:0,k:0,t:0};s.k++;s.t+=Math.min(9,CS.t-hit.born);csRes(hit,true);const pts=Math.round((10+20*(1-fr))*(hit.gold?3:1)*csMul());CS.score+=pts;CS.tot=(CS.tot||0)+1;csLife(1);
+   csFx(hit.x,hit.y-10,0,-60,.9,`<text class="csw">+${pts}</text>`,'csp');if(hit.gold){csBan('Golden bubble! ×3');[0,4,7,12].forEach((d,i)=>bell(84+d,i*.06,.08,.7))}
+   if(CS.streak&&CS.streak%10==0){csBan(R([`${CS.streak} in a row!`,`${CS.streak} in a row! The pond is glowing!`,`Wow, ${CS.streak} in a row!`]));[0,2,4,7,9,12].forEach((d,i)=>bell(79+d,.05+i*.06,.07,.8))}
+   const A=CS.A,fl=A.friends||[];if(CS.tot>=20+50*fl.length){const nx=CS_FRIENDS.findIndex((f,i)=>!fl.includes(i));if(nx>=0){A.friends=[...fl,nx];csPut({...csGet(),friends:A.friends,pops:CS.tot});setTimeout(()=>{if(CS.on){csBan(`${CS_FRIENDS[nx][1]} moved into your pond! ${CS_FRIENDS[nx][0]}`);csLay();[0,4,7,11,12].forEach((d,i)=>bell(72+d,i*.09,.08,.9))}},hit.gold||CS.streak%10==0?1600:0)}}}
+  CS.axT=Math.max(60,Math.min(CS.W-60,hit.x));CS.hop=.35;bell(m+24,.02,.06,.35);
+  if(!calm){const ay=CS.H-CS.axS*.7;for(let i=1;i<=5;i++){const q=i/6;csFx(CS.axT+(hit.x-CS.axT)*q,ay+(hit.y-ay)*q,0,-20,.18+i*.05,`<circle r="${2+i*.5}"/>`,'csz')}
+   for(let i=0;i<10;i++){const a=i/10*6.28+Math.random()*.4,sp=90+Math.random()*90;csFx(hit.x+Math.cos(a)*CS_R*.6,hit.y+Math.sin(a)*CS_R*.6,Math.cos(a)*sp,Math.sin(a)*sp,.5+Math.random()*.3,`<circle r="${2+Math.random()*3}"/>`,hit.gold?'csg':'csd',120)}}
+  csHud();return}
+ const t=live[0];t.bad++;t.sh=.4;if(t.bad==1){csRes(t,false);CS.again.push({m:t.m,at:CS.nid});csLife(-2)}csHud();if(!calm)sweep(300,150,0,.16,.05,'triangle');
+ const o=live.find(n=>pc(n.m)==pc(m));coach(o?octMsg(m,o.m):R(['Not that one: read a bubble and try again.','Nearly! Look at the notes again.']))}
 /* every note decides: speed up a little after a run of right ones, ease off sooner after wrong ones, or bring in a new note */
 function csRes(n,ok){CS.n++;const s=CS.stat[n.m]=CS.stat[n.m]||{n:0,b:0,k:0,t:0};s.n++;if(!ok)s.b++;CS.hist.push(ok?1:0);if(CS.hist.length>24)CS.hist.shift();
  if(CS.hold>0)CS.hold--;if(CS.cool>0)CS.cool--;CS.since++;
@@ -2117,8 +2208,8 @@ function csRes(n,ok){CS.n++;const s=CS.stat[n.m]=CS.stat[n.m]||{n:0,b:0,k:0,t:0}
  if(ok&&CS.hold==0&&CS.cool==0&&csReady())csLearn();csMark()}
 /* ready for a new note: 12 notes for each note known, up to CS_GAP (40), since the last new one, and 9 in 10 of the last ones right */
 function csReady(){const need=Math.min(CS_GAP,12*CS.known.length),w=Math.min(24,need);return CS.since>=need&&CS.hist.length>=w&&CS.hist.slice(-w).reduce((a,b)=>a+b,0)>=Math.ceil(w*.9)}
-function csLearn(){const nx=CS_ORDER.find(m=>!CS.known.includes(m));if(nx==null)return;CS.known.push(nx);Object.assign(CS,{newM:nx,newSeen:0,hold:16,since:0,force:nx,run:0});coach(`A new note: ${srNm(nx)}. Its key lights up the first few times.`,'yay')}
-function csMark(){const p=$('#fwp');if(p&&CS.on)p.textContent=`Cascade · ${CS.known.length} note${CS.known.length>1?"s":""} · ${CS.ok} of ${CS.n} right · streak ${CS.streak}`;else if(p&&!CS.on&&p.textContent.startsWith('Cascade'))p.textContent=''}
+function csLearn(){const nx=CS_ORDER.find(m=>!CS.known.includes(m));if(nx==null)return;CS.known.push(nx);Object.assign(CS,{newM:nx,newSeen:0,hold:16,since:0,force:nx,run:0});coach(`A new note: ${srNm(nx)}. Its key lights up the first few times.`,'yay');csBan(`New note: ${SH[pc(nx)]}!`);[0,7,12].forEach((d,i)=>bell(nx+12+d,i*.1,.07,.8))}
+function csMark(){const p=$('#fwp');if(p&&CS.on)p.textContent=`Cascade · ★ ${CS.score} · ${CS.known.length} note${CS.known.length>1?"s":""} · ${CS.ok} of ${CS.n} right · streak ${CS.streak}`;else if(p&&!CS.on&&p.textContent.startsWith('Cascade'))p.textContent=''}
 /* patterns, phrases and timed lessons run on the Learn engine */
 function srPart(){const L=SR.L,o=srGen(L),h=srHelp(L),timed=['tap','time','ahead'].includes(L.kind);SR.st='play';SR.o=o;
  nlStart(o,{sr:{done:r=>srPartDone(r)},nolit:h>=2||L.kind=='tap',names:L.kind=='tap'?'none':h==0?'all':h==1?'land':'none',tempo:timed,any:L.kind=='tap',ahead:L.kind=='ahead',
