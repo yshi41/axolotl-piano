@@ -108,6 +108,22 @@ try {
   check('Learn waits for the left hand too: the right-hand key alone does not move on, all the keys do', first.lh.length > 0 && mid === first.i && after === first.i + 1, JSON.stringify({ first, mid, after }));
   await ev(() => __t.modeStop());
 
+  /* ---- fingering (20.5, Yan 12/26: "the left hand is being annotated as if it was being played with the right hand"):
+     going up the keys in one hand position the right hand counts 1 2 3 4 5 and the left hand 5 4 3 2 1 ---- */
+  const fg = await ev(() => { const W = [0, -1, 1, -1, 2, 3, -1, 4, -1, 5, -1, 6], dd = m => W[m % 12] < 0 ? null : Math.floor(m / 12) * 7 + W[m % 12], bad = [], chords = [];
+    for (const o of __t.TUNES.filter(o => o.hands)) for (const P_ of [__t.pgPrep({ ...o, pg: null }), __t.pgPrep({ ...__t.h2st ? { ...o, st: __t.h2st(o, { hand: 'l' }) } : o, pg: null })]) {
+      /* each step between two single notes of one hand is counted as following the right hand's numbers (key and finger go up
+         together) or the left hand's (one goes up as the other goes down); a hand moving to a new position can match either by
+         chance, so a hand is wrong only when the other hand's numbers are the more common */
+      const look = (get, fx, up) => { let p = null, rc = 0, lc = 0; P_.its.forEach(i => { const ms = get(i); if (ms.length > 1) { const f = ms.map(m => i[fx][m]); if (!f.every((x, q) => !q || (up ? x > f[q - 1] : x < f[q - 1]))) chords.push(o.id + ':' + ms.join('+') + '=' + f.join('+')); p = null; return } if (ms.length !== 1) return; const m = ms[0], f = i[fx][m];
+        if (p && dd(m) != null && dd(p.m) != null && m !== p.m) { if (dd(m) - f === dd(p.m) - p.f) rc++; if (dd(m) + f === dd(p.m) + p.f) lc++ } p = { m, f } });
+        if (up ? lc > rc : rc > lc) bad.push(o.id + (up ? ' right' : ' left') + ' ' + rc + '/' + lc) };
+      look(i => i.ms, 'f', true); look(i => i.lh, 'fl', false) }
+    const S = __t.pgPrep({ id: 'srcard', k: 'sr', t: '', bpm: 60, beats: 4, st: [53, 55, 57, 59, 60, 62, 64, 65, 67].map(m => ({ ms: [m], d: 1, lh: [] })) });
+    return { bad: bad.slice(0, 8), nb: bad.length, chords: chords.slice(0, 8), nc: chords.length, sr: S.its.map(i => i.f[i.ms[0]] ?? -i.fl[i.ms[0]]).join() } });
+  check('fingering: in every song, both hands and the left hand alone, the left hand counts down going up the keys and the right hand up; chords the same way', !fg.nb && !fg.nc, JSON.stringify(fg));
+  check('fingering: in the sight-reading course a note under Middle C is the left hand\'s (Middle C position F G A B = 5 4 3 2, then C D E F G = 1 2 3 4 5)', fg.sr === '-5,-4,-3,-2,1,2,3,4,5', fg.sr);
+
   /* ---- playing: each hand's notes last their own length ---- */
   const pl = await ev(() => { const o = __t.TUNES.find(o => o.id === 'ode3'), e = __t.tuneEv(o), b = 60000 / o.bpm, d = e.find(x => x[1] === 'd' && x[2] === 64), u = e.find(x => x[1] === 'u' && x[2] === 64 && x[0] > d[0]); return (u[0] - d[0]) / b });
   check('a right-hand quarter note sounds for most of a beat while the left hand plays eighths under it', pl > .8 && pl < 1, String(pl));

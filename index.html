@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='20.4';</script>
-<script>window.PP_BUILD='2026-12-26 15:26';</script>
+window.PP_VERSION='20.5';</script>
+<script>window.PP_BUILD='2026-12-26 16:10';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1962,17 +1962,26 @@ function recPlay(s){pbPlay(s.ev,s.n);PB.end=()=>{const a=recList(),n=a[a.findInd
 const LAND=new Set([60,67,53]),PGX=92;
 const PG={o:null,cur:-1,tl:null,line:-1,names:'all',hint:false,lt:0};
 const ny=m=>{const top=m>=60;return (top?108:196)-(dia(m)-(top?30:18))*6};
-/* five-finger positions: the right hand's thumb on the lowest note of each run of notes that fits under the hand; the left
-   hand's little finger on the lowest; chords 1 3 5 (left hand 5 3 1) */
-function fingers(its){const run=(list,get,set)=>{let i=0;while(i<list.length){let lo=dia(get(list[i])),hi=lo,j=i;
+/* five-finger positions: the right hand's thumb on the lowest note of each run of notes that fits under the hand, the left
+   hand's little finger on the lowest (so going up the keys the right hand counts 1 2 3 4 5 and the left hand 5 4 3 2 1).
+   A chord that fits under the hand is fingered by its keys (C E G: right hand 1 3 5, left hand 5 3 1; C E: right 1 3); a
+   wider one 1 5, 1 3 5, 1 2 3 5 (left hand 5 1, 5 3 1, 5 3 2 1). In the sight-reading course (k 'sr') there is one line of
+   notes for both hands, and a note under Middle C is the left hand's (20.5, Yan 12/26: "the left hand is being annotated
+   as if it was being played with the right hand"). */
+function fingers(its,sr){const run=(list,get,set)=>{let i=0;while(i<list.length){let lo=dia(get(list[i])),hi=lo,j=i;
   while(j+1<list.length){const d=dia(get(list[j+1]));if(Math.max(hi,d)-Math.min(lo,d)>4)break;lo=Math.min(lo,d);hi=Math.max(hi,d);j++}for(let k=i;k<=j;k++)set(list[k],lo,hi);i=j+1}};
- run(its.filter(i=>i.ms.length),i=>i.ms.at(-1),(i,lo)=>{i.f={};if(i.ms.length>1){const F=i.ms.length==2?[1,5]:i.ms.length==3?[1,3,5]:[1,2,3,5];i.ms.forEach((m,q)=>i.f[m]=F[q]??5)}else i.f[i.ms[0]]=Math.min(5,dia(i.ms[0])-lo+1)});
- run(its.filter(i=>i.lh.length==1),i=>i.lh[0],(i,lo,hi)=>{i.fl={[i.lh[0]]:Math.min(5,hi-dia(i.lh[0])+1)}});
- its.filter(i=>i.lh.length>1).forEach(i=>{const F=i.lh.length==2?[5,1]:[5,3,1];i.fl={};i.lh.forEach((m,q)=>i.fl[m]=F[q]??1)})}
+ const RH=i=>sr?i.ms.filter(m=>m>=60):i.ms,LH=i=>[...i.lh,...(sr?i.ms.filter(m=>m<60):[])].sort((a,b)=>a-b);
+ const chord=(ms,left)=>{const d=ms.map(dia),lo=Math.min(...d),hi=Math.max(...d),n=ms.length,o={};
+  if(hi-lo<=4)ms.forEach((m,q)=>o[m]=left?1+hi-d[q]:1+d[q]-lo);
+  else{const A=left?(n==2?[5,1]:n==3?[5,3,1]:[5,3,2,1]):(n==2?[1,5]:n==3?[1,3,5]:[1,2,3,5]);ms.forEach((m,q)=>o[m]=q==n-1?A.at(-1):A[Math.min(q,A.length-2)])}return o};
+ its.forEach(i=>{i.f={};i.fl={}});
+ run(its.filter(i=>RH(i).length),i=>RH(i).at(-1),(i,lo)=>{const ms=RH(i);if(ms.length>1)i.f=chord(ms,false);else i.f[ms[0]]=Math.min(5,dia(ms[0])-lo+1)});
+ run(its.filter(i=>LH(i).length==1),i=>LH(i)[0],(i,lo)=>{const m=LH(i)[0];i.fl={[m]:Math.max(1,5-(dia(m)-lo))}});
+ its.filter(i=>LH(i).length>1).forEach(i=>{i.fl=chord(LH(i),true)})}
 /* page width in staff units: narrower on a phone held upright, so the music is drawn bigger (fewer bars a line) */
 const PGW=()=>document.body.classList.contains('port')?420:FPW;
 function pgPrep(o){if(o.pg&&o.pg.pw===PGW())return o.pg;const B=o.beats||4,up=o.up||0,its=[];let t=0;
- o.st.forEach((x,k)=>{its.push({k,b:t,d:x.d,md:x.md,ld:x.ld,rr:x.rr,lr:x.lr,ms:[...x.ms].sort((a,b)=>a-b),lh:x.lh||[],acc:x.loud,tr:x.tr,dy:x.dy,hp:x.hp,he:x.he});t+=x.d});fingers(its);
+ o.st.forEach((x,k)=>{its.push({k,b:t,d:x.d,md:x.md,ld:x.ld,rr:x.rr,lr:x.lr,ms:[...x.ms].sort((a,b)=>a-b),lh:x.lh||[],acc:x.loud,tr:x.tr,dy:x.dy,hp:x.hp,he:x.he});t+=x.d});fingers(its,o.k=='sr');
  const notes=its.filter(i=>i.ms.length||i.lh.length),minD=Math.min(...notes.map(i=>i.d)),W=PGW()-PGX-16;let bpl=B>=4?2:B>=3?3:4,la=B;
  const fit=()=>W/(bpl*B+la)*minD;while(bpl>1&&fit()<24)bpl--;if(fit()<24)la=Math.max(1,B/2);
  const lines=[];let s=0;while(s<t-1e-6){const e=s==0?up+bpl*B:s+bpl*B;lines.push([s,Math.min(e,t)]);s=e}
@@ -2029,7 +2038,7 @@ function pgSys(P_,a,b,W,la,sp,now){const its=P_.its,ppb=(W-PGX-16)/(b-a+sp),X=bt
     const ho=D>=2;t+=`<ellipse class="nh${ho?' ho':''}${rp?.w=='right'?' gr':''}" style="--h:${hueOf(m)}" cx="${xx}" cy="${y}" rx="11" ry="7.6" transform="rotate(-12 ${xx} ${y})"/>`;
     if([.375,.75,1.5,3].includes(+D.toFixed(4)))t+=`<circle class="dt" cx="${xx+17}" cy="${y-3}" r="2.6"/>`;
     if(pgName(m))t+=`<text class="nl${isB(m)?' sh':''}${ho?' ho':''}" x="${xx}" y="${y+4.2}">${spN(m,P_.key)}</text>`;
-    const f=FP.fing&&(i.ms.includes(m)?i.f?.[m]:i.fl?.[m]);if(f){const fy=i.ms.includes(m)&&m>=60?Math.min(...ys)-(upS?44:18):Math.max(...ys)+(upS?24:44);t+=`<text class="fg" x="${xx}" y="${fy}">${f}</text>`}});
+    const f=FP.fing&&(i.f?.[m]??i.fl?.[m]);if(f){const fy=i.f?.[m]&&m>=60?Math.min(...ys)-(upS?44:18):Math.max(...ys)+(upS?24:44);t+=`<text class="fg" x="${xx}" y="${fy}">${f}</text>`}});
    if(D<4){const sx=upS?x+10:x-10,y1=upS?Math.min(...ys)-34:Math.max(...ys)+34,y2=upS?Math.max(...ys):Math.min(...ys);t+=`<line class="stm" x1="${sx}" x2="${sx}" y1="${y2}" y2="${y1}"/>`;
     const nf=D<.15?3:D<.45?2:D<1?1:0;for(let q=0;q<nf;q++){const fy=y1+(upS?q*8:-q*8);t+=`<path class="fl" d="M${sx} ${fy} c 9 ${upS?6:-6} 11 ${upS?13:-13} 5 ${upS?21:-21}"/>`}}
    top=Math.min(top,...ys,upS?Math.min(...ys)-34:top);bot=Math.max(bot,...ys)}
