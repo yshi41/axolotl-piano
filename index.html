@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='19.1';</script>
-<script>window.PP_BUILD='2026-12-26 14:10';</script>
+window.PP_VERSION='20.0';</script>
+<script>window.PP_BUILD='2026-12-26 14:30';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1516,8 +1516,6 @@ function neTick(t){const cv=NE.cv;if(!cv){NE.raf=0;return}const dt=Math.min(.05,
    Loudness: pp p mp mf f ff on their own, before the note they start at; < before a note starts getting louder and
    > softer, up to the next loudness mark (or one step by the end). A song with no marks is played mf. */
 const TUNE_SRC=[
- {id:'buns',k:'beg',t:'Hot Cross Buns',by:'Traditional',bpm:120,n:'E4 D4 C4_ E4 D4 C4_ C4, C4, C4, C4, D4, D4, D4, D4, E4 D4 C4_'},
- {id:'mary',k:'beg',t:'Mary Had a Little Lamb',by:'Traditional, 1830s',bpm:120,n:'E4 D4 C4 D4 E4 E4 E4_ D4 D4 D4_ E4 G4 G4_ E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4='},
  {id:'row',k:'fun',t:'Row, Row, Row Your Boat',by:'Traditional, 1852',bpm:130,n:'p C4. C4. C4 D4, E4. E4 D4, E4 F4, G4~ C5, C5, C5, G4, G4, G4, E4, E4, E4, C4, C4, C4, G4 F4, E4 D4, C4~'},
  {id:'bridge',k:'fun',t:'London Bridge',by:'Traditional',bpm:140,n:'G4. A4, G4 F4 E4 F4 G4_ D4 E4 F4_ E4 F4 G4_ G4. A4, G4 F4 E4 F4 G4_ D4_ G4_ E4 C4~'},
  {id:'frere',k:'fun',t:'Frère Jacques',by:'French folk song',bpm:120,n:'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4_ E4 F4 G4_ G4, A4, G4, F4, E4 C4 G4, A4, G4, F4, E4 C4 C4 G3 C4_ C4 G3 C4_'},
@@ -1550,9 +1548,6 @@ const TUNE_SRC=[
  {id:'weasel',k:'fun',t:'Pop Goes the Weasel',by:'English nursery song, 1850s',bpm:110,beats:3,ts:'6/8',n:'mf C4 C4, D4 D4, E4, G4, E4, C4. C4 C4, D4 D4, E4. C4. C4 C4, D4 D4, E4, G4, E4, C4. f A4.! D4 F4, E4. C4.'},
  {id:'spider',k:'fun',t:'Itsy Bitsy Spider',by:'Traditional',bpm:100,beats:3,up:.5,ts:'6/8',n:'mp G4, C5 C5, C5 D5, E5. E5. E5 D5, C5 D5, E5. C5. E5. E5 F5, G5. R G5, F5 E5, F5 G5, E5. R. C5. C5 D5, E5. R E5, D5 C5, D5 E5, C5. R G4, C5 C5, C5 D5, E5. E5. E5 D5, C5 D5, E5. C5.'},
  {id:'turkish',k:'classic',t:'Turkish March',by:'Mozart, 1783',bpm:110,n:'p E4; D4; C#4; D4; F4, R, G4; F4; E4; F4; A4, R, < A#4; A4; G#4; A4; f E5;! D5; C#5; D5; E5; D5; C#5; D5; F5_!'},
- {id:'rocky',k:'beg',t:'Rocky Mountain',by:'Appalachian folk song',bpm:100,beats:2,n:'mf F4, F4, F4, A4, F4, F4, F4, A4, F4, F4, A4, C5, C5 R D5, C5, D5, F5, D5, C5, A4, F4, A4, A4, G4, G4, F4 R F4 A4 C5 D5 A4, A4, G4, F4, G4 R F4 A4 C5 D5 A4, A4, G4, G4, F4 R'},
- {id:'lightly',k:'beg',t:'Lightly Row',by:'German folk song',bpm:120,n:'mf G4 E4 E4_ F4 D4 D4_ C4 D4 E4 F4 G4 G4 G4_ G4 E4 E4_ F4 D4 D4_ C4 E4 G4 G4 C4_ R_ D4 D4 D4 D4 D4 E4 F4_ E4 E4 E4 E4 E4 F4 G4_ G4 E4 E4_ F4 D4 D4_ C4 E4 G4 G4 C4='},
- {id:'ducks',k:'beg',t:'All My Little Ducklings',by:'German children\'s song',bpm:120,n:'mf C4, D4, E4, F4, G4 G4 A4, A4, A4, A4, G4_ A4, A4, A4, A4, G4_ F4, F4, F4, F4, E4 E4 D4, D4, D4, D4, C4_'},
  {id:'lune',k:'fun',t:'Au Clair de la Lune',by:'French folk song, 1700s',bpm:110,n:'p C4 C4 C4 D4 E4_ D4_ C4 E4 D4 D4 C4= C4 C4 C4 D4 E4_ D4_ C4 E4 D4 D4 C4= D4 D4 D4 D4 A3_ A3_ D4 C4 B3 A3 G3= C4 C4 C4 D4 E4_ D4_ C4 E4 D4 D4 C4='},
  {id:'hickory',k:'fun',t:'Hickory Dickory Dock',by:'English nursery rhyme',bpm:130,beats:3,ts:'6/8',n:'mf E4, F4, G4, G4, A4, B4, C5_ R, G4, E4, F4, G4, G4, A4, B4, C5_ R, G4, C5 C5, B4 B4, A4 A4, G4. G4, A4, G4, F4, E4, D4, C4~'},
  {id:'farmer',k:'fun',t:'The Farmer in the Dell',by:'Nursery song, 1820s',bpm:130,beats:3,up:.5,ts:'6/8',n:'mf D4, G4 G4, G4 G4, G4. R D4, B4 B4, B4 B4, B4. R D5, D5 E5, D5 B4, G4. R A4, B4 B4, A4 A4, G4. R'},
@@ -1667,6 +1662,85 @@ const ARR2=[
    l:'pp R_ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R; pp R_ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; A#3+C4; A3+C4; G3+A#3+C4; F3; A3; C4; A3; C4; A3; F3; A#3; D4; A#3; D4; A#3; F3; E4; F3+G3+A#3; E4; F3+G3+A#3; E4; F3; A3; C4; A3; C4; A3; F3; A3; C4; A3; C4; A3; E3; A3; C4; A3; D3+D4; F3; G3; E4; G3; E4; G3; F4; C4+E4, R; F4+G4; E4+G4; D4+F4+G4; C4+E4+G4, F3+A3, G3+B3, C4, R; F4+G4; E4+G4; D4+F4+G4; C4+E4+G4, F3+A3, G3+B3, G#3+B3, R R~ R~ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; D2+A2; D2+A2; D2+A2; D2+A2; D2+A2; D2+A2; D#2+A2; D#2+A2; D#2+A2; D#2+A2; D#2+A2; D#2+A2; E2+A2; E2+A2; E2+A2; E2+A2; E2+G#2; E2+G#2; A1+A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; B2; B2; B2; B2; B2; B2; C3 R, E3+G#3, R A1, R, A3+C4+E4, A3+C4+E4, R, A3+C4+E4, A3+C4+E4, R, A3+C4+E4, A3+C4+E4, R R~ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A1+A2, R,'}]}];
 /* each in its old place on the shelf: before the song named in at */
 ARR2.forEach(a=>{const k=TUNE_SRC.findIndex(o=>o.id==a.at);TUNE_SRC.splice(k<0?TUNE_SRC.length:k,0,...a.v.map((v,n)=>({...a,v:undefined,at:undefined,...v,lv:n+1,hands:true})))});
+/* 20.0: every other song for both hands, in Beginner, Intermediate and Expert, made by rule from the whole tune and its chords
+   (Yan 12/26: "Levels are right", for the first five; the rest the same way). n is the whole tune as written, ch its chords
+   bar by bar (C, Am, G7, Bdim, Cmaj7, Am7; two or more in a bar as C/G, splitting the bar evenly; x for no chord), up a
+   pick-up before the first bar. The three versions follow the first five:
+   Beginner: the tune in plain notes (a dotted pair evened out, a note said twice in eighths said once), a little slower; the
+     left hand holds the root of each chord (one note a bar, two where the chord changes).
+   Intermediate: the tune as written; the left hand plays the root and fifth of each chord together.
+   Expert: the right hand adds a note of the chord under the tune on the strong beats; the left hand runs the chord in
+     eighth notes (root, fifth, third, fifth; the seventh in a seventh chord), and ends on the chord held.
+   Where the tune comes down into the left hand's keys, that chord's left hand moves down an octave. nb, ni, ne replace the
+   tune for one version, l1, l2, l3 its left hand (written by hand), when the rule would not do. */
+const A3D=['','both hands: the tune in plain notes; the left hand holds one note a bar (two where the chord changes)',
+ 'both hands: the tune as written; the left hand plays two keys together, the root and fifth of the chord',
+ 'both hands: the right hand adds a second note on the strong beats; the left hand runs a broken chord in eighth notes'];
+const A3N=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'],A3S=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],A3F=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+function a3name(m,fl){return (fl?A3F:A3S)[m%12]+(Math.floor(m/12)-1)}
+function a3dur(d){const T={1:'',.5:',',.25:';',.75:'-',1.5:'.',2:'_',3:'~',4:'='};const k=Object.keys(T).find(k=>Math.abs(+k-d)<1e-6);if(k!=null)return T[k];
+ for(const q of [1,2,3,4,6,8,12,16,24,32,48]){const p=Math.round(d*q);if(Math.abs(p/q-d)<1e-6)return '@'+p+(q>1?'/'+q:'')}throw Error('odd length '+d)}
+/* the tune as tokens: {p:'E4'|'R'|'C4+E4', d, x:'!*', pre:['mf','<']} */
+function a3tok(s){const out=[];let pre=[];s.trim().split(/\s+/).forEach(t=>{if(/^(pp|p|mp|mf|f|ff|<|>)$/.test(t)){pre.push(t);return}
+ const r=/^([A-G][#b]?\d(?:\+[A-G][#b]?\d)*|R)([,;\-._~=]|@\d+(?:\/\d+)?)?([!*]*)$/.exec(t);if(!r)throw Error('bad note '+t);
+ const d=r[2]?.[0]=='@'?r[2].slice(1).split('/').map(Number).reduce((a,b)=>a/b):{'':1,',':.5,';':.25,'-':.75,'.':1.5,'_':2,'~':3,'=':4}[r[2]||''];
+ out.push({p:r[1],d,x:r[3],pre});pre=[]});return out}
+const a3str=tk=>tk.map(t=>[...t.pre,t.p+a3dur(t.d)+t.x].join(' ')).join(' ');
+function a3midi(n){const r=/^([A-G])([#b]?)(\d)$/.exec(n);return 12*(+r[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[r[1]]+(r[2]=='#'?1:r[2]=='b'?-1:0)}
+/* chords bar by bar, as {t, len, root (0-11), iv:[intervals]} */
+function a3chords(o,len){const B=o.beats||4,up=o.up||0,bars=o.ch.trim().split(/\s+/),need=Math.ceil((len-up)/B-1e-6);
+ if(bars.length!=need)throw Error(o.t+': '+bars.length+' bars of chords for '+need+' bars of tune');const ev=[];
+ bars.forEach((b,i)=>{const p=b.split('/'),t0=up+i*B;p.forEach((c,j)=>{const t=t0+j*B/p.length,l=Math.min(B/p.length,len-t);if(l<=1e-6)return;
+  if(c=='x'){ev.push({t,len:l,x:true});return}const r=/^([A-G][#b]?)(m7|maj7|m|7|dim|aug|sus4)?$/.exec(c);if(!r)throw Error(o.t+': bad chord '+c);
+  const root=(a3midi(r[1]+'4')%12+12)%12,iv={undefined:[0,4,7],m:[0,3,7],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],dim:[0,3,6],aug:[0,4,8],sus4:[0,5,7]}[r[2]];
+  const p2=ev.at(-1);if(p2&&!p2.x&&p2.root==root&&p2.c==c&&Math.abs(p2.t+p2.len-t)<1e-6&&j>0)p2.len+=l;else ev.push({t,len:l,root,iv,c,fl:/b/.test(r[1])||/^(F|Bb|Eb|Ab|Db|Dm|Gm|Cm|Fm)$/.test(c)})})});return ev}
+/* the lowest tune note sounding while a chord is played */
+function a3low(tk,t0,t1){let t=0,lo=999;tk.forEach(x=>{if(x.p!='R'&&t<t1-1e-6&&t+x.d>t0+1e-6)x.p.split('+').forEach(n=>lo=Math.min(lo,a3midi(n)));t+=x.d});return lo}
+function a3plain(tk){const out=[];for(let i=0;i<tk.length;i++){const a=tk[i],b=tk[i+1];
+  if(b&&a.p!='R'&&b.p!='R'&&Math.abs(a.d-1.5)<1e-6&&Math.abs(b.d-.5)<1e-6&&!b.pre.length){out.push({...a,d:1},{...b,d:1});i++;continue}   /* X. Y, → X Y */
+  if(b&&a.p!='R'&&b.p!='R'&&Math.abs(a.d-.75)<1e-6&&Math.abs(b.d-.25)<1e-6&&!b.pre.length){out.push({...a,d:.5},{...b,d:.5});i++;continue} /* X- Y; → X, Y, */
+  if(b&&a.p!='R'&&a.p==b.p&&Math.abs(a.d-.5)<1e-6&&Math.abs(b.d-.5)<1e-6&&!b.pre.length){out.push({...a,d:1});i++;continue}               /* X, X, → X */
+  out.push(a)}
+ /* keep the beat: a merged pair must start on a beat, or it is put back as it was */
+ let t=0,ok=true;out.forEach(x=>t+=x.d);const t0=tk.reduce((s,x)=>s+x.d,0);if(Math.abs(t-t0)>1e-6)ok=false;return ok?out:tk}
+function a3lh(o,ch,tk,lv,len){const up=o.up||0,out=[];let t=0;const put=(p,d)=>{if(d>1e-6)out.push(p+a3dur(d))},rest=d=>{if(d>1e-6)out.push('R'+a3dur(d))};
+ rest(up);t=up;
+ ch.forEach((c,k)=>{if(c.t>t+1e-6){rest(c.t-t);t=c.t}if(c.x){rest(c.len);t+=c.len;return}
+  const lo=a3low(tk,c.t,c.t+c.len),fl=c.fl,last=k==ch.length-1;
+  if(lv==1||lv==2){let r=48+c.root;let ns=lv==1?[r]:r+7>60?[r-5,r]:[r,r+7];while(Math.max(...ns)>=lo-2&&Math.min(...ns)>36)ns=ns.map(m=>m-12);
+   put(ns.map(m=>a3name(m,fl)).join('+'),c.len)}
+  else{let r=43+((c.root-7+12)%12);const th=c.iv[1],fi=c.iv[2],se=c.iv[3];let pat=[0,fi,th,se??fi];if(r+Math.max(fi,se??0)>=lo-2)r-=12;
+   if(last){put([r,r+fi,...(r+12<lo-2?[r+12]:[])].map(m=>a3name(m,fl)).join('+'),c.len)}
+   else{let u=0,i=0;while(c.len-u>1e-6){const d=Math.min(.5,c.len-u);put(a3name(r+pat[i%4],fl),d);u+=d;i++}}}
+  t=c.t+c.len});
+ if(len>t+1e-6)rest(len-t);return out.join(' ')}
+function a3strong(o){const B=o.beats||4;if(/\/8$/.test(o.ts||'')&&B>=3)return 1.5;return B==4?2:B}
+function a3exp(o,ch,tk){const sb=a3strong(o),up=o.up||0;let t=0;return tk.map(x=>{const at=t;t+=x.d;if(x.p=='R'||x.p.includes('+')||x.d<.5-1e-6)return x;
+  const rel=at-up;if(rel<-1e-6||Math.abs(rel/sb-Math.round(rel/sb))>1e-6)return x;const c=ch.find(c=>!c.x&&at>=c.t-1e-6&&at<c.t+c.len-1e-6);if(!c)return x;
+  const m=a3midi(x.p);let best=null;for(let p=m-3;p>=m-9;p--)if(c.iv.some(i=>(c.root+i)%12==((p%12)+12)%12)){best=p;break}
+  if(best==null||best<60)return x;return {...x,p:a3name(best,c.fl||/b/.test(x.p))+'+'+x.p}})}
+function arr3(o){const tk=a3tok(o.n),len=tk.reduce((s,x)=>s+x.d,0),ch=a3chords(o,len),bpm=o.bpm,id=o.id||o.g;
+ const r1=o.nb||a3str(a3plain(tk)),r2=o.ni||o.n,r3=o.ne||a3str(a3exp(o,ch,tk));
+ const l=[1,2,3].map(lv=>o['l'+lv]||a3lh(o,ch,lv==1?a3tok(r1):tk,lv,len));
+ return {g:o.g||id,at:o.at,k:o.k,k2:o.k2,t:o.t,by:o.by,key:o.key,beats:o.beats,up:o.up,ts:o.ts,src:o.src,v:[
+  {id:o.ids?.[0]??id,bpm:Math.round(bpm*.85),d:A3D[1],r:r1,l:l[0]},
+  {id:o.ids?.[1]??id+'2',bpm,d:A3D[2],r:r2,l:l[1]},
+  {id:o.ids?.[2]??id+'3',bpm:Math.round(bpm*1.1),d:A3D[3],r:r3,l:l[2]}]}}
+/* the songs made by arr3, each checked against a public-domain source (src). The old id is kept for Intermediate (the tune as
+   written, as the song was before), so its stars stay; Beginner and Expert are new */
+const ARR3=[
+ {id:'buns',at:'star',ids:['buns1','buns','buns3'],k:'beg',t:'Hot Cross Buns',by:'Traditional',bpm:120,ch:'C C C/G C',src:'English street cry; Wikipedia score, the common version',
+  n:'E4 D4 C4_ E4 D4 C4_ C4, C4, C4, C4, D4, D4, D4, D4, E4 D4 C4_'},
+ {id:'mary',at:'star',ids:['mary1','mary','mary3'],k:'beg',t:'Mary Had a Little Lamb',by:'Traditional, 1830s',bpm:120,ch:'C C G C C C G C',src:'Musica Viva (Frank Nordberg) and the traditional ABC; words Sarah J. Hale, 1830',
+  n:'E4 D4 C4 D4 E4 E4 E4_ D4 D4 D4_ E4 G4 G4_ E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4='},
+ {id:'rocky',at:'lune',ids:['rocky1','rocky','rocky3'],k:'beg',t:'Rocky Mountain',by:'Appalachian folk song',bpm:100,beats:2,ch:'F F F F Bb Bb/F F/C F F F/Bb F/C C F F/Bb F/C F',src:'150 American Folk Songs (Erdei), via the Kodály song analysis',
+  n:'mf F4, F4, F4, A4, F4, F4, F4, A4, F4, F4, A4, C5, C5 R D5, C5, A4, F4, D5, C5, A4, F4, A4, A4, G4, G4, F4 R F4 A4 C5 D5 A4, A4, G4, F4, G4 R F4 A4 C5 D5 A4, A4, G4, G4, F4 R'},
+ {id:'lightly',at:'lune',ids:['lightly1','lightly','lightly3'],k:'beg',t:'Lightly Row',by:'German folk song',bpm:120,ch:'C G7 C C C G7 C/G7 C G G7 C C C G7 C/G7 C',src:'Hänschen klein, German Wikipedia score with its chords (here in C, in 4/4)',
+  n:'mf G4 E4 E4_ F4 D4 D4_ C4 D4 E4 F4 G4 G4 G4_ G4 E4 E4_ F4 D4 D4_ C4 E4 G4 G4 C4_ R_ D4 D4 D4 D4 D4 E4 F4_ E4 E4 E4 E4 E4 F4 G4_ G4 E4 E4_ F4 D4 D4_ C4 E4 G4 G4 C4='},
+ {id:'ducks',at:'lune',ids:['ducks1','ducks','ducks3'],k:'beg',t:'All My Little Ducklings',by:'German children\'s song',bpm:120,ch:'C F/C F/C G7/C G7/C',src:'Alle meine Entchen, German Wikipedia score',
+  n:'mf C4, D4, E4, F4, G4 G4 A4, A4, A4, A4, G4_ A4, A4, A4, A4, G4_ F4, F4, F4, F4, E4 E4 D4, D4, D4, D4, C4_'}];
+/* each in its old place on the shelf: before the song named in at */
+ARR3.forEach(a=>{const o=arr3(a),k=TUNE_SRC.findIndex(x=>x.id==a.at);TUNE_SRC.splice(k<0?TUNE_SRC.length:k,0,...o.v.map((v,n)=>({...o,v:undefined,at:undefined,...v,lv:n+1,hands:true})))});
 /* the keys of one step of a tune: the tune's notes and any left-hand notes */
 const kz=x=>x.lh?x.ms.concat(x.lh):x.ms;
 /* left hand for Medium and Hard, placed in C3 to B3 under the tune */

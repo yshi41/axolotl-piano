@@ -26,7 +26,7 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(new URL(q.u
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 let failed = 0, n = 0; const check = (t, ok, d = '') => { n++; if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${t}${ok || !d ? '' : '  (' + d + ')'}`); };
-const GROUPS = { star: 12, ode: 16, farm: 16, jingle: 32, elise: 0 };
+const GROUPS = { star: 12, ode: 16, farm: 16, jingle: 32, elise: 0, /* 20.0, made by arr3: */ buns: 4, mary: 8, rocky: 16, lightly: 16, ducks: 5 };
 
 try {
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 760 } });
@@ -56,6 +56,9 @@ try {
   const whole = await ev(() => { const s = id => __t.TUNES.find(o => o.id === id).st.map(x => x.ms.join('+')).join(' ');
     return { ode: /62 62 64 60/.test(s('ode')) && /62 62 64 60/.test(s('odeb')), jv: /^62 71 69 67/.test(s('jingle1')) && /71 71 71/.test(s('jingle1')), farm: (s('farm').match(/67/g) || []).length >= 28, elC: /57/.test(s('elise3')) && __t.TUNES.find(o => o.id === 'elise3').st.some(x => x.ms.length >= 4) } });
   check('Ode to Joy has its middle part; Jingle Bells its verse and chorus; Old MacDonald its moo-moos; Für Elise its chord part', whole.ode && whole.jv && whole.farm && whole.elC, JSON.stringify(whole));
+  const a3 = await ev(() => { const s = id => __t.TUNES.find(o => o.id === id).st.filter(x => x.ms.length).map(x => x.ms.join('+')).join(' '), T = id => __t.TUNES.find(o => o.id === id);
+    return { rocky: /74 72 69 65 74 72 69 65/.test(s('rocky')), src: ['buns', 'mary', 'rocky', 'lightly', 'ducks'].every(id => T(id).src && T(id + '1').src), beg: T('buns1').st.filter(x => x.ms.length).length < T('buns').st.filter(x => x.ms.length).length, ex: T('mary3').st.some(x => x.ms.length === 2) && T('mary3').st.filter(x => x.lh.length).length > 24, old: ['buns', 'mary', 'rocky', 'lightly', 'ducks'].every(id => T(id).lv === 2) }; });
+  check('the beginner shelf (20.0): each song checked against a source; Rocky Mountain\'s second line D C A F (from 150 American Folk Songs); Beginner plainer, Expert with two-note chords and running eighths; the old ids are Intermediate', a3.rocky && a3.src && a3.beg && a3.ex && a3.old, JSON.stringify(a3));
   const old = await ev(() => ['odeb', 'farmb', 'star', 'ode', 'farm', 'jingle1', 'jingle3', 'elise1', 'elise3'].map(id => __t.TUNES.filter(o => o.id === id).length));
   check('the ids players have stars on are kept (odeb, farmb, star, ode, farm, jingle1-3, elise1-3), each once', old.every(x => x === 1), old.join());
 
