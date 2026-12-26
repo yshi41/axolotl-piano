@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='18.0';</script>
-<script>window.PP_BUILD='2026-12-26 12:38';</script>
+window.PP_VERSION='19.0';</script>
+<script>window.PP_BUILD='2026-12-26 13:01';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -478,6 +478,12 @@ body.csm #fpsvg{visibility:hidden}
 #csban.on{animation:csban 2.4s ease-out}@keyframes csban{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#cssv *,#csaxo *,#csend{animation:none!important}#csban.on{animation:csbanf 2.4s linear}@keyframes csbanf{0%,85%{opacity:1}100%{opacity:0}}}
 #fpsvg .rmr{fill:none;stroke:#c9c3ff;stroke-width:2.4;stroke-dasharray:4 4}
+#fpsvg .gh2 .ghh{fill:#5fd8ff;opacity:.6}#fpsvg .gh2 .gtl{fill:#5fd8ff;opacity:.32}#fpsvg .g-early .ghh,#fpsvg .g-late .ghh,#fpsvg .g-early .gtl,#fpsvg .g-late .gtl,#fpsvg .g-early .gmk,#fpsvg .g-late .gmk{fill:#ffb347}
+#fpsvg .g-wrong .ghh,#fpsvg .g-wrong .gtl,#fpsvg .g-wrong .gmk{fill:#ff6b85}#fpsvg .g-extra .ghh,#fpsvg .g-extra .gtl,#fpsvg .g-extra .gmk{fill:#c99bff}#fpsvg .gh2 .gtl{opacity:.38}
+#fpsvg .gmk{font:900 15px 'Baloo 2',sans-serif;text-anchor:middle}#fpsvg .g-short .gtl{fill:#ffe14d;opacity:.6}#fpsvg .gsh{stroke:#ffe14d;stroke-width:3;stroke-linecap:round}
+#fpsvg .gmiss{fill:none;stroke:#c9c3ff;stroke-width:2.4;stroke-dasharray:4 4}#fpsvg .ghl{stroke:#5fd8ff;stroke-width:1.6;opacity:.4}#fpsvg .gac{font-size:17px;fill:#ff6b85;text-anchor:middle;opacity:.85}
+#fpsvg .gtp{font:800 12px 'Baloo 2',sans-serif;fill:#ffb347}#fpsvg .gag{fill:#c99bff}
+.rtk{font-weight:700}.rtk b{font-weight:900;margin-left:8px}.rtk .k-ok{color:#5fd8ff}.rtk .k-tm{color:#ffb347}.rtk .k-sh{color:#ffe14d}.rtk .k-wr{color:#ff6b85}.rtk .k-ex{color:#c99bff}.rtk .k-mi{color:#c9c3ff}
 #fpsvg .rpt{font:800 11px 'Baloo 2',sans-serif;text-anchor:middle}#fpsvg .rpt.wrong{fill:#ff6b85}#fpsvg .rpt.miss{fill:#c9c3ff}#fpsvg .rpt.tm{fill:#ffb347}
 #fpsvg .hpn{fill:none;stroke:#ffe14d;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}#fpsvg .trl{font:italic 800 15px Georgia,serif;fill:#ffe14d}#fpsvg .trw{fill:none;stroke:#ffe14d;stroke-width:1.8}
 #fpsvg .rst{font-size:30px;fill:#d6e6ff;text-anchor:middle}#fpsvg .tsig{font:900 22px 'Baloo 2',sans-serif;fill:#d6e6ff;text-anchor:middle}#fpsvg .ih{font:800 12px 'Baloo 2',sans-serif;fill:#ffe14d;text-anchor:middle}
@@ -1337,7 +1343,7 @@ rhythm:{round(){const q=G.q=G.L.gen(G.r);G.rt=null;coach(G.r==1?'Press Start. I 
   if(hits==n&&extra<=1)good($('#drum'),extra||late?'Great rhythm!':'Right on the beat!');else if(G.tries>=2){bad('Good try! Rhythm takes practice. Let\'s swim on to the next one.');G.lock=true;ans.querySelectorAll('button').forEach(b=>b.disabled=true);later(next,Math.max(2600,vMs(RAW)))}else bad(hits==n?'Just one tap for each note. Try again!':`You got ${hits} of ${n}. Press Listen to hear it, then Start to try again!`)}}};
 
 ans.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;if(b.id=='again'){if(G.lock)return;clearT();return G.q.play()}if(b.classList.contains('ch'))return MODES.quiz.pick(+b.dataset.i,b);
- if(b.id=='listen')return MODES.seq.listen();if(b.id=='rlisten')return MODES.rhythm.run(false);if(b.id=='rgo')return MODES.rhythm.run(true);if(b.id=='fmore'){FP.more=!FP.more;$('#fmorep').hidden=!FP.more;b.setAttribute('aria-expanded',FP.more)}if(b.id=='fmine')mineOpen();if(b.id=='flab'){FP.lab=!FP.lab;b.textContent='Letters: '+(FP.lab?'on':'off');b.setAttribute('aria-pressed',FP.lab);fpStaff()}if(b.id=='fped')fpPedal('tog',!FP.ped.tog);if(b.id=='frec')recToggle();if(b.id=='fsong')songsBtn();if(b.id=='fhear')lsHear();if(b.id=='fskip')lsSkip();if(b.id=='fnext'){rtNext();nlNext();srNext()}if(b.id=='fagain'){rtAgain();nlAgain()}if(b.id=='fsback')shGo(-1);if(b.id=='fsnext')shGo(1);if(b.id=='fsnd')pnToggle();if(b.id=='fmet')mtToggle();if(b.id=='fkeys')kSize();if(b.id=='ftempo')return $('#tpop')&&!$('#tpop').hidden?tpClose():tpOpen();if(b.id=='ffing'){FP.fing=!FP.fing;b.setAttribute('aria-pressed',FP.fing);coach(FP.fing?'Finger numbers are on: 1 is the thumb, 5 the little finger.':'Finger numbers are off.');fpStaff()}});
+ if(b.id=='listen')return MODES.seq.listen();if(b.id=='rlisten')return MODES.rhythm.run(false);if(b.id=='rgo')return MODES.rhythm.run(true);if(b.id=='fmore'){FP.more=!FP.more;$('#fmorep').hidden=!FP.more;b.setAttribute('aria-expanded',FP.more)}if(b.id=='fmine')mineOpen();if(b.id=='flab'){FP.lab=!FP.lab;b.textContent='Letters: '+(FP.lab?'on':'off');b.setAttribute('aria-pressed',FP.lab);fpStaff()}if(b.id=='fped')fpPedal('tog',!FP.ped.tog);if(b.id=='frec')recToggle();if(b.id=='fsong')songsBtn();if(b.id=='fhear')RT.o?rtHear():lsHear();if(b.id=='fskip')lsSkip();if(b.id=='fnext'){rtNext();nlNext();srNext()}if(b.id=='fagain'){rtAgain();nlAgain()}if(b.id=='fsback')RT.o&&!SM.o?rtGo(-1):shGo(-1);if(b.id=='fsnext')RT.o&&!SM.o?rtGo(1):shGo(1);if(b.id=='fsnd')pnToggle();if(b.id=='fmet')mtToggle();if(b.id=='fkeys')kSize();if(b.id=='ftempo')return $('#tpop')&&!$('#tpop').hidden?tpClose():tpOpen();if(b.id=='ffing'){FP.fing=!FP.fing;b.setAttribute('aria-pressed',FP.fing);coach(FP.fing?'Finger numbers are on: 1 is the thumb, 5 the little finger.':'Finger numbers are off.');fpStaff()}});
 stage.addEventListener('pointerdown',e=>{if(e.target.id=='drum'&&G?.phase=='play'){e.preventDefault();MODES.rhythm.tap()}});
 $('#bb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;
  if(b.id=='tnext'){if(G.ti<G.L.teach.length-1){G.ti++;teach()}else play()}
@@ -1378,7 +1384,7 @@ function fpDown(m,src,x){const now=AC?AC.currentTime:0,vel=src=='play'?(x.v||.7)
   if(FP.v.size>24){const k=FP.v.keys().next().value;FP.v.get(k).stop();FP.v.delete(k)}}
  if(src=='mic')flashK(m,'on',450);else{FP.held.add(m);keyOn(m,'on')}
  neDown(m,vel,src);if(src!='play')recEv('d',m,vel,src);fpCol(m,src=='play');if(src!='play'){fwHit(m);lsHit(m,src,x);rtHit(m,src,x);shHit(m);nlHit(m,src,x);srHit(m);csHit(m)}fpShow()}
-function fpUp(m,src){if(!G?.free||!FP.held.has(m))return;neUp(m);if(src!='play')recEv('u',m);FP.held.delete(m);keyOff(m,'on');if(!pedOn()){FP.v.get(m)?.stop();FP.v.delete(m)}fpStaff();fpShow()}
+function fpUp(m,src){if(!G?.free||!FP.held.has(m))return;neUp(m);if(src!='play'){recEv('u',m);rtUp(m)}FP.held.delete(m);keyOff(m,'on');if(!pedOn()){FP.v.get(m)?.stop();FP.v.delete(m)}fpStaff();fpShow()}
 function fpPedal(k,on){FP.ped[k]=on;if(k!='pb')recEv('p',0,pedOn()?1:0);if(!pedOn())FP.v.forEach((v,m)=>{if(!FP.held.has(m)){v.stop();FP.v.delete(m)}});const b=$('#fped');if(b){b.setAttribute('aria-pressed',pedOn());b.textContent=pedOn()?'Sustain on':'Sustain'}fpStaff()}
 function fpAll(){FP.v.forEach(v=>v.stop());FP.v.clear();FP.held.clear();FP.ped.cc=FP.ped.sp=FP.ped.pb=false;PTR.clear()}
 /* the 32 keys in the picture: where the Keystation is, or moved by octaves to take in the key just played */
@@ -1817,7 +1823,7 @@ function pgOff(){document.body.classList.remove('pg');if(!PG.o)return;PG.o=null;
 /* the music runs by itself from now on (listen, tap, in time): ks are the steps that fall, beat b0 starts at time t */
 function pgTime(ks,bpm,t,b0){const spb=60/bpm;PG.tl={t0:t-b0*spb,spb,ks};if(PG.o)mtSync(PG.tl.t0,bpm,pgPrep(PG.o).B,pgPrep(PG.o).up);PG.cur=-1;neKick();pgDraw()}
 const pgName=m=>FP.lab&&(PG.names=='all'||(PG.names=='land'&&LAND.has(m)));
-function pgDraw(){if(SM.o&&PG.o===SM.o)return smDraw();if(NL.o&&PG.o===NL.o)return nlDraw();fpRestore();const g=$('#fpn'),sv=$('#fpsvg');if(!g||!PG.o)return;const P_=pgPrep(PG.o),its=P_.its,tl=PG.tl,now=tl&&AC?(AC.currentTime-tl.t0)/tl.spb:null;
+function pgDraw(){if(SM.o&&PG.o===SM.o)return smDraw();if(RT.o&&PG.o===RT.o)return rtDraw();if(NL.o&&PG.o===NL.o)return nlDraw();fpRestore();const g=$('#fpn'),sv=$('#fpsvg');if(!g||!PG.o)return;const P_=pgPrep(PG.o),its=P_.its,tl=PG.tl,now=tl&&AC?(AC.currentTime-tl.t0)/tl.spb:null;
  const at=now!=null?Math.max(0,now):PG.cur>=0?its[PG.cur].b:0;let L=PG.ln>=0?Math.min(PG.ln,P_.lines.length-1):P_.lines.findIndex(([a,b])=>at<b-1e-6);if(L<0)L=P_.lines.length-1;
  const [a,b]=P_.lines[L];PG.line=L;g.innerHTML=pgSys(P_,a,b,PGW(),L<P_.lines.length-1?P_.la:0,P_.la,now);g.style.transform='';const [vy0,vy1]=pgV(P_);sv.setAttribute('viewBox',`0 ${vy0} ${PGW()} ${vy1-vy0}`)}
 /* how far above and below the staff this song's page reaches */
@@ -1869,6 +1875,7 @@ function pgSys(P_,a,b,W,la,sp,now){const its=P_.its,ppb=(W-PGX-16)/(b-a+sp),X=bt
   if(rp?.tm){t+=`<text class="rpt tm" x="${x}" y="${ay}">${rp.tm=='early'?'early':'late'}</text>`;ay-=14}
   if(cur&&PG.hint&&i.ms.length){const p=prev(i.k);if(p){const dd=dia(i.ms.at(-1))-dia(p.ms.at(-1)),w=dd==0?'same':Math.abs(dd)==1?'step':Math.abs(dd)==2?'skip':'leap';t+=`<text class="ih" x="${x}" y="${ay}">${w}${dd>0?' ↑':dd<0?' ↓':''}</text>`}}
   s+=t+'</g>'});
+ if(PG.gh&&RT.o&&PG.o===RT.o)s+=rtGhosts(P_,a,b,X);
  const cx=now!=null?X(Math.max(a,Math.min(now,b+la))):PG.cur>=0&&its[PG.cur].b>=a-1e-6&&its[PG.cur].b<b+la-1e-6?X(its[PG.cur].b):null;
  if(cx!=null)s+=`<rect id="pgcur" x="${cx-15}" y="52" width="30" height="152" rx="10"/>`;
  return s}
@@ -1888,7 +1895,7 @@ function fwMark(){kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('
 function fwHit(m){if(!FW.o)return;const w=kz(FW.st[FW.i]);if(!w.some(n=>pc(n)==pc(m)))return;FW.got.add(pc(m));if(!w.every(n=>FW.got.has(pc(n))))return fwMark();FW.got.clear();FW.i++;
  if(FW.i<FW.st.length)return fwMark();const o=FW.o,t=o.t;fwStop();songEnd(o,fwStart,`You played ${t}!`,'');neParty();coach(R([`You played ${t}! Amazing!`,`${t}, all by yourself! Bravo!`,`You did it! ${t} sounds great!`]),'yay')}
 function fwStop(){if(FW.o&&PG.o===FW.o)pgOff();FW.o=null;fwMark();songBtn()}
-function songBtn(){modeWatch();fsLook();const h=$('#fhear');if(h)h.hidden=!LRN.o||!!LRN.drill;const k=$('#fskip');if(k)k.hidden=!(LRN.st=='tap'||LRN.st=='rhythm')}
+function songBtn(){modeWatch();fsLook();const h=$('#fhear');if(h){h.hidden=!LRN.o||!!LRN.drill;if(LRN.o)h.textContent='♪ Hear it'}if(RT.o)rtMark();const k=$('#fskip');if(k)k.hidden=!(LRN.st=='tap'||LRN.st=='rhythm')}
 
 /* ---- Learn a song, the way a beginners' teacher would, part by part (a part ends at a rest or a long note, 3 to 8 notes):
    1 listen: the part plays; the cursor runs along the page and the notes fall from the staff to their keys.
@@ -1987,27 +1994,44 @@ function drStart(same){pbStop();fwStop();recStop();lsStop();const a=drGet();if(!
 function drDone(kept,r){const a=drGet();a.best=Math.max(a.best,kept);let up='';if(kept>=85&&a.tier<DRT.length-1){a.tier++;up=` New notes unlocked: ${DRT[a.tier].n}!`}drPut(a);
  const s=kept>=90?3:kept>=70?2:1,o=LRN.o;lsStop();drEnd(kept>=70?'Drill done!':'Nearly! The same drill again',`You kept going for ${kept}% of the notes. ${'★'.repeat(s)}${up}`,kept>=70?null:o);if(kept>=70)neParty();coach(`Drill done! You kept going for ${kept}% of the notes (${r.ok} of ${r.n} right). ${'★'.repeat(s)}${up}`,'yay')}
 
-/* ---- Recital: the song as sheet music, played through from the page with no help and no word until the end of each line.
-   Each line starts after two bars of count-in at the song's speed. Nothing glows, sounds or marks right or wrong while it is
-   played. When the player stops (a moment after the line's last beat) the line comes back marked: wrong notes (red, with
-   what was played), missed notes (dotted), notes early or late, extra notes, and rushing or dragging. Then the next line. ---- */
-const RT={o:null,L:0,st:'',notes:[],win:null,res:[],tm:0,cts:[],lastT:0,again:0},RT_READY=[2.5,1.2];
+/* ---- Recital (18.1; Yan 12/26: "For recital mode, make it so that the child can just play however they're going to play,
+   but there will be some ghost notes overlaid over the actual sheet music with the note and tempos that they play, including
+   all mistakes and whether they hit notes early or late or didn't hold them long enough"). The whole song as sheet music,
+   as many lines as fit (the Sheet music page), after "Get ready" and two bars of count-in at the song's speed; then it is
+   played straight through, however it goes: nothing waits, stops, glows, sounds or marks anything while it is played (Yan
+   12/22: no feedback until the end). The page turns when the last note on it is played. It ends a moment after the last
+   note of the song, or when the player stops for 4 s (or 4 beats), or with Finish.
+   Then the same page comes back with ghost notes over the music: each note played, at the pitch played, moved left or right
+   of the printed note by how early or late it was against the player's own beat, with a tail as long as it was held.
+   Right notes are blue; early ◂ and late ▸ orange; held too short: a yellow tail cut off with a bar; a wrong note red, with
+   ✗; an extra note purple, with +; a printed note nobody played gets a dashed ring. Over a bar played much faster or slower
+   than the music says: "faster" or "slower". Played notes are matched to the music in order (rtMatch: one skipped or added
+   note, or a pause, does not make everything after it wrong), and the beat is fitted along the way from the notes around
+   each note, so playing slower and slower makes those bars "slower", not every note late. Back / Next page, ▶ How you
+   played (plays back what was played), ↺ Play again, Finish ✓ (the end card, as every mode since 15.4). ---- */
+const RT={o:null,L:0,st:'',notes:[],res:null,tm:0,cts:[],lastT:0,again:0,lay:null,gh:null},RT_READY=[2.5,1.2];
 const rtKey=()=>'apond.recital.'+(P?.id||'x');
 function rtGet(){try{const a=JSON.parse(localStorage.getItem(rtKey())||'{}');return a&&typeof a=='object'?a:{}}catch{return{}}}
 function rtPut(id,pct){const a=rtGet();a[id]=Math.max(a[id]||0,pct);try{localStorage.setItem(rtKey(),JSON.stringify(a))}catch{}}
 function rtClear(){clearInterval(RT.tm);RT.cts.forEach(clearTimeout);RT.cts=[]}
-function rtStart(o){pbStop();fwStop();recStop();lsStop();rtStop();Object.assign(RT,{o,L:0,res:[],again:0});
- pgOn(o,{names:lsNames('rhythm'),hint:false,ln:0,rep:null});songBtn();rtLine(`Recital: ${o.t}. Play it from the music, line by line. I'll stay quiet until the end of each line, then show you how it went. Get ready…`)}
-function rtLine(msg){rtClear();const o=RT.o,P_=pgPrep(o),[s0,s1]=P_.lines[RT.L],bpm=spd(o),spb=60/bpm,B=Math.ceil(P_.B),c=ac(),now=c.currentTime,ready=RT_READY[RT.L||RT.again?1:0],start=now+ready+CI_BARS*B*spb;if(MT.on)mtSync(start-s0*spb,bpm,P_.B,P_.up,start-CI_BARS*B*spb);
- const ks=P_.its.filter(i=>i.b>=s0-1e-6&&i.b<s1-1e-6&&(i.ms.length||i.lh.length)).map(i=>i.k);
- RT.win={start,spb,ks,s0,end:start+(s1-s0)*spb,lat:(c.outputLatency||c.baseLatency||0)};RT.notes=[];RT.lastT=start;RT.st='play';
- Object.assign(PG,{ln:RT.L,rep:null,cur:-1,tl:null,hint:false});pgDraw();rtMark();coach(msg||`Line ${RT.L+1}. Get ready…`);
+function rtStart(o){pbStop();fwStop();recStop();lsStop();rtStop();Object.assign(RT,{o,L:0,res:null,again:0,lay:null,gh:null});document.body.classList.add('smv');
+ pgOn(o,{names:lsNames('rhythm'),hint:false,ln:0,rep:null,gh:null});songBtn();rtLine(`Recital: ${o.t}. Play it from the music, all the way through, however it goes. I'll stay quiet, then show you how you played. Get ready…`)}
+function rtLine(msg){rtClear();pbStop();const o=RT.o,P_=pgPrep(o),bpm=spd(o),spb=60/bpm,B=Math.ceil(P_.B),c=ac(),now=c.currentTime,ready=RT_READY[RT.again?1:0],start=now+ready+CI_BARS*B*spb;if(MT.on)mtSync(start,bpm,P_.B,P_.up,start-CI_BARS*B*spb);
+ const steps=P_.its.filter(i=>i.ms.length||i.lh.length);
+ Object.assign(RT,{t0:start,spb,bpm,steps,j:0,on1:-9,notes:[],held:new Map(),lastT:start,st:'play',L:0,res:null,gh:null,lat:(c.outputLatency||c.baseLatency||0)});
+ Object.assign(PG,{rep:null,gh:null,cur:-1,tl:null,hint:false});pgDraw();rtMark();coach(msg||'Get ready…');
  if(!MT.on)for(let q=0;q<CI_BARS*B;q++)sfx.tick(ready+q*spb,q%B==0);ciShow(start,B,spb,'Play!',()=>RT.o===o&&RT.st=='play');
- RT.cts.push(setTimeout(()=>{if(RT.o===o&&RT.st=='play')coach(`Play line ${RT.L+1}!`)},(start-now)*1000));
- /* the line is over a beat after its last beat, once the player has stopped (or, at the latest, at twice its length) */
- RT.tm=setInterval(()=>{if(RT.o!==o||RT.st!='play')return clearInterval(RT.tm);const w=RT.win,t=ac().currentTime;if(t<w.end+w.spb)return;
-  if(t-RT.lastT>=Math.max(1,1.5*w.spb)||t>w.start+2*(w.end-w.start)+4)rtJudge()},100)}
-function rtHit(m,src,x){if(!RT.o||RT.st!='play'||m==null)return;const c=ac();RT.notes.push({m,t:src=='mic'&&x?.when?x.when-micLat(c):(src=='midi'&&x?.when?x.when:c.currentTime)-RT.win.lat});RT.lastT=c.currentTime}
+ RT.cts.push(setTimeout(()=>{if(RT.o===o&&RT.st=='play')coach('Play!')},(start-now)*1000));
+ /* the end: a moment after the last note of the song (once the keys are up), or a stop of 4 s or 4 beats, or 20 s with nothing played */
+ RT.tm=setInterval(()=>{if(RT.o!==o||RT.st!='play')return clearInterval(RT.tm);const t=ac().currentTime;if(t<start)return;const q=t-RT.lastT;
+  if(RT.j>=steps.length&&q>=Math.max(1.2,1.5*spb)&&(!RT.held.size||q>4)||RT.notes.length&&q>=Math.max(4,4*spb)||!RT.notes.length&&t>start+20)rtJudge()},100)}
+function rtHit(m,src,x){if(!RT.o||RT.st!='play'||m==null)return;const c=ac(),t=(src=='mic'&&x?.when?x.when-micLat(c):(src=='midi'&&x?.when?x.when:c.currentTime))-RT.lat,n={m,t,off:null};RT.notes.push(n);RT.held.set(m,n);RT.lastT=c.currentTime;rtAdv(m,t)}
+function rtUp(m){if(!RT.o||RT.st!='play')return;const n=RT.held.get(m);if(!n)return;n.off=ac().currentTime-RT.lat;RT.held.delete(m);RT.lastT=ac().currentTime}
+/* where the player is in the music (for turning the page and knowing the end): a note starting a new step (not part of a chord) moves
+   on to the next step that has that note, up to three ahead; any other note counts as an attempt at the next step */
+function rtAdv(m,t){if(t-RT.on1<.08)return;RT.on1=t;const S=RT.steps;let k=-1;for(let d=0;d<4&&RT.j+d<S.length;d++)if([...S[RT.j+d].ms,...S[RT.j+d].lh].some(x=>pc(x)==pc(m))){k=RT.j+d;break}
+ RT.j=k>=0?k+1:Math.min(S.length,RT.j+1);const st=S[RT.j-1];if(!st)return;const {lines,n}=pageLay(RT,4),li=lines.findIndex(([a,b])=>st.b<b-1e-6);if(li<0)return;
+ const [a,b]=lines[li],last=S.filter(i=>i.b>=a-1e-6&&i.b<b-1e-6).at(-1);if(li<lines.length-1&&(li>RT.L+n-1||li==RT.L+n-1&&last===st)){RT.L=li==RT.L+n-1&&last===st?li+1:li;pgDraw()}}
 /* what was played, against the line: notes struck together are one step; then the two lists are lined up, so a wrong,
    a missed and an extra note are each told apart; then the timing of every step played, against a steady beat */
 /* what was played in a stretch of music w (start, spb, ks, s0), against the music: rep marks each step wrong / missed /
@@ -2031,19 +2055,68 @@ function judgeWin(o,w,notes){const P_=pgPrep(o),its=P_.its;
   else a=med(pr.map(p=>p.y-p.x));
   const tol=Math.max(.13,.3*w.spb);pr.forEach(p=>{const d=p.y-(a+b*p.x);if(Math.abs(d)>tol){(rep[p.k]=rep[p.k]||{}).tm=d<0?'early':'late';d<0?early++:late++}})}
  return {rep,ok,wrong,miss,extra,tempo,early,late,nE}}
-function rtJudge(){rtClear();const o=RT.o,w=RT.win,P_=pgPrep(o),{rep,ok,wrong,miss,extra,tempo,early,late,nE}=judgeWin(o,w,RT.notes);
- const r={L:RT.L,n:nE,ok,wrong,miss,extra,tempo,early,late};RT.res[RT.L]=r;RT.st='rep';PG.rep=rep;pgDraw();rtMark();
- const bits=[];if(wrong)bits.push(`${wrong} wrong (in red, with the key you played)`);if(miss)bits.push(`${miss} missed (dotted)`);if(extra)bits.push(`${extra} extra`);
- const tb=[];if(tempo=='rush')tb.push('Rushing: you sped up. Keep the beat steady.');if(tempo=='drag')tb.push('Dragging: you slowed down. Keep the beat going.');if(early||late)tb.push(`${[early?`${early} early`:'',late?`${late} late`:''].filter(Boolean).join(' and ')} (marked).`);
- const last=RT.L>=P_.lines.length-1,clean=ok==nE&&!extra&&!tempo&&!early&&!late;
- coach([`Line ${RT.L+1}: ${ok} of ${nE} notes right${bits.length?'; '+bits.join(', '):''}.`,...tb,clean?'Clean and steady!':'',`${last?'Tap Finish':'Tap Next line'} when you're ready.`].filter(Boolean).join(' '),clean?'yay':null)}
-function rtNext(){if(!RT.o||RT.st!='rep')return;const P_=pgPrep(RT.o);RT.again=0;if(RT.L>=P_.lines.length-1)return rtEnd();RT.L++;rtLine()}
-function rtAgain(){if(!RT.o||RT.st!='rep')return;RT.again=1;rtLine(`Line ${RT.L+1} again. Get ready…`)}
-function rtEnd(){const o=RT.o,rs=RT.res.filter(Boolean),n=rs.reduce((s,r)=>s+r.n,0),ok=rs.reduce((s,r)=>s+r.ok,0),pct=n?Math.round(100*ok/n):0,st=rs.filter(r=>!r.tempo).length;
- rtPut(o.id,pct);rtStop();songEnd(o,rtStart,'Recital done!',`${o.t}: ${ok} of ${n} notes right (${pct}%), a steady beat on ${st} of ${rs.length} lines.`,{retry:pct<80});if(pct>=80)neParty();coach(`Recital done! ${o.t}: ${ok} of ${n} notes right (${pct}%), a steady beat on ${st} of ${rs.length} lines.${pct>=95?' Bravo!':''}`,'yay')}
-function rtStop(){if(!RT.o)return;rtClear();if(PG.o===RT.o)pgOff();RT.o=null;RT.st='';rtMark();songBtn()}
-function rtMark(){const p=$('#fwp'),o=RT.o,n=$('#fnext'),g=$('#fagain');if(n){n.hidden=RT.st!='rep';if(o)n.textContent=RT.L>=pgPrep(o).lines.length-1?'Finish ✓':'Next line ▶'}if(g)g.hidden=RT.st!='rep';
- if(o&&p)p.textContent=`Recital ${o.t} · line ${RT.L+1} of ${pgPrep(o).lines.length} · ${tLab(o)}`}
+function rtJudge(){rtClear();const o=RT.o,c=ac(),tEnd=c.currentTime-RT.lat;RT.held.forEach(n=>n.off=tEnd);RT.held.clear();
+ const r=RT.res=rtMatch(o,RT.notes,RT.t0,RT.spb,tEnd);RT.gh=r.gh;RT.st='rev';RT.L=0;PG.gh=r.gh;PG.rep=null;pgDraw();rtMark();rtPut(o.id,r.pct);
+ const bits=[];if(r.wrong)bits.push(`${r.wrong} wrong`);if(r.miss)bits.push(`${r.miss} missed`);if(r.extra)bits.push(`${r.extra} extra`);if(r.early)bits.push(`${r.early} early`);if(r.late)bits.push(`${r.late} late`);if(r.short)bits.push(`${r.short} held too short`);
+ const sp=r.bpm0&&r.bpm1?(Math.abs(r.bpm1-r.bpm0)/RT.bpm>.1?` Speed: ${r.bpm0} at the start, ${r.bpm1} at the end (the music: ${RT.bpm}).`:Math.abs(r.bpmM-RT.bpm)/RT.bpm>.1?` Speed: about ${r.bpmM} (the music: ${RT.bpm}).`:' A steady beat!'):'';
+ const clean=r.ok==r.n&&!r.extra&&!r.early&&!r.late&&!r.short;
+ coach(r.played?`${r.ok} of ${r.n} notes right${bits.length?': '+bits.join(', '):''}.`+sp+(clean?' Beautiful!':''):"I didn't hear any notes. Tap Play again when you're ready, or Finish.",clean?'yay':null)}
+/* the music and what was played, lined up note by note (fewest changes: a wrong note, a missed note or an extra note each
+   costs one), then the timing of each note against the beat fitted from the notes around it (the middle of the slopes, as
+   judgeWin does, over six matched notes each side), and the speed of each bar against the music's */
+function rtMatch(o,notes,t0,spb,tEnd){const P_=pgPrep(o),E=[];
+ P_.its.forEach(i=>{for(const m of i.ms)E.push({k:i.k,m,b:i.b,d:i.md??i.d,tr:P_.hands?m>=53:m>=60});for(const m of i.lh)E.push({k:i.k,m,b:i.b,d:i.ld??i.d,tr:P_.hands?m>=67:m>=60})});E.sort((x,y)=>x.b-y.b||x.m-y.m);
+ const Q=notes.map(n=>({m:n.m,t:n.t,off:Math.max(n.t,n.off??tEnd)})).sort((x,y)=>x.t-y.t);
+ for(let i=0;i<Q.length;){let j=i+1;while(j<Q.length&&Q[j].t-Q[i].t<.06)j++;const g=Q.slice(i,j).sort((x,y)=>x.m-y.m);Q.splice(i,j-i,...g);i=j}
+ Q.forEach(q=>q.nb=(q.t-t0)/spb);      /* where it would be at the music's speed: only to choose between two equal ways (the same note twice), never more than all the rest */
+ const nE=E.length,nQ=Q.length,W=nQ+1,D=new Float64Array((nE+1)*W),cs=(e,q)=>(e.m==q.m?0:1)+4e-4*Math.min(1,Math.abs(q.nb-e.b)/8)/Math.max(1,nE/400);for(let i=0;i<=nE;i++)D[i*W]=i;for(let j=0;j<=nQ;j++)D[j]=j;
+ for(let i=1;i<=nE;i++)for(let j=1;j<=nQ;j++)D[i*W+j]=Math.min(D[(i-1)*W+j-1]+cs(E[i-1],Q[j-1]),D[(i-1)*W+j]+1,D[i*W+j-1]+1);
+ const pe=new Array(nE).fill(-1),pq=new Array(nQ).fill(-1);for(let i=nE,j=nQ;i>0||j>0;){if(i>0&&j>0&&D[i*W+j]==D[(i-1)*W+j-1]+cs(E[i-1],Q[j-1])){pe[i-1]=j-1;pq[j-1]=i-1;i--;j--}else if(i>0&&D[i*W+j]==D[(i-1)*W+j]+1)i--;else j--}
+ const med=v=>{v=[...v].sort((u,z)=>u-z);const h=v.length>>1;return v.length%2?v[h]:(v[h-1]+v[h])/2},prs=[];E.forEach((e,i)=>{if(pe[i]>=0)prs.push({e,q:Q[pe[i]],x:e.b,y:Q[pe[i]].t})});
+ const fit=ps=>{const sl=[];for(let u=0;u<ps.length;u++)for(let z=u+1;z<ps.length;z++){const dx=ps[z].x-ps[u].x;if(Math.abs(dx)>1e-3)sl.push((ps[z].y-ps[u].y)/dx)}if(sl.length<2)return null;const b=Math.max(spb/2.5,Math.min(spb*2.5,med(sl)));return{b,a:med(ps.map(p=>p.y-b*p.x))}};
+ const glob=fit(prs.length>40?prs.filter((p,i)=>i%Math.ceil(prs.length/40)==0):prs)||{b:spb,a:prs.length?med(prs.map(p=>p.y-spb*p.x)):t0};
+ const gh={notes:[],miss:[],bars:[],again:[]};let ok=0,wrong=0,early=0,late=0,short=0;
+ /* early or late against the beat of the four notes before it and, apart, of the four after it: only when both say so (by the
+    smaller of the two), so a pause or a fresh start makes the bar slower but not the notes after it late; at the very start or end, with one side
+    only, it must be off by more. How long a note was held is measured in the beat of whichever side is nearest the whole song's */
+ const side=(ps,b)=>{if(new Set(ps.map(p=>p.x.toFixed(3))).size>=2){const f=fit(ps);if(f)return f}return ps.length?{b,a:med(ps.map(p=>p.y-b*p.x))}:null};
+ prs.forEach((p,i)=>{const lw=prs.slice(Math.max(0,i-4),i).filter(q=>Math.abs(q.x-p.x)>1e-3),rw=prs.slice(i+1,i+5).filter(q=>Math.abs(q.x-p.x)>1e-3),f=fit(lw.concat(rw))||glob,
+   fl=side(lw,f.b),fr=side(rw,f.b),dl=fl?p.y-(fl.a+fl.b*p.x):null,dr=fr?p.y-(fr.a+fr.b*p.x):null,dv=dl==null?dr??0:dr==null?dl:dl*dr>0?(Math.abs(dl)<Math.abs(dr)?dl:dr):0,tol=Math.max(.13,.3*f.b)*(dl==null||dr==null?1.6:1),hb=[fl?.b,fr?.b].filter(Boolean).sort((u,z)=>Math.abs(u-glob.b)-Math.abs(z-glob.b))[0]||f.b,hd=(p.q.off-p.q.t)/hb,g={m:p.q.m,tr:p.e.tr,gb:p.e.b+dv/f.b,hd,k:'ok'};
+  if(p.q.m!=p.e.m){g.k='wrong';g.tr=p.q.m>=60;if(P_.hands)g.tr=p.e.tr?p.q.m>=53:p.q.m>=67;wrong++}else{ok++;if(Math.abs(dv)>tol){g.k=dv<0?'early':'late';dv<0?early++:late++}if(p.e.d>=.5&&hd<.55*p.e.d&&p.e.b+p.e.d<P_.len-1e-6){g.short=1;short++}}gh.notes.push(g)});
+ E.forEach((e,i)=>{if(pe[i]<0)gh.miss.push({m:e.m,b:e.b,tr:e.tr})});
+ /* an extra note sits where it was played between the matched notes around it; four or more extra notes close together (each
+    within three notes played of the last: a restart, or playing on) show as one "↺ played again" */
+ const bAt=t=>{let lo=null,hi=null;for(const p of prs){if(p.y<=t)lo=p;else{hi=p;break}}if(lo&&hi&&hi.y-lo.y>1e-3)return lo.x+(hi.x-lo.x)*(t-lo.y)/(hi.y-lo.y);const p=lo||hi;return p?p.x+(t-p.y)/glob.b:(t-t0)/spb};
+ let run=[];const flush=()=>{if(run.length>=4)gh.again.push({gb:Math.max(0,Math.min(P_.len-.01,bAt(run[0].t))),n:run.length});else run.forEach(q=>gh.notes.push({m:q.m,tr:q.m>=60,gb:Math.max(0,Math.min(P_.len-.01,bAt(q.t))),hd:(q.off-q.t)/glob.b,k:'extra'}));run=[]};
+ let lastX=-9;Q.forEach((q,j)=>{if(pq[j]>=0)return;if(j-lastX>3)flush();run.push(q);lastX=j});flush();
+ /* the speed of each bar, from the notes in it and half a bar each side, against the music's */
+ const B=P_.B,bars=[];for(let bb=P_.up?P_.up-B:0;bb<P_.len-1e-6;bb+=B){const ps=prs.filter(p=>p.x>=bb-B/2-1e-6&&p.x<bb+1.5*B-1e-6);const xs=new Set(ps.map(p=>p.x.toFixed(3)));if(xs.size<3)continue;const f=fit(ps);if(!f)continue;const bpm=60/f.b;bars.push({b:Math.max(0,bb),bpm});const r=bpm/(60/spb);if(r>1.12||r<.89)gh.bars.push({b:Math.max(0,bb),w:r>1?'faster':'slower'})}
+ const rb=v=>Math.round(v),q4=Math.max(1,Math.round(bars.length/4)),bpm0=bars.length>=4?rb(med(bars.slice(0,q4).map(x=>x.bpm))):0,bpm1=bars.length>=4?rb(med(bars.slice(-q4).map(x=>x.bpm))):0;
+ const n=nE,miss=gh.miss.length,extra=nQ-prs.length;return{n,ok,wrong,miss,extra,early,late,short,again:gh.again.length,bpm0,bpm1,bpmM:rb(60/glob.b),pct:n?Math.round(100*ok/n):0,played:nQ>0,gh}}
+/* the ghost notes of one line of music (beats a to b), drawn over it by pgSys */
+function rtGhosts(P_,a,b,X){const G=PG.gh;let s='';const yOf=(m,tr)=>(tr?108:196)-(spD(m,P_.key)-(tr?30:18))*6,inL=v=>v>=a-1e-6&&v<b-1e-6;
+ const led=(x,m,tr)=>{let t='';const by=tr?108:196,off=spD(m,P_.key)-(tr?30:18);for(let e=-2;e>=off;e-=2)t+=`<line class="ghl" x1="${x-14}" x2="${x+14}" y1="${by-e*6}" y2="${by-e*6}"/>`;for(let e=10;e<=off;e+=2)t+=`<line class="ghl" x1="${x-14}" x2="${x+14}" y1="${by-e*6}" y2="${by-e*6}"/>`;return t};
+ for(const e of G.miss)if(inL(e.b)){const x=X(e.b),y=yOf(e.m,e.tr);s+=`<ellipse class="gmiss" cx="${x}" cy="${y}" rx="17" ry="13" transform="rotate(-12 ${x} ${y})"/>`}
+ for(const w of G.bars)if(inL(w.b))s+=`<text class="gtp" x="${X(w.b)-6}" y="52">${w.w}</text>`;
+ for(const w of G.again)if(inL(w.gb))s+=`<text class="gtp gag" x="${X(w.gb)}" y="40">↺ played again</text>`;
+ for(const g of G.notes){if(!inL(g.gb))continue;const x=X(g.gb),y=yOf(g.m,g.tr),x2=Math.max(x,Math.min(X(b)-4,X(g.gb+Math.max(0,g.hd))));
+  const mk=g.k=='early'?`<path class="gmk" d="M${x-15} ${y} l8 -6 v12z"/>`:g.k=='late'?`<path class="gmk" d="M${x+15} ${y} l-8 -6 v12z"/>`:g.k=='wrong'?`<text class="gmk" x="${x+11}" y="${y-9}">✗</text>`:g.k=='extra'?`<text class="gmk" x="${x+11}" y="${y-9}">+</text>`:'';
+  s+=`<g class="gh2 g-${g.k}${g.short?' g-short':''}">${led(x,g.m,g.tr)}<rect class="gtl" x="${x}" y="${y-3}" width="${(x2-x).toFixed(1)}" height="6" rx="3"/>${g.short?`<line class="gsh" x1="${x2}" x2="${x2}" y1="${y-8}" y2="${y+8}"/>`:''}<ellipse class="ghh" cx="${x}" cy="${y}" rx="10.5" ry="7.4" transform="rotate(-12 ${x} ${y})"/>${spA(g.m,P_.key)?`<text class="gac" x="${x-24}" y="${y+6}">♯</text>`:''}${mk}</g>`}
+ return s}
+function rtDraw(){if(RT.o)pageDraw(RT,pageLay(RT,4))}
+function rtGo(d){if(!RT.o)return;const {lines,n}=pageLay(RT,4),L=Math.max(0,Math.min(lines.length-1,RT.L+d*n));if(L==RT.L)return;RT.L=L;pgDraw();rtMark()}
+/* what was played, played back on the game's piano */
+function rtHear(){if(!RT.o||RT.st!='rev'||!RT.notes.length)return;const ns=[...RT.notes].sort((a,b)=>a.t-b.t),t0=ns[0].t,ev=[];ns.forEach(n=>{ev.push([(n.t-t0)*1000,'d',n.m,.75]);ev.push([(Math.max(n.off??n.t+.3,n.t+.08)-t0)*1000,'u',n.m])});ev.sort((a,b)=>a[0]-b[0]);
+ const o=RT.o;pbPlay(ev,'how you played',()=>{if(RT.o===o){coach('That was how you played. Play again, or Finish.');songBtn();rtMark()}},400);songBtn();rtMark()}
+function rtNext(){if(!RT.o)return;if(RT.st=='play')return rtJudge();if(RT.st=='rev')rtEnd()}
+function rtAgain(){if(!RT.o||RT.st!='rev')return;RT.again=1;RT.lay=null;PG.gh=null;rtLine('Again! Get ready…')}
+function rtEnd(){pbStop();const o=RT.o,r=RT.res||{n:0,ok:0,pct:0},pct=r.pct;
+ rtPut(o.id,pct);rtStop();songEnd(o,rtStart,'Recital done!',`${o.t}: ${r.ok} of ${r.n} notes right (${pct}%).`,{retry:pct<80});if(pct>=80)neParty();coach(`Recital done! ${o.t}: ${r.ok} of ${r.n} notes right (${pct}%).${pct>=95?' Bravo!':''}`,'yay')}
+function rtStop(){if(!RT.o)return;rtClear();if(PB.ev)pbStop();const o=RT.o;RT.o=null;RT.st='';RT.gh=null;PG.gh=null;if(!SM.o&&!NL.o)document.body.classList.remove('smv');if(PG.o===o)pgOff();else fpRestore();rtMark();songBtn()}
+function rtMark(){const p=$('#fwp'),o=RT.o,n=$('#fnext'),g=$('#fagain'),h=$('#fhear'),bk=$('#fsback'),nx=$('#fsnext'),rev=RT.st=='rev';if(!o){if(p?.dataset.rt){p.textContent='';delete p.dataset.rt}if(!NL.o&&!SR.L){if(n)n.hidden=true;if(g)g.hidden=true}if(!SM.o){if(bk)bk.hidden=true;if(nx)nx.hidden=true}return}
+ if(n){n.hidden=!rev;n.textContent='Finish ✓'}if(g){g.hidden=!rev;g.textContent='↺ Play again'}if(h){h.hidden=!rev||!RT.notes.length;h.textContent=PB.ev?'♪ Playing…':'▶ How you played'}
+ const y=pageLay(RT,4);if(bk){bk.hidden=y.lines.length<=y.n;bk.disabled=RT.L==0}if(nx){nx.hidden=y.lines.length<=y.n;nx.disabled=RT.L+y.n>=y.lines.length}
+ if(p){p.dataset.rt=1;if(rev)p.innerHTML='<span class="rtk"><b class="k-ok">●</b> right <b class="k-tm">◂ ▸</b> early, late <b class="k-sh">▬|</b> held too short <b class="k-wr">✗</b> wrong <b class="k-ex">+</b> extra <b class="k-mi">◌</b> missed</span>';else p.textContent=`Recital ${o.t} · ${tLab(o)}`}}
 
 /* Sheet music: the song's page and nothing else. No cursor, no marks and no word; the page turns by itself when the last
    note of a line is played (after most of the line), or with the Back and Next line buttons */
@@ -2066,14 +2139,14 @@ function pageDraw(S,lay,extra){const sv=$('#fpsvg');if(!sv||!S.o)return;const P_
  const fr=`<line class="sl" x1="4" x2="4" y1="60" y2="196"/><text class="clef" x="10" y="121" font-size="64">𝄞</text><text class="clef" x="12" y="190" font-size="48">𝄢</text>`+[108,196].flatMap(by=>[0,1,2,3,4].map(i=>`<line class="sl" x1="4" x2="${W}" y1="${by-i*12}" y2="${by-i*12}"/>`)).join('');
  let s='';for(let k=0;k<n&&S.L+k<lines.length;k++){const [a,b]=lines[S.L+k];S.sys.push({a,b,y:k*h-v0});s+=`<g class="sys" transform="translate(0 ${k*h-v0})">${fr}${pgSys(P_,a,b,W,0,0,null)}</g>`}
  sv.innerHTML=s+(extra||'');sv.setAttribute('viewBox',`0 0 ${W} ${n*h}`);sv.setAttribute('preserveAspectRatio','xMidYMin meet')}
-addEventListener('resize',()=>{if(CS.on)csLay();if(SM.o&&PG.o===SM.o){pgDraw();shMark()}if(NL.o&&PG.o===NL.o){pgDraw();nlMark()}});
+addEventListener('resize',()=>{if(CS.on)csLay();if(RT.o&&PG.o===RT.o){pgDraw();rtMark()}if(SM.o&&PG.o===SM.o){pgDraw();shMark()}if(NL.o&&PG.o===NL.o){pgDraw();nlMark()}});
 function shGo(d){if(!SM.o)return;const {lines,n}=smLay(),L=Math.max(0,Math.min(lines.length-1,SM.L+d*n));clearTimeout(SM.tm);if(L==SM.L)return;SM.L=L;SM.n=0;PG.ln=L;pgDraw();shMark()}
 function shHit(m){if(!SM.o||m==null)return;const P_=pgPrep(SM.o),{lines,n}=smLay(),last=Math.min(lines.length,SM.L+n)-1,s0=lines[SM.L][0],s1=lines[last][1],its=P_.its.filter(i=>i.b>=s0-1e-6&&i.b<s1-1e-6&&(i.ms.length||i.lh.length));SM.n++;
  if(last>=lines.length-1){clearTimeout(SM.tm);const o=SM.o;      /* the last note of the last page: the song is over once nothing more is played for a moment */
   if(its.length&&SM.n>=.9*its.length&&kz(o.st[its.at(-1).k]).includes(m))SM.tm=setTimeout(()=>{if(SM.o!==o)return;shStop();songEnd(o,shStart,`You played ${o.t}!`,'')},1500);return}
  if(!its.length)return;const L=SM.L;if(SM.n>=Math.max(2,Math.ceil(.6*its.length))&&kz(SM.o.st[its.at(-1).k]).includes(m)){clearTimeout(SM.tm);SM.tm=setTimeout(()=>{if(SM.L==L)shGo(1)},250)}}
 function shStop(){if(!SM.o)return;clearTimeout(SM.tm);const o=SM.o;SM.o=null;SM.lay=null;if(!NL.o)document.body.classList.remove('smv');if(PG.o===o)pgOff();else fpRestore();shMark();songBtn()}
-function shMark(){const o=SM.o,y=o?smLay():null,nl=y?y.lines.length:0,k=y?.n||1,b=$('#fsback'),n=$('#fsnext'),p=$('#fwp');if(b){b.hidden=!o;b.disabled=!o||SM.L==0}if(n){n.hidden=!o;n.disabled=!o||SM.L+k>=nl}
+function shMark(){if(!SM.o&&RT.o)return rtMark();const o=SM.o,y=o?smLay():null,nl=y?y.lines.length:0,k=y?.n||1,b=$('#fsback'),n=$('#fsnext'),p=$('#fwp');if(b){b.hidden=!o;b.disabled=!o||SM.L==0}if(n){n.hidden=!o;n.disabled=!o||SM.L+k>=nl}
  if(p&&!FW.o&&!LRN.o&&!RT.o)p.textContent=o?`Sheet music · ${o.t} · page ${Math.ceil(SM.L/k)+1} of ${Math.ceil(SM.L/k)+Math.ceil((nl-SM.L)/k)}`:''}
 
 /* ---- Sight reading (12/23, Yan: "a mode that teaches sight reading ... a curriculum that uses the computer's sound and

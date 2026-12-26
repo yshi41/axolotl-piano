@@ -531,37 +531,45 @@ if (MIC) {      /* the sound check listens */
   check('getting louder and softer are drawn as wedges, up to the next mark', hp.n === 2 && hp.w === 'f p', JSON.stringify(hp));
   check('a trill is played as the note and the one above it in turn', tr.tr >= 1 && tr.ev > tr.steps, JSON.stringify(tr));
   await stopRun();
-  /* recital: play from the music, no help and no word until the end of each line, then the line comes back marked */
-  const rc_rplay = (plan) => page.evaluate(([id, plan]) => { const R = __t.RT, w = R.win, its = R.o.pg.its, AC = __t.AC;
-    w.ks.forEach((k, q) => { const p = plan[q] || {}; if (p.skip) return; const m = its[k].ms[0] + (p.wrong ? 5 : 0), t = w.start + (its[k].b - w.s0) * w.spb * (p.scale || 1) + (p.shift || 0);
-      setTimeout(() => { __midi.send(id, [0x90, m, 80]); setTimeout(() => __midi.send(id, [0x80, m, 0]), 90); }, Math.max(0, (t - AC.currentTime) * 1000 + 15)); }); return w.ks.length; }, [k1, plan]);
+  /* recital (19.0): the whole song played straight through from the music, nothing marked while it is played; then ghost notes over the music show what was played */
+  const rc_play = plan => page.evaluate(([id, plan]) => { const R = __t.RT, AC = __t.AC, E = [];
+      R.steps.forEach((st, q) => { const p = plan[q] || {}; if (p.skip) return; const sc = p.scale || 1; E.push({ m: [...st.ms, ...st.lh][0] + (p.wrong ? 5 : 0), t: R.t0 + st.b * R.spb * sc + (p.shift || 0) * R.spb, hold: (p.short ? .2 : .9) * st.d * R.spb * sc }); });
+      E.forEach((e, i) => { const nx = E.slice(i + 1).find(f => f.m === e.m); if (nx) e.hold = Math.min(e.hold, nx.t - e.t - .04);    /* a key comes up before it is struck again, as on a real piano */
+        setTimeout(() => { __midi.send(id, [0x90, e.m, 80]); setTimeout(() => __midi.send(id, [0x80, e.m, 0]), e.hold * 1000); }, Math.max(0, (e.t - AC.currentTime) * 1000 + 15)); }); return R.steps.length; }, [k1, plan]);
   await shelfOpen();
   await songShow('mary'); const rc_shelfR = await page.evaluate(() => document.querySelectorAll('#spb [data-a="recital"]').length);
-  await songGo('mary', 'recital');      /* a tune for one hand: the planner plays the right hand only (Twinkle is for both hands since 16.0) */
-  const rc_r0 = await page.evaluate(() => ({ st: __t.RT.st, its: document.querySelectorAll('#fpn .it').length, cur: !!document.querySelector('#pgcur'), next: document.querySelector('#fnext').hidden, p: document.querySelector('#fwp').textContent, wait: __t.RT.win.start - __t.AC.currentTime }));
-  check('Recital: the song as sheet music, line 1, after "Get ready" and a count-in; no cursor', rc_shelfR === 1 && rc_r0.st === 'play' && rc_r0.its >= 4 && !rc_r0.cur && rc_r0.next && /line 1 of/.test(rc_r0.p) && rc_r0.wait > 3, JSON.stringify([rc_shelfR, rc_r0]));
-  const rc_nR = await rc_rplay({ 2: { wrong: 1 }, 4: { skip: 1 } });
-  await T.until(() => __t.AC.currentTime > __t.RT.win.start + 3 * __t.RT.win.spb, 12000);
-  const rc_mid = await page.evaluate(() => ({ raw: __t.RAW, glow: document.querySelectorAll('#kb .next').length, rep: !!__t.PG.rep, marks: document.querySelectorAll('#fpn .rwr,#fpn .rmr,#fpn .rpt').length, st: __t.RT.st }));
-  check('while the line is played: no glow, no marks, no words (even after a wrong note)', rc_mid.raw === 'Play line 1!' && !rc_mid.glow && !rc_mid.rep && !rc_mid.marks && rc_mid.st === 'play', JSON.stringify(rc_mid));
-  await T.until(() => __t.RT.st === 'rep', 15000);
-  const rc_r1 = await page.evaluate(() => ({ r: __t.RT.res[0], rwr: document.querySelectorAll('#fpn .rwr').length, rmr: document.querySelectorAll('#fpn .rmr').length, txt: [...document.querySelectorAll('#fpn .rpt')].map(e => e.textContent), next: !document.querySelector('#fnext').hidden, again: !document.querySelector('#fagain').hidden, raw: __t.RAW }));
-  check('at the end of the line: the wrong note (and what was played) and the missed note are marked', rc_r1.r.wrong === 1 && rc_r1.r.miss === 1 && rc_r1.r.ok === rc_nR - 2 && rc_r1.rwr === 1 && rc_r1.rmr === 1 && rc_r1.txt.some(t => /^✗ [A-G]/.test(t)) && rc_r1.txt.includes('missed') && rc_r1.next && rc_r1.again && /1 wrong/.test(rc_r1.raw), JSON.stringify(rc_r1));
-  await page.click('#fagain'); await T.until(() => __t.RT.st === 'play' && __t.RT.win.start > __t.AC.currentTime, 3000);
-  await rc_rplay({ 0: {}, ...Object.fromEntries([...Array(rc_nR).keys()].map(q => [q, { scale: .8 }])) });
-  await T.until(() => __t.RT.st === 'rep', 20000);
-  const rc_r2 = await page.evaluate(() => ({ r: __t.RT.res[0], raw: __t.RAW }));
-  check('rushing is caught: every note right, but faster and faster', rc_r2.r.ok === rc_nR && rc_r2.r.tempo === 'rush' && /Rushing/.test(rc_r2.raw), JSON.stringify(rc_r2));
-  await page.click('#fagain'); await T.until(() => __t.RT.st === 'play' && __t.RT.win.start > __t.AC.currentTime, 3000);
-  await rc_rplay({ [rc_nR - 2]: { shift: .4 } });
-  await T.until(() => __t.RT.st === 'rep', 20000);
-  const rc_r3 = await page.evaluate(() => ({ r: __t.RT.res[0], txt: [...document.querySelectorAll('#fpn .rpt')].map(e => e.textContent) }));
-  check('a note played late is marked late; the beat was steady', rc_r3.r.ok === rc_nR && rc_r3.r.late === 1 && rc_r3.r.early === 0 && rc_r3.r.tempo === '' && rc_r3.txt.join() === 'late', JSON.stringify(rc_r3));
-  const rc_tp = await page.evaluate(() => { const R = __t.RT, w = R.win, its = R.o.pg.its, run = f => { R.notes = w.ks.map(k => ({ m: its[k].ms[0], t: w.start + f((its[k].b - w.s0) * w.spb) })); __t.rtJudge(); return R.res[0].tempo + '/' + R.res[0].early + '/' + R.res[0].late; };
-    const half = w.spb * 3; return { drag: run(x => x * 1.2), speedup: run(x => x < half ? x : half + (x - half) * .7), steady: run(x => x) }; });
-  check('dragging and speeding up part way are caught too; a steady line is clean', rc_tp.drag.startsWith('drag/') && rc_tp.speedup.startsWith('rush/') && rc_tp.steady === '/0/0', JSON.stringify(rc_tp));
-  await page.click('#fnext'); await sleep(200);
-  check('Next line moves on to line 2', await page.evaluate(() => __t.RT.L === 1 && __t.RT.st === 'play' && /line 2 of/.test(document.querySelector('#fwp').textContent)));
+  await songGo('mary', 'recital');      /* a tune for one hand (Twinkle is for both hands since 16.0) */
+  const rc_r0 = await page.evaluate(() => ({ st: __t.RT.st, its: document.querySelectorAll('#fpsvg .it').length, cur: !!document.querySelector('#pgcur'), btn: ['#fnext', '#fagain', '#fhear'].map(q => document.querySelector(q).hidden).join(), p: document.querySelector('#fwp').textContent, wait: __t.RT.t0 - __t.AC.currentTime }));
+  check('Recital: the song as sheet music (every line that fits), after "Get ready" and a count-in; no cursor, no Finish or Play again yet', rc_shelfR === 1 && rc_r0.st === 'play' && rc_r0.its >= 8 && !rc_r0.cur && rc_r0.btn === 'true,true,true' && /^Recital Mary/.test(rc_r0.p) && rc_r0.wait > 3, JSON.stringify([rc_shelfR, rc_r0]));
+  const rc_nR = await rc_play({ 2: { wrong: 1 }, 4: { skip: 1 }, 7: { short: 1 }, 10: { shift: .45 } });
+  await T.until(() => __t.AC.currentTime > __t.RT.t0 + 6 * __t.RT.spb, 12000);
+  const rc_mid = await page.evaluate(() => ({ raw: __t.RAW, glow: document.querySelectorAll('#kb .next').length, gh: !!__t.PG.gh, marks: document.querySelectorAll('#fpsvg .gh2,#fpsvg .gmiss,#fpsvg .rwr,#fpsvg .rpt').length, st: __t.RT.st }));
+  check('while it is played: no glow, no ghost notes, no marks, no words (even after a wrong and a skipped note)', rc_mid.raw === 'Play!' && !rc_mid.glow && !rc_mid.gh && !rc_mid.marks && rc_mid.st === 'play', JSON.stringify(rc_mid));
+  await T.until(() => __t.RT.st === 'rev', 25000);
+  const rc_r1 = await page.evaluate(() => { const r = __t.RT.res, q = c => document.querySelectorAll('#fpsvg ' + c).length; return { n: r.n, ok: r.ok, wrong: r.wrong, miss: r.miss, extra: r.extra, early: r.early, late: r.late, short: r.short, gWrong: q('.g-wrong'), gMiss: q('.gmiss'), gLate: q('.g-late'), gShort: q('.g-short .gsh'), gOk: q('.g-ok'), key: document.querySelector('#fwp').textContent, btn: ['#fnext', '#fagain', '#fhear'].map(s => document.querySelector(s).hidden ? '' : document.querySelector(s).textContent).join('|'), raw: __t.RAW }; });
+  check('it ends by itself after the last note; ghost notes show the wrong note (red ✗), the missed one (dashed ring), the late one (▸) and the one let go too soon (a cut tail); the rest right', rc_r1.wrong === 1 && rc_r1.miss === 1 && rc_r1.late === 1 && rc_r1.short === 1 && rc_r1.early === 0 && rc_r1.extra === 0 && rc_r1.ok === rc_r1.n - 2 && rc_r1.n === rc_nR && rc_r1.gWrong === 1 && rc_r1.gMiss === 1 && rc_r1.gLate === 1 && rc_r1.gShort === 1 && rc_r1.gOk >= 10, JSON.stringify(rc_r1));
+  check('the review: a key to the ghost notes, a kind summary, and Finish, Play again and How you played', /right.*early, late.*held too short.*wrong.*extra.*missed/.test(rc_r1.key) && rc_r1.btn === 'Finish ✓|↺ Play again|▶ How you played' && /^\d+ of \d+ notes right: 1 wrong, 1 missed, 1 late, 1 held too short\./.test(rc_r1.raw), JSON.stringify(rc_r1));
+  await page.click('#fhear'); await sleep(300);
+  check('How you played plays back what was played', await page.evaluate(() => !!__t.PB.ev && /Playing/.test(document.querySelector('#fhear').textContent) && __t.RT.st === 'rev'));
+  await page.click('#fagain'); await T.until(() => __t.RT.st === 'play' && __t.RT.t0 > __t.AC.currentTime, 3000);
+  check('Play again stops the playback and starts over, with the ghosts gone', await page.evaluate(() => !__t.PB.ev && !__t.PG.gh && !document.querySelectorAll('#fpsvg .gh2').length));
+  await rc_play(Object.fromEntries([...Array(rc_nR).keys()].map(q => [q, { scale: .8 }])));
+  await T.until(() => __t.RT.st === 'rev', 25000);
+  const rc_r2 = await page.evaluate(() => { const r = __t.RT.res; return { ok: r.ok, n: r.n, early: r.early, late: r.late, bpm: r.bpmM, set: __t.RT.bpm, fast: r.gh.bars.filter(b => b.w === 'faster').length, words: [...document.querySelectorAll('#fpsvg .gtp')].map(e => e.textContent), raw: __t.RAW }; });
+  check('played a fifth faster all through: every note right and none early (it is the speed, not the notes), the bars marked "faster", the speed said', rc_r2.ok === rc_r2.n && rc_r2.early + rc_r2.late <= 1 && rc_r2.fast >= 3 && rc_r2.words.includes('faster') && rc_r2.bpm > rc_r2.set * 1.15 && /Speed: about \d+ \(the music: \d+\)/.test(rc_r2.raw), JSON.stringify(rc_r2));
+  /* simulated performances, judged at once: slower and slower; a fresh start; an early note and an extra one */
+  const rc_sim = await page.evaluate(() => { const R = __t.RT, st = R.steps, t0 = R.t0, spb = R.spb, len = R.o.pg.len, run = f => { const N = []; f(N); R.notes = N; __t.rtJudge(); const r = R.res; return { ok: r.ok, n: r.n, early: r.early, late: r.late, extra: r.extra, again: r.again, wrong: r.wrong, miss: r.miss, slow: r.gh.bars.filter(b => b.w === 'slower').map(b => b.b), bpm0: r.bpm0, bpm1: r.bpm1, raw: __t.RAW }; };
+    const tm = b => t0 + spb * (b + .35 * b * b / len);
+    return {
+      slower: run(N => st.forEach(i => N.push({ m: i.ms[0], t: tm(i.b), off: tm(i.b + .9 * i.d) }))),
+      restart: run(N => { st.slice(0, 5).forEach(i => N.push({ m: i.ms[0], t: t0 + i.b * spb, off: t0 + (i.b + .9 * i.d) * spb })); const t1 = t0 + (st[4].b + 3) * spb; st.forEach(i => N.push({ m: i.ms[0], t: t1 + i.b * spb, off: t1 + (i.b + .9 * i.d) * spb })); }),
+      early: run(N => st.forEach((i, q) => { const t = t0 + (i.b - (q === 6 ? .45 : 0)) * spb; N.push({ m: i.ms[0], t, off: t + .9 * i.d * spb }); if (q === 9) N.push({ m: i.ms[0] + 7, t: t + .5 * spb, off: t + .7 * spb }); })) }; });
+  check('slower and slower: every note right and hardly any marked late; the later bars "slower", the speed falling', rc_sim.slower.ok === rc_sim.slower.n && rc_sim.slower.early + rc_sim.slower.late <= 2 && rc_sim.slower.slow.length >= 2 && rc_sim.slower.bpm1 < rc_sim.slower.bpm0 && /Speed: \d+ at the start, \d+ at the end/.test(rc_sim.slower.raw), JSON.stringify(rc_sim.slower));
+  check('a fresh start after a few notes: shown once as "played again"; the second go all right, nothing missed, wrong or late', rc_sim.restart.ok === rc_sim.restart.n && rc_sim.restart.again === 1 && !rc_sim.restart.wrong && !rc_sim.restart.miss && rc_sim.restart.late <= 1, JSON.stringify(rc_sim.restart));
+  check('an early note (◂) and an extra one (+) are told apart; nothing else marked', rc_sim.early.early === 1 && rc_sim.early.extra === 1 && rc_sim.early.late === 0 && rc_sim.early.ok === rc_sim.early.n && await page.evaluate(() => document.querySelectorAll('#fpsvg .g-early .gmk').length === 1 && document.querySelectorAll('#fpsvg .g-extra').length === 1), JSON.stringify(rc_sim.early));
+  await page.click('#fnext'); await sleep(300);
+  const rc_end = await page.evaluate(() => ({ on: !!__t.RT.o, card: document.querySelector('#mend')?.textContent || '', best: JSON.parse(localStorage.getItem('apond.recital.' + __t.P.id) || '{}').mary }));
+  check('Finish ends it on the card (never Free play) and keeps the best result', !rc_end.on && /Recital done/.test(rc_end.card) && rc_end.best >= 90, JSON.stringify(rc_end));
   await stopRun();
   /* sheet music: just the music, no cursor and no marks; the page turns at the end of a line, or with Back / Next line */
   await shelfOpen();
