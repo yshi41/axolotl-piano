@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='20.5';</script>
-<script>window.PP_BUILD='2026-12-26 16:10';</script>
+window.PP_VERSION='20.6';</script>
+<script>window.PP_BUILD='2026-12-26 17:30';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -603,6 +603,44 @@ body.port.fp #kb{height:170px}body.port.fp .btn{min-height:34px!important;paddin
 .sga .sgm{color:var(--soft);font-size:13px}.sga .sg>div{display:flex;gap:8px;flex-wrap:wrap}
 :root.calm .wk.next,:root.calm .bk.next,:root.calm #frec{animation:none}
 @media (prefers-reduced-motion:reduce){.fpch.pop,.fpmsg.pop,.cnt.pop,.cb.wait{animation:none}.drum.beat{transform:none}}
+/* 20.5 (Yan 12/26: "The sheet music scales are really hard to read with the color scheme and spacing"): the music in Free
+   play (songs, Learn, Recital, sight reading) is printed dark on light paper, with solid staff lines, black accidentals and
+   time signatures, and the colored marks darkened to read on paper; the staff is drawn larger (see pageLay) */
+body.fp .stf.fpst{background:#fffaf0;color:#1c1633}
+#fpsvg .sl{stroke:#4a4466;stroke-width:1.5;opacity:1}
+#fpsvg .bl{stroke:#4a4466;stroke-width:1.6;opacity:1}
+#fpsvg .lg{stroke:#1c1633;stroke-width:1.8}
+#fpsvg .stm,#fpsvg .fl{stroke:#1c1633}
+#fpsvg .dt{fill:#1c1633}
+#fpsvg .nh{fill:#1c1633}
+#fpsvg .rst,#fpsvg .ksig{fill:#1c1633}
+#fpsvg .nh.gr{fill:#138a3c}
+#fpsvg .nh.ho{fill:#fffaf0;stroke:#1c1633;stroke-width:2.6}
+#fpsvg .nl{fill:#fff}#fpsvg .nl.ho{fill:#1c1633}
+#fpsvg .clef{fill:#c8157f}
+#fpsvg .acc,#fpsvg .clef.acc{fill:#1c1633}
+svg .accp line,svg .accp path{stroke:currentColor}
+#fpsvg .accp line,#fpsvg .accp path{stroke:#1c1633}
+#fpsvg .tsig{fill:#1c1633}
+#fpsvg .nh.on,#fpsvg .it.cu .nh:not(.ho){fill:#c8157f}#fpsvg .it.cu .nh.ho{stroke:#c8157f}
+#pgcur,#nlcur{fill:rgba(200,21,127,.1);stroke:#c8157f}
+#fpsvg .lmk{stroke:#e08a00;opacity:.35}#fpsvg .lmr{stroke:#e08a00}
+#fpsvg .fg{fill:#0a6c9c}
+#fpsvg .ac{fill:#b35900}
+#fpsvg .dy{fill:#6a1b9a}#fpsvg .dyw{fill:#6a1b9a}
+#fpsvg .rwr{stroke:#d4102f}
+#fpsvg .rmr,#fpsvg .gmiss{stroke:#5b4bc4}
+#fpsvg .gh2 .ghh,#fpsvg .gh2 .gtl{fill:#0a8fc0}
+#fpsvg .g-early .ghh,#fpsvg .g-late .ghh,#fpsvg .g-early .gtl,#fpsvg .g-late .gtl,#fpsvg .g-early .gmk,#fpsvg .g-late .gmk{fill:#d97000}
+#fpsvg .g-wrong .ghh,#fpsvg .g-wrong .gtl,#fpsvg .g-wrong .gmk{fill:#d4102f}
+#fpsvg .g-extra .ghh,#fpsvg .g-extra .gtl,#fpsvg .g-extra .gmk{fill:#7c3fd0}
+#fpsvg .g-short .gtl{fill:#c79100}#fpsvg .gsh{stroke:#c79100}
+#fpsvg .ghl{stroke:#0a8fc0}
+#fpsvg .gac{fill:#d4102f}
+.nbst{position:fixed;z-index:58;width:0;height:0;pointer-events:none}.nbst i{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;border:2px solid #e0149a;animation:nbr .5s ease-out forwards}
+.nbst b{position:absolute;left:-24px;top:-38px;width:48px;text-align:center;font:800 15px/1 'Baloo 2',sans-serif;color:#e0149a;animation:nbl .85s ease-out forwards}
+@keyframes nbr{from{transform:scale(.7);opacity:.75}to{transform:scale(1.9);opacity:0}}@keyframes nbl{0%{opacity:0;transform:translateY(5px)}25%{opacity:.95}70%{opacity:.8}100%{opacity:0;transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.nbst i{animation:none;opacity:0}}
 </style>
 </head>
 <body>
@@ -726,7 +764,8 @@ function tone(m,t=0,dur=1.3,vel=.7,direct){if(MUTE)return;const c=ac(),t0=c.curr
 function bell(m,t=0,v=.3,dur=.9){const c=ac(),t0=c.currentTime+t,f=440*2**((m-69)/12);snd(t0,Math.min(dur,.5));[[1,1],[2.76,.25],[5.4,.08]].forEach(([h,a])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*h;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v*a,t0+.005);g.gain.exponentialRampToValueAtTime(.0001,t0+dur/h**.3);o.connect(g).connect(MST);o.start(t0);o.stop(t0+dur+.1)})}
 function sweep(f1,f2,t,d,v,ty='sine',out){const c=ac(),t0=c.currentTime+t,o=c.createOscillator(),g=c.createGain();snd(t0,d);o.type=ty;o.frequency.setValueAtTime(f1,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.05);o.connect(g).connect(out||MST);o.start(t0);o.stop(t0+d+.1)}
 const sfx={
- good(st){const v=.16+Math.min(st,8)*.03;sweep(380,1100,0,.07,.18);[84,88,91].forEach((m,i)=>bell(m,.04+i*.07,v));if(st>=4)bell(96,.27,v*.8)},
+ good(st){/* 20.6: silent (Yan: "Turn off the audio feedback when you get something right"); a wrong answer keeps sfx.oops */return;   /* 20.5: was .16 + .03 a streak, sweep .18 ("too loud") */
+ [84,88,91].forEach((m,i)=>bell(m,.04+i*.07,v));if(st>=4)bell(96,.27,v*.8)},
  oops(){sweep(170,460,0,.13,.28,'triangle');sweep(460,130,.13,.34,.26,'triangle')},
  bonk(){sweep(1500,260,0,.32,.14);sweep(150,48,.33,.3,.8,'square');bell(62,.34,.35,1.4);bell(69,.34,.2,1.2)},
  slam(){sweep(240,760,0,.16,.16,'triangle');bell(76,.16,.2,.5)},
@@ -796,7 +835,7 @@ function staffSVG(notes,o={}){const C=CLEF[o.clef||'treble'],hs=7,by=94,n=notes.
   for(let e=-2;e>=off;e-=2)g+=`<line x1="${x-13}" x2="${x+13}" y1="${by-e*hs}" y2="${by-e*hs}" stroke="currentColor" stroke-width="1.8"/>`;
   for(let e=10;e<=off;e+=2)g+=`<line x1="${x-13}" x2="${x+13}" y1="${by-e*hs}" y2="${by-e*hs}" stroke="currentColor" stroke-width="1.8"/>`;
   if(isB(m))g+=`<text x="${x-22}" y="${y+7}" font-size="22" class="clef" style="fill:currentColor">♯</text>`;
-  g+=`<ellipse cx="${x}" cy="${y}" rx="7.8" ry="5.7" transform="rotate(-20 ${x} ${y})" fill="${d>=2?'none':'currentColor'}" stroke="currentColor" stroke-width="2.2"/>`;
+  g+=`<ellipse class="snh" cx="${x}" cy="${y}" rx="7.8" ry="5.7" transform="rotate(-20 ${x} ${y})" fill="${d>=2?'none':'currentColor'}" stroke="currentColor" stroke-width="2.2"/>`;
   if(d<4)g+=off<4?`<line x1="${x+7}" x2="${x+7}" y1="${y-1}" y2="${y-36}" stroke="currentColor" stroke-width="2"/>`:`<line x1="${x-7}" x2="${x-7}" y1="${y+1}" y2="${y+36}" stroke="currentColor" stroke-width="2"/>`;
   if(d==1.5)g+=`<circle cx="${x+13}" cy="${y-(off%2?0:3)}" r="2.4" fill="currentColor"/>`;
   if(d==.5)g+=off<4?`<path d="M${x+7} ${y-36}q12 8 7 22" fill="none" stroke="currentColor" stroke-width="2.6"/>`:`<path d="M${x-7} ${y+36}q12-8 7-22" fill="none" stroke="currentColor" stroke-width="2.6"/>`;
@@ -1278,6 +1317,11 @@ let TM=[];const later=(f,ms)=>{if(MUTE)return;const id=setTimeout(()=>{TM=TM.fil
 function pickNR(a){let x;do{x=R(a)}while(a.length>1&&x===G?.prev);if(G)G.prev=x;return x}
 const fill=s=>s.replace('{n}',P?.name||'Axo');
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+/* 20.6: a right note's burst: a thin ring opens from the note head and fades, and the note's letter rises a little over it and fades (under a second) */
+function nbAt(el,m){const r=el?.getBoundingClientRect?.();if(!r||!r.width)return;const d=document.createElement('div');d.className='nbst';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';
+ d.innerHTML=`<i></i><b>${SH[pc(m)]}</b>`;document.body.append(d);setTimeout(()=>d.remove(),900)}
+/* the head of the note on the page at beat b (sheet music, sight reading, Learn) */
+const pgHead=b=>[...document.querySelectorAll('#fpsvg .it')].find(g=>Math.abs(+g.dataset.b-b)<1e-6)?.querySelector('.nh');
 function burst(el,n=9){const r=el?.getBoundingClientRect?.()||{left:innerWidth/2,top:innerHeight/2,width:0,height:0},x=r.left+r.width/2,y=r.top+r.height/2,cols=['#ff4f8b','#ffc93c','#22b866','#3fbfd0','#8a63ff','#fff'];
  if(still())n=3;
  for(let i=0;i<n;i++){const s=document.createElement('span');s.className='nt';s.textContent=R(['♪','♫','♩','♬']);const a=Math.random()*Math.PI*2,d=60+Math.random()*90,[X,Y]=ROT()?[y,innerWidth-x]:[x,y];s.style.cssText=`--x:${X-12}px;--y:${Y-18}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-40}px;--r:${ri(-40,40)}deg;color:${R(cols)}`;document.body.append(s);setTimeout(()=>s.remove(),1050)}}
@@ -1325,8 +1369,8 @@ quiz:{round(){const q=G.q=G.L.gen(G.r);stage.innerHTML=q.html||'';if(q.lit)q.lit
  ans.innerHTML=(q.play?'<button class="btn alt" id="again">Hear it again</button>':'')+q.ch.map((c,i)=>`<button class="btn ch" data-i="${i}">${c.l}</button>`).join('');const go=()=>{if(q.play)later(q.play,300)};if(G.said==q.say)go();else{G.said=q.say;say(q.say,go)}},
  pick(i,el){const q=G.q,c=q.ch[i];if(G.lock)return;if(c.v===q.a){el.classList.add('ok');ans.querySelectorAll('.ch').forEach(b=>b.disabled=true);q.after?.();good(el)}else{el.classList.add('no');setTimeout(()=>el.classList.remove('no'),600);bad(q.hint)}}},
 find:{round(){const q=G.q=G.L.gen(G.r);G.found=new Set();kbEl.classList.toggle('nobl',!!q.nobl);stage.innerHTML=q.html||'';if(!q.html){const d=document.createElement('div');d.className='big';d.textContent=q.say;stage.append(d)}coach(q.say);ans.innerHTML='';if(G.said!=q.say||!q.html){G.said=q.say;say(q.say)}},
- key(m){const q=G.q;if(q.all){if(q.all.includes(m)){if(!G.found.has(m)){G.found.add(m);keyOn(m,'good',1);sfx.ping();burst(keyEl(m),4);if(G.found.size==q.all.length)good(keyEl(m),`You found all ${q.all.length}!`);else coach(`${G.found.size} found! Keep looking.`)}}else{flashK(m,'bad');bad(q.hint,q.hk)}return}
- if(q.ok(m)){keyOn(m,'good',q.nolab?0:1);q.onGood?.(m);good(keyEl(m))}else{flashK(m,'bad');bad(q.hint,q.hk)}}},
+ key(m){const q=G.q;if(q.all){if(q.all.includes(m)){if(!G.found.has(m)){G.found.add(m);keyOn(m,'good',1);burst(keyEl(m),4);if(G.found.size==q.all.length)good(keyEl(m),`You found all ${q.all.length}!`);else coach(`${G.found.size} found! Keep looking.`)}}else{flashK(m,'bad');bad(q.hint,q.hk)}return}
+ if(q.ok(m)){keyOn(m,'good',q.nolab?0:1);q.onGood?.(m);const sn=stage.querySelectorAll('.snh');if(sn.length==1)nbAt(sn[0],m);good(keyEl(m))}else{flashK(m,'bad');bad(q.hint,q.hk)}}},
 catch:{round(){const q=G.q=G.L.gen(G.r);stage.innerHTML=`<div class="lane"><div class="cb ${q.wide?'wide':''}" id="cb">${q.face}</div></div>`;coach(G.r==1?'Catch the bubble before it sinks!':R(['Here comes another!','Quick, a bubble!','Catch it!','Splash, a new one!']));ans.innerHTML='';if(G.r==1)say(RAW);
  const base=G.L.fall||7500,dur=Math.max(base-3000,base-G.r*300),lane=stage.querySelector('.lane'),b=$('#cb'),tok=G.q;let el=-CATCH_WAIT[G.r==1?0:1],last=performance.now();G.live=true;b.classList.add('wait');
  const step=now=>{if(!G||!G.live||G.q!==tok)return;if(!ton('freeze')&&!dlg())el+=Math.min(100,Math.max(0,now-last));last=now;if(el>=0)b.classList.remove('wait');const p=Math.min(1,Math.max(0,el/dur)),H=lane.clientHeight-b.offsetHeight;b.style.transform=`translate(-50%,${p*H}px)`;b.style.setProperty('--y',p*H+'px');if(p>=1){G.live=false;this.miss()}else requestAnimationFrame(step)};requestAnimationFrame(step)},
@@ -1336,7 +1380,7 @@ seq:{round(){const q=G.q=G.L.gen(G.r);G.idx=0;coach(q.say);this.draw();ans.inner
  draw(){const q=G.q,i0=G.idx;if(q.staff){stage.innerHTML=`<div class="stf">${staffSVG(q.notes.map((m,i)=>({m,dur:q.durs[i],lab:q.names[i],cls:i<i0?'done':i==i0?'cur':''})))}</div>`;return}
   let h='<div class="chips">';q.notes.forEach((m,i)=>{h+=`<span class="chip ${i<i0?'done':i==i0?'cur':''}">${i<i0||q.show||(q.first&&i==0)?q.names[i]:'?'}</span>`;if(q.recipe&&i<q.notes.length-1)h+=`<span class="st ${RECIPE[i]=='H'?'h':''}" style="${i==i0-1?'outline:3px solid #fff':''}">${RECIPE[i]}</span>`});stage.innerHTML=h+'</div>'+(q.recipe?'<div class="note" style="color:var(--hd);font-weight:700">W = whole step, H = half step</div>':'')},
  cue(){clearKeys('hint');const q=G.q;if(q.hint||ton('show')||G.tries>0||(q.first&&G.idx==0))keyOn(q.notes[G.idx],'hint')},
- key(m){const q=G.q,e=q.notes[G.idx];if(m===e){keyOn(m,'good');setTimeout(()=>keyOff(m,'good'),320);G.idx++;G.tries=0;this.draw();if(G.idx>=q.notes.length){clearKeys('hint');q.done?.();good(stage.firstElementChild,q.staff?'You played it!':null)}else this.cue()}
+ key(m){const q=G.q,e=q.notes[G.idx];if(m===e){keyOn(m,'good');setTimeout(()=>keyOff(m,'good'),320);G.idx++;G.tries=0;this.draw();nbAt(stage.querySelectorAll('.snh')[G.idx-1],m);if(G.idx>=q.notes.length){clearKeys('hint');q.done?.();good(stage.firstElementChild,q.staff?'You played it!':null)}else this.cue()}
   else{flashK(m,'bad');bad(q.wrong?q.wrong(G.idx,m):`Look for ${q.names[G.idx]}!`);this.cue()}},
  listen(){if(G.lock)return;clearT();const q=G.q;let t=0;q.notes.forEach((m,i)=>{const d=q.durs?q.durs[i]:1,tt=t;later(()=>{tone(m,0,d*.5+.25,.55);flashK(m,'lit',d*420)},tt*500+100);t+=d})}},
 /* RDY: seconds of "Get ready" before the count; CIN: beats of count-in (two bars) */
@@ -1441,11 +1485,11 @@ function fpStaff(){if(CS.on)return;if(PG.o)return pgDraw();fpRestore();const g=$
   const up=pm!=null&&dia(m)-dia(pm)==1&&!pu&&(m>=60)==(pm>=60);pu=up;pm=m;const xx=x+(up?21:0);      /* the upper of two keys next to each other sits to the side */
   for(let e=-2;e>=off;e-=2)s+=`<line class="lg" x1="${xx-16}" x2="${xx+16}" y1="${by-e*6}" y2="${by-e*6}"/>`;
   for(let e=10;e<=off;e+=2)s+=`<line class="lg" x1="${xx-16}" x2="${xx+16}" y1="${by-e*6}" y2="${by-e*6}"/>`;
-  if(isB(m))s+=`<text class="clef acc" x="${xx-28}" y="${y+7}">♯</text>`;
+  if(isB(m))s+=`${accP('♯',xx-19,y)}`;
   const on=FP.last.get(m)==c.i&&(FP.held.has(m)||(FP.v.has(m)&&FP.v.get(m).end>now));
   s+=`<ellipse class="nh${on?' on':''}" style="--h:${hueOf(m)}" cx="${xx}" cy="${y}" rx="11" ry="7.6" transform="rotate(-12 ${xx} ${y})"/>`;
   if(FP.lab)s+=`<text class="nl${isB(m)?' sh':''}" x="${xx}" y="${y+4.2}">${letter(m)}${isB(m)?'♯':''}</text>`})});
- g.innerHTML=s;const last=FP.cols.length?FP.cols[FP.cols.length-1].i:0;g.style.transform='';g.style.transform=`translateX(${Math.min(90,FPX-last*FPG)}px)`;
+ g.innerHTML=s;const last=FP.cols.length?FP.cols[FP.cols.length-1].i:0;g.style.transition='transform .17s cubic-bezier(.2,.75,.3,1)';g.style.transform=`translateX(${Math.min(90,FPX-last*FPG)}px)`;
  $('#fpsvg').setAttribute('viewBox',`0 ${y0} ${FPW} ${y1-y0}`)}
 function startFree(home){songsOff();Object.assign(MD,{from:null,was:false});fpAll();SPD=MODERATO;SPDK=null;G={free:true,picked:!home,home,L:{mode:'free',teach:[]},streak:0,cnt:0,phase:'free'};clearT();WHO=0;show('play');modeTitle();$('#coach').innerHTML=lotl({morph:P.morph,stage:Math.max(1,stageOf(P.xp)),acc:P.acc,tight:1});
  Object.assign(FP,{cols:[],n:0,last:new Map()});FP.ped.tog=false;FP.lo=kLo();
@@ -2004,13 +2048,13 @@ function pgTime(ks,bpm,t,b0){const spb=60/bpm;PG.tl={t0:t-b0*spb,spb,ks};if(PG.o
 const pgName=m=>FP.lab&&(PG.names=='all'||(PG.names=='land'&&LAND.has(m)));
 function pgDraw(){if(SM.o&&PG.o===SM.o)return smDraw();if(RT.o&&PG.o===RT.o)return rtDraw();if(NL.o&&PG.o===NL.o)return nlDraw();fpRestore();const g=$('#fpn'),sv=$('#fpsvg');if(!g||!PG.o)return;const P_=pgPrep(PG.o),its=P_.its,tl=PG.tl,now=tl&&AC?(AC.currentTime-tl.t0)/tl.spb:null;
  const at=now!=null?Math.max(0,now):PG.cur>=0?its[PG.cur].b:0;let L=PG.ln>=0?Math.min(PG.ln,P_.lines.length-1):P_.lines.findIndex(([a,b])=>at<b-1e-6);if(L<0)L=P_.lines.length-1;
- const [a,b]=P_.lines[L];PG.line=L;g.innerHTML=pgSys(P_,a,b,PGW(),L<P_.lines.length-1?P_.la:0,P_.la,now);g.style.transform='';const [vy0,vy1]=pgV(P_);sv.setAttribute('viewBox',`0 ${vy0} ${PGW()} ${vy1-vy0}`)}
+ const [a,b]=P_.lines[L];PG.line=L;g.innerHTML=pgSys(P_,a,b,PGW(),L<P_.lines.length-1?P_.la:0,P_.la,now);g.style.transition='none';g.style.transform='';const [vy0,vy1]=pgV(P_);sv.setAttribute('viewBox',`0 ${vy0} ${PGW()} ${vy1-vy0}`)}
 /* how far above and below the staff this song's page reaches */
 const pgV=P_=>[P_.y0-34-(FP.fing?26:0)-(P_.marks?18:0)-(PG.rep?(NL.o&&PG.o===NL.o?28:40):0),P_.y1+20+(FP.fing?26:0)+(P_.dyn?22:0)];
 /* one line of music (beats a to b) W wide: la beats of the next line shown faded at the end, sp beats of room kept for them */
 function pgSys(P_,a,b,W,la,sp,now){const its=P_.its,ppb=(W-PGX-16)/(b-a+sp),X=bt=>PGX+12+(bt-a)*ppb;
  let s=`<line class="lmk" x1="${PGX-8}" x2="${W}" y1="96" y2="96"/><line class="lmk" x1="${PGX-8}" x2="${W}" y1="160" y2="160"/>`;
- if(P_.key)for(const [m,tr] of P_.key=='G'?[[77,1],[53,0]]:[[71,1],[47,0]])s+=`<text class="clef acc ksig" x="${PGX-35}" y="${(tr?108:196)-(dia(m)-(tr?30:18))*6+7}">${P_.key=='G'?'♯':'♭'}</text>`;
+ if(P_.key)for(const [m,tr] of P_.key=='G'?[[77,1],[53,0]]:[[71,1],[47,0]])s+=`${accP(P_.key=='G'?'♯':'♭',PGX-29,(tr?108:196)-(dia(m)-(tr?30:18))*6,'ksig')}`;
  if(a<1e-6){const [n,d]=P_.ts.split('/');for(const y of[84,172])s+=`<text class="tsig" x="${PGX-14}" y="${y-3}">${n}</text><text class="tsig" x="${PGX-14}" y="${y+21}">${d}</text>`}
  /* bar lines where a bar starts on a note (and a double line at the end) */
  for(let bb=P_.up||P_.B;bb<=b+la+1e-6;bb+=P_.B){if(bb<=a+1e-6||!P_.starts.has(+bb.toFixed(3)))continue;const x=X(bb)-Math.min(16,ppb*.38);
@@ -2032,7 +2076,7 @@ function pgSys(P_,a,b,W,la,sp,now){const its=P_.its,ppb=(W-PGX-16)/(b-a+sp),X=bt
    grp.forEach((m,q)=>{const y=ys[q],by=tr?108:196,off=spD(m,P_.key)-(tr?30:18),side=pm!=null&&spD(m,P_.key)-spD(pm,P_.key)==1,xx=x+(side?(upS?20:-20):0);pm=side?null:m;
     for(let e=-2;e>=off;e-=2)t+=`<line class="lg" x1="${xx-16}" x2="${xx+16}" y1="${by-e*6}" y2="${by-e*6}"/>`;
     for(let e=10;e<=off;e+=2)t+=`<line class="lg" x1="${xx-16}" x2="${xx+16}" y1="${by-e*6}" y2="${by-e*6}"/>`;
-    if(spA(m,P_.key))t+=`<text class="clef acc" x="${xx-28}" y="${y+7}">${spA(m,P_.key)}</text>`;
+    if(spA(m,P_.key))t+=`${accP(spA(m,P_.key),xx-19,y)}`;
     if(LAND.has(m))t+=`<ellipse class="lmr" cx="${xx}" cy="${y}" rx="15.5" ry="11.5" transform="rotate(-12 ${xx} ${y})"/>`;
     if(rp?.w)t+=`<ellipse class="${rp.w=='wrong'?'rwr':rp.w=='right'?'rgr':'rmr'}" cx="${xx}" cy="${y}" rx="17" ry="13" transform="rotate(-12 ${xx} ${y})"/>`;
     const ho=D>=2;t+=`<ellipse class="nh${ho?' ho':''}${rp?.w=='right'?' gr':''}" style="--h:${hueOf(m)}" cx="${xx}" cy="${y}" rx="11" ry="7.6" transform="rotate(-12 ${xx} ${y})"/>`;
@@ -2304,12 +2348,20 @@ function shStart(o){pbStop();fwStop();recStop();lsStop();rtStop();shStop();nlSto
  coach(`${o.t}: the music is up. Play it your way. The page turns when you get to the end of it, or use Back and Next page.`)}
 /* the page: as many whole lines (each a grand staff) as fit above the keys, each as wide as the screen, so a wide screen
    shows more bars in a line and a tall one more lines. Lines break at bar lines; the shortest note keeps room for its letter */
-function smBreak(P_,W){const B=P_.B,ds=P_.its.filter(i=>i.ms.length||i.lh.length).map(i=>i.d),minD=Math.min(1,...ds),bpl=Math.max(1,Math.min(6,Math.floor((W-PGX-16)/(B*34/minD))));
+/* 20.6: at least 40 units for the shortest note (was 34), so a sharp or flat has room before its note */
+function smBreak(P_,W){const B=P_.B,ds=P_.its.filter(i=>i.ms.length||i.lh.length).map(i=>i.d),minD=Math.min(1,...ds),bpl=Math.max(1,Math.min(6,Math.floor((W-PGX-16)/(B*40/minD)+.1)));
  const L=[];let s=0;while(s<P_.len-1e-6){const e=s==0?P_.up+bpl*B:s+bpl*B;L.push([s,Math.min(e,P_.len)]);s=e}return L}
 /* S is the mode's state (Sheet music or Learn): S.o the song, S.L the line at the top, S.lay the lines for this width.
    nmax: the most lines on the page (Learn: -1, two lines when they fit at a readable size, else one) */
+/* 20.5: a sharp, flat or natural drawn in lines, centred on (cx, cy), a staff space being 12 */
+function accP(ch,cx,cy,cls=''){if(!ch)return '';const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w}"/>`;let s='';
+ if(ch=='♯')s=L(cx-3,cy-14,cx-3,cy+16,1.6)+L(cx+3,cy-16,cx+3,cy+14,1.6)+L(cx-7,cy-2,cx+7,cy-6,3.6)+L(cx-7,cy+7,cx+7,cy+3,3.6);
+ else if(ch=='♭')s=L(cx-4,cy-20,cx-4,cy+6,1.8)+`<path d="M${cx-4} ${cy+6}C${cx+8} ${cy} ${cx+7} ${cy-8} ${cx-4} ${cy-2}" fill="none" stroke-width="2.6"/>`;
+ else if(ch=='♮')s=L(cx-3,cy-16,cx-3,cy+7,1.6)+L(cx+3,cy-7,cx+3,cy+16,1.6)+L(cx-3,cy-3,cx+3,cy-5,3.2)+L(cx-3,cy+7,cx+3,cy+5,3.2);
+ else return `<text class="clef acc" x="${cx-6}" y="${cy+7}">${ch}</text>`;
+ return `<g class="accp${cls?' '+cls:''}" data-a="${ch}">${s}</g>`}
 function pageLay(S,nmax){const P_=pgPrep(S.o),r=$('.stf.fpst')?.getBoundingClientRect(),bw=Math.max(240,(r?.width||FPW)-16),bh=Math.max(80,(r?.height||200)-16);
- const [v0,v1]=pgV(P_),h=v1-v0,n=nmax<0?(bh/(2*h)>=.5?2:1):Math.max(document.body.classList.contains('port')?2:1,Math.min(nmax,Math.floor(bh/(h*.85)))),sc=Math.min(1.1,bh/(n*h)),W=Math.round(Math.max(document.body.classList.contains('port')?300:FPW,bw/sc));
+ const [v0,v1]=pgV(P_),h=v1-v0,n=nmax<0?(bh/(2*h)>=.5?2:1):Math.max(document.body.classList.contains('port')?2:1,Math.min(nmax,Math.floor(bh/(h*1.3)))),sc=Math.min(1.3,bh/(n*h)),W=Math.round(Math.max(document.body.classList.contains('port')?300:FPW,bw/sc));
  if(S.lay?.W!==W){const a0=S.lay?S.lay.lines[S.L]?.[0]??0:0,lines=smBreak(P_,W);S.L=Math.max(0,lines.findIndex(([a,b])=>a0<b-1e-6));S.lay={W,lines}}
  return Object.assign(S.lay,{n,v0,h})}
 const smLay=()=>pageLay(SM,4);
@@ -2450,7 +2502,7 @@ function srCard(){if(PG.o!==SR.fo)return;PG.cur=SR.ci;PG.rep=SR.rep;pgDraw();SR.
 const srNpm=()=>Math.round(SR.ci/Math.max(.05,(performance.now()-SR.ts)/60000));
 function srHit(m){if(!SR.L||SR.kind!='flash'||SR.st!='card'||m==null)return;const want=SR.cards[SR.ci];
  if(m!==want){SR.tries++;SR.rep[SR.ci]={w:'wrong',got:[m]};pgDraw();const oc=pc(m)==pc(want);if(SR.tries>=2||oc)keyOn(want,'next');return coach(oc?octMsg(m,want):R(['Not that one. Look at the note again.','Nearly! Read the note once more.']))}
- kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));const dt=(performance.now()-SR.t0)/1000;SR.rep[SR.ci]=SR.tries?{w:'right',late:1}:{w:'right'};pgDraw();sfx.good(1);
+ kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));const dt=(performance.now()-SR.t0)/1000;SR.rep[SR.ci]=SR.tries?{w:'right',late:1}:{w:'right'};pgDraw();nbAt(pgHead(pgPrep(SR.fo).its[SR.ci].b),want);
  if(!SR.tries){SR.ok++;SR.times.push(dt)}else SR.missed.push(want);
  const sn=SR.stat[want]=SR.stat[want]||{n:0,b:0,k:0,t:0};sn.n++;if(SR.tries)sn.b++;else{sn.k++;sn.t+=Math.min(dt,10)}
  /* straight on to the next note: no wait after a right one (Yan 12/24: a pause before going on, "i hate this"); the played note stays green */
@@ -2508,10 +2560,10 @@ const csKey=()=>'apond.cascade.'+(P?.id||'x');
 const CS_HANDS={b:['Both',CS_ORDER],r:['Right hand',[60,62,64,67,65,69,71,72,74,76,77,79]],l:['Left hand',[48,50,52,53,55,57,59,47,45,43,41]]},CS_SLOT=['known','npm','ses','best','top','fin','ch','chn','chok'];
 const csH=()=>CS.hand||'b',csOrd=h=>{const o=CS_HANDS[h||csH()][1],f=o.filter(m=>m>=FP.lo&&m<=kHi());return f.length>=3?f:o},csNames=n=>(n.ms||[n.m]).map(m=>SH[pc(m)]).join(' ');
 function csRaw(){let a={};try{a=JSON.parse(localStorage.getItem(csKey())||'{}')||{}}catch{}return a&&typeof a=='object'?a:{}}
-const CSV={},CSN=['c','cs','d','ds','e','f','fs','g','gs','a','as','b'];let csVs=null,CSAY=true;try{CSAY=localStorage.getItem('apond.csay')!='off'}catch{}
+const CSV={},CSN=['c','cs','d','ds','e','f','fs','g','gs','a','as','b'];let csVs=null,CSAY=false;try{CSAY=localStorage.getItem('apond.csay2')=='on'}catch{}
 function csVoice(){const c=ac();for(const k of CSN)if(!CSV[k])CSV[k]=fetch('voice/n-'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>c.decodeAudioData(b)).then(b=>{const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++;CSV[k]={b,off:Math.max(0,i/b.sampleRate-.01)}}).catch(()=>{delete CSV[k]})}
 function csSay(m){CS.said1=SH[pc(m)];if(!CSAY)return;const v=CSV[CSN[pc(m)]];if(!v?.b)return;try{csVs?.stop()}catch{}const c=ac(),src=c.createBufferSource(),g=c.createGain();g.gain.value=.6;src.buffer=v.b;src.connect(g).connect(MST);src.start(c.currentTime+.03,v.off);csVs=src}
-function csSayT(){CSAY=!CSAY;try{localStorage.setItem('apond.csay',CSAY?'on':'off')}catch{}try{csVs?.stop()}catch{}const b=$('#cssay');if(b)b.setAttribute('aria-pressed',CSAY)}
+function csSayT(){CSAY=!CSAY;try{localStorage.setItem('apond.csay2',CSAY?'on':'off')}catch{}try{csVs?.stop()}catch{}const b=$('#cssay');if(b)b.setAttribute('aria-pressed',CSAY)}
 function csGet(h){h=CS_HANDS[h]?h:csH();const raw=csRaw(),sl=h=='b'?raw:(raw.h?.[h]||{}),a={...sl,pops:raw.pops,friends:raw.friends,hand:h},o=CS_HANDS[h][1];delete a.h;
  a.known=Array.isArray(a.known)?a.known.filter(m=>o.includes(m)):[];for(const m of o.slice(0,3))if(!a.known.includes(m))a.known.push(m);      /* 15.2: never fewer than the first three */a.npm=Math.max(CS_MIN,Math.min(CS_MAX,+a.npm||CS_START));a.ch=+a.ch||0;return a}
 function csPut(a){const h=CS_HANDS[a.hand]?a.hand:csH(),raw=csRaw();if(h=='b'){const {hand,h:_h,...r}=a;Object.assign(raw,r)}else{raw.h=raw.h&&typeof raw.h=='object'?raw.h:{};const sl={};CS_SLOT.forEach(k=>{if(a[k]!=null)sl[k]=a[k]});raw.h[h]=sl;if(a.pops!=null)raw.pops=a.pops;if(a.friends)raw.friends=a.friends}
@@ -2623,11 +2675,11 @@ function csHit(m){if(!CS.on||m==null)return;if(CS.end)return;if(CS.t<CS.lead)ret
 function csPop(hit){const m=hit.m,calm=calmFX(),tt=Math.max(0,CS.t-Math.max(hit.born+.12,hit.tg??CS.t)),sp=Math.max(0,Math.min(1,1-tt/(csFall()*.75)));
  hit.st='pop';hit.tm=0;kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));csLetter(hit);if(hit.ms.length>1){CS.A.chn=(CS.A.chn||0)+1;if(!hit.bad)CS.A.chok=(CS.A.chok||0)+1}
  if(!hit.bad){if(hit.ms.length==1){const s=CS.stat[m]=CS.stat[m]||{n:0,b:0,k:0,t:0};s.k++;s.t+=Math.min(9,tt)}csRes(hit,true);CS.rr.push(1-.6*(1-sp));CS.rt.push(tt);const pts=Math.round((10+20*sp)*(hit.gold?3:1)*(hit.ms.length>1?1.5:1)*csMul());CS.score+=pts;CS.tot=(CS.tot||0)+1;csLife(1);
-   csFx(hit.x+34,hit.y-30,0,-60,.9,`<text class="csw">+${pts}</text>`,'csp');if(hit.gold){csBan('Golden bubble! ×3');[0,4,7,12].forEach((d,i)=>bell(84+d,i*.06,.08,.7))}
-   if(CS.streak&&CS.streak%10==0){csBan(R([`${CS.streak} in a row!`,`${CS.streak} in a row! The pond is glowing!`,`Wow, ${CS.streak} in a row!`]));[0,2,4,7,9,12].forEach((d,i)=>bell(79+d,.05+i*.06,.07,.8))}
+   csFx(hit.x+34,hit.y-30,0,-60,.9,`<text class="csw">+${pts}</text>`,'csp');if(hit.gold)csBan('Golden bubble! ×3');
+   if(CS.streak&&CS.streak%10==0){csBan(R([`${CS.streak} in a row!`,`${CS.streak} in a row! The pond is glowing!`,`Wow, ${CS.streak} in a row!`]))}
    const A=CS.A,fl=A.friends||[];if(CS.tot>=20+50*fl.length){const nx=CS_FRIENDS.findIndex((f,i)=>!fl.includes(i));if(nx>=0){A.friends=[...fl,nx];csPut({...csGet(),friends:A.friends,pops:CS.tot});setTimeout(()=>{if(CS.on){csBan(`${CS_FRIENDS[nx][1]} moved into your pond! ${CS_FRIENDS[nx][0]}`);csLay();[0,4,7,11,12].forEach((d,i)=>bell(72+d,i*.09,.08,.9))}},hit.gold||CS.streak%10==0?1600:0)}}}
  else{CS.score+=5;CS.tot=(CS.tot||0)+1;csFx(hit.x+34,hit.y-30,0,-60,.9,'<text class="csw">+5</text>','csp')}
- CS.axT=Math.max(60,Math.min(CS.W-60,hit.x));CS.hop=.35;bell(m+24,.02,.06,.35);
+ CS.axT=Math.max(60,Math.min(CS.W-60,hit.x));CS.hop=.35;
  if(!calm){const ay=CS.H-CS.axS*.7;for(let i=1;i<=5;i++){const q=i/6;csFx(CS.axT+(hit.x-CS.axT)*q,ay+(hit.y-ay)*q,0,-20,.18+i*.05,`<circle r="${2+i*.5}"/>`,'csz')}
   for(let i=0;i<10;i++){const a=i/10*6.28+Math.random()*.4,sp=90+Math.random()*90;csFx(hit.x+Math.cos(a)*CS_R*.6,hit.y+Math.sin(a)*CS_R*.6,Math.cos(a)*sp,Math.sin(a)*sp,.5+Math.random()*.3,`<circle r="${2+Math.random()*3}"/>`,hit.gold?'csg':'csd',120)}}
  csHud()}
@@ -2707,7 +2759,7 @@ function nlNotes(){modeCardOff();nlClear();Object.assign(NL,{st:'notes',i:0,got:
 function nlFocus(){const k=NL.ks[NL.i],b=pgPrep(NL.o).its[k].b,{lines}=nlLay();NL.L=Math.max(0,lines.findIndex(([a,c])=>b<c-1e-6));PG.cur=k;pgDraw();nlMark()}
 function nlHit(m,src,x){if(!NL.o||m==null)return;
  if(NL.st=='tplay'){const c=ac();if(NL.any)m=kz(NL.o.st[NL.win.ks[0]])[0];const tt=src=='mic'&&x?.when?x.when-micLat(c):(src=='midi'&&x?.when?x.when:c.currentTime)-NL.win.lat;
-  if(!NL.sr&&nlWait(m,tt))return;NL.notes.push({m,t:tt-(NL.off||0)});NL.lastT=c.currentTime;return}
+  if(!NL.sr&&nlWait(m,tt))return;if(NL.sr)nlBurst(m,tt);NL.notes.push({m,t:tt-(NL.off||0)});NL.lastT=c.currentTime;return}
  if(NL.st!='notes')return;const k=NL.ks[NL.i],want=kz(NL.o.st[k]);
  if(!want.includes(m)){NL.bad.add(k);PG.rep[k]={w:'wrong',got:[m]};pgDraw();const oc=want.find(n=>pc(n)==pc(m));if((NL.sr&&++NL.wr>=2)||oc!=null)want.forEach(n=>keyOn(n,'next'));if(oc!=null)return coach(octMsg(m,oc));return coach(R(['Not that one. Look at the note again.','Oops! Check the note and try again.','Nearly! Read the note once more.']))}
  NL.got.add(m);if(!want.every(n=>NL.got.has(n)))return;NL.got.clear();if(!NL.bad.has(k))NL.okk.add(k);NL.wr=0;kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));if(PG.rep[k]){delete PG.rep[k];coach("That's it!")}NL.i++;if(NL.i>=NL.ks.length)return nlNotesDone();nlFocus()}
@@ -2725,7 +2777,7 @@ function nlNotesDone(){const o=NL.o,N=NL.ks.length,pct=NL.sr?Math.round(100*(N-N
 function nlTempo(msg){nlClear();NL.L=0;NL.res=[];PG.cur=-1;nlChunk(msg||`Learn ${NL.o.t}, step 2: the tempo, two lines at a time. After the count-in, play with the metronome. If a note is wrong or not played, the music waits for it, but only notes played in time count. ${tLab(NL.o)}. Get ready…`)}
 function nlChunk(msg){modeCardOff();nlClear();const o=NL.o,P_=pgPrep(o),y=nlLay(),last=NL.sr?y.lines.length-1:Math.min(y.lines.length,NL.L+y.n)-1,s0=y.lines[NL.L][0],s1=y.lines[last][1],bpm=spd(o),spb=60/bpm,B=Math.ceil(P_.B),c=ac(),now=c.currentTime,start=now+ciLead(B,spb);
  const ks=P_.its.filter(i=>i.b>=s0-1e-6&&i.b<s1-1e-6&&(i.ms.length||i.lh.length)).map(i=>i.k);
- NL.win={start,spb,ks,s0,end:start+(s1-s0)*spb,lat:(c.outputLatency||c.baseLatency||0)};NL.notes=[];NL.lastT=start;NL.st='tplay';Object.assign(NL,{off:0,hold:null,wi:0,wgot:new Set(),waited:new Set(),hw:{}});PG.rep={};PG.cur=-1;
+ NL.win={start,spb,ks,s0,end:start+(s1-s0)*spb,lat:(c.outputLatency||c.baseLatency||0)};NL.notes=[];NL.bu=new Set();NL.lastT=start;NL.st='tplay';Object.assign(NL,{off:0,hold:null,wi:0,wgot:new Set(),waited:new Set(),hw:{}});PG.rep={};PG.cur=-1;
  mtSync(start-s0*spb,bpm,P_.B,P_.up,start-CI_BARS*B*spb);MT.force=true;pgDraw();nlMark();nlCur();coach(msg||(last>NL.L?`Lines ${NL.L+1} and ${last+1}. Get ready…`:`Line ${NL.L+1}. Get ready…`));
  ciShow(start,B,spb,NL.any?'Tap!':'Play!',()=>NL.o===o&&NL.st=='tplay');
  NL.cts.push(setTimeout(()=>{if(NL.o===o&&NL.st=='tplay')coach(NL.any?'Tap!':'Play!')},(start-now)*1000));
@@ -2742,6 +2794,8 @@ function nlWait(m,tt){const w=NL.win;if(NL.wi>=w.ks.length)return false;const o=
   NL.off=ac().currentTime-NL.hold.e;NL.hold=null;MT.hold=false;NL.wi++;NL.wgot.clear();delete PG.rep[k];mtSync(w.start+NL.off-w.s0*w.spb,spd(o),P_.B,P_.up);pgDraw();coach('Good! Keep going.');return true}
  if(want.includes(m)&&tt-NL.off>=due-Math.max(.25,.5*w.spb)){NL.wgot.add(m);if(want.every(n=>NL.wgot.has(n))){NL.wi++;NL.wgot.clear()}}
  return false}
+function nlBurst(m,tt){const w=NL.win;if(!w)return;const P_=pgPrep(NL.o),te=tt-(NL.off||0),tol=Math.max(.25,.5*w.spb);NL.bu=NL.bu||new Set();
+ const k=w.ks.find(k=>!NL.bu.has(k)&&kz(NL.o.st[k]).includes(m)&&Math.abs(w.start+(P_.its[k].b-w.s0)*w.spb-(te-(w.lat||0)))<=tol);if(k==null)return;NL.bu.add(k);nbAt(pgHead(P_.its[k].b),m)}
 function nlWaitCheck(){const w=NL.win;if(NL.sr||NL.hold||NL.wi>=w.ks.length)return;const k=w.ks[NL.wi],due=w.start+(pgPrep(NL.o).its[k].b-w.s0)*w.spb,te=AC.currentTime-NL.off;
  if(te-w.lat>due+Math.max(.13,.3*w.spb)){NL.hold={k,e:te};NL.waited.add(k);MT.hold=true;coach('The music waits: play the right note to go on.')}}
 /* after a run that waited: the notes it waited on are not in time */

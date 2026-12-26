@@ -375,7 +375,7 @@ if (MIC) {      /* the sound check listens */
   await more(); await page.click('#flab'); await sleep(100);
   const lt1 = await page.evaluate(() => { const h = [...document.querySelectorAll('#fpn .nh')], l = [...document.querySelectorAll('#fpn .nl')]; return { ok: h.length > 5 && h.length === l.length && h.every((e, i) => Math.abs(+e.getAttribute('cx') - +l[i].getAttribute('x')) < .01 && +e.getAttribute('rx') >= 10), b: document.querySelector('#flab').textContent }; });
   await page.click('#flab'); await page.click('#fmore');
-  check('the staff is clean (14.3): solid white note heads and no letters; More → Letters puts each letter inside its note head', lt0.h > 5 && !lt0.l && /244, 247, 255/.test(lt0.fill) && lt0.b === 'Letters: off' && lt1.ok && lt1.b === 'Letters: on', JSON.stringify([lt0, lt1]));
+  check('the staff is clean (14.3): solid note heads in ink on paper (20.6) and no letters; More → Letters puts each letter inside its note head', lt0.h > 5 && !lt0.l && /28, 22, 51/.test(lt0.fill) && lt0.b === 'Letters: off' && lt1.ok && lt1.b === 'Letters: on', JSON.stringify([lt0, lt1]));
   check('notes on the staff are crisp: solid, no glow', await page.evaluate(() => { const h = [...document.querySelectorAll('#fpn .nh')]; return h.length > 5 && h.every(e => getComputedStyle(e).filter === 'none'); }));
   /* record, keep, play back */
   await page.click('#frec');
@@ -548,7 +548,7 @@ if (MIC) {      /* the sound check listens */
   check('while it is played: no glow, no ghost notes, no marks, no words (even after a wrong and a skipped note)', rc_mid.raw === 'Play!' && !rc_mid.glow && !rc_mid.gh && !rc_mid.marks && rc_mid.st === 'play', JSON.stringify(rc_mid));
   await T.until(() => __t.RT.st === 'rev', 25000);
   const rc_r1 = await page.evaluate(() => { const r = __t.RT.res, q = c => document.querySelectorAll('#fpsvg ' + c).length; return { n: r.n, ok: r.ok, wrong: r.wrong, miss: r.miss, extra: r.extra, early: r.early, late: r.late, short: r.short, gWrong: q('.g-wrong'), gMiss: q('.gmiss'), gLate: q('.g-late'), gShort: q('.g-short .gsh'), gOk: q('.g-ok'), key: document.querySelector('#fwp').textContent, btn: ['#fnext', '#fagain', '#fhear'].map(s => document.querySelector(s).hidden ? '' : document.querySelector(s).textContent).join('|'), raw: __t.RAW }; });
-  check('it ends by itself after the last note; ghost notes show the wrong note (red ✗), the missed one (dashed ring), the late one (▸) and the one let go too soon (a cut tail); the rest right', rc_r1.wrong === 1 && rc_r1.miss === 1 && rc_r1.late === 1 && rc_r1.short === 1 && rc_r1.early === 0 && rc_r1.extra === 0 && rc_r1.ok === rc_r1.n - 2 && rc_r1.n === rc_nR && rc_r1.gWrong === 1 && rc_r1.gMiss === 1 && rc_r1.gLate === 1 && rc_r1.gShort === 1 && rc_r1.gOk >= 10, JSON.stringify(rc_r1));
+  check('it ends by itself after the last note; ghost notes show the wrong note (red ✗), the missed one (dashed ring), the late one (▸) and the one let go too soon (a cut tail); the rest right', rc_r1.wrong === 1 && rc_r1.miss === 1 && rc_r1.late === 1 && rc_r1.short === 1 && rc_r1.early === 0 && rc_r1.extra === 0 && rc_r1.ok === rc_r1.n - 2 && rc_r1.n === rc_nR && rc_r1.gWrong === 1 && rc_r1.gMiss === 1 && rc_r1.gLate === 1 && rc_r1.gShort === 1 && rc_r1.gOk >= 6, JSON.stringify(rc_r1));      /* 20.6: the larger staff puts fewer notes on the page */
   check('the review: a key to the ghost notes, a kind summary, and Finish, Play again and How you played', /right.*early, late.*held too short.*wrong.*extra.*missed/.test(rc_r1.key) && rc_r1.btn === 'Finish ✓|↺ Play again|▶ How you played' && /^\d+ of \d+ notes right: 1 wrong, 1 missed, 1 late, 1 held too short\./.test(rc_r1.raw), JSON.stringify(rc_r1));
   await page.click('#fhear'); await sleep(300);
   check('How you played plays back what was played', await page.evaluate(() => !!__t.PB.ev && /Playing/.test(document.querySelector('#fhear').textContent) && __t.RT.st === 'rev'));
@@ -586,7 +586,7 @@ if (MIC) {      /* the sound check listens */
     back: [document.querySelector('#fsback').hidden, document.querySelector('#fsback').disabled], next: document.querySelector('#fsnext').hidden, p: document.querySelector('#fwp').textContent, stop: document.querySelector('#fsong').textContent }));
   const sm0 = await sm_look();
   check('Sheet music: the music shows, page 1, with no cursor and no marks', sm0.o === 'green-r' && sm0.L === 0 && sm0.its >= 8 && !sm0.cur && !sm0.marks && !sm0.tl && !sm0.back[0] && sm0.back[1] && !sm0.next && /^Sheet music · Greensleeves \(right hand\) · page 1 of/.test(sm0.p) && /Stop/.test(sm0.stop), JSON.stringify(sm0));
-  check('the page is as wide as the screen allows, with whole lines stacked: more than the old two bars a line', sm0.W > 900 && sm0.sys === sm0.n && sm0.nl >= 3 * sm0.n && sm0.nl < 15, JSON.stringify(sm0));
+  check('the page is as wide as the screen allows at the larger staff (20.6), with whole lines stacked', sm0.W > 800 && sm0.sys === sm0.n && sm0.nl >= 3 * sm0.n && sm0.nl < 15, JSON.stringify(sm0));
   await sm_play('all'); const sm1 = await sm_look();
   check('playing to the end of the page turns it, still with no marks', sm1.L === sm0.n && !sm1.cur && !sm1.marks && !sm1.rep && /page 2 of/.test(sm1.p) && !sm1.back[1], JSON.stringify(sm1));
   await sm_play('last'); const sm2 = await sm_look();
@@ -763,7 +763,7 @@ if (MIC) {      /* the sound check listens */
   await page.click('#spx');
   /* key signatures, read-ahead, hands together */
   await page.evaluate(() => __t.srLesson('7.2', true)); await sleep(150);
-  const sr13 = await page.evaluate(() => ({ ks: [...document.querySelectorAll('#fpsvg .ksig')].map(e => e.textContent), acc: [...document.querySelectorAll('#fpsvg .acc:not(.ksig)')].length, notes: __t.NL.o.st.flatMap(x => x.ms) }));
+  const sr13 = await page.evaluate(() => ({ ks: [...document.querySelectorAll('#fpsvg .ksig')].map(e => e.dataset.a || e.textContent), acc: [...document.querySelectorAll('#fpsvg .acc:not(.ksig),#fpsvg .accp:not(.ksig)')].length,      /* 20.6: sharps and flats are drawn in lines (.accp, the sign in data-a) */ notes: __t.NL.o.st.flatMap(x => x.ms) }));
   check('7.2 G major: the key signature shows F sharp, and the notes carry no sharp signs', sr13.ks.length >= 2 && sr13.ks.every(t => t === '♯') && !sr13.acc && sr13.notes.every(m => [66, 67, 69, 71, 72, 74].includes(m)), JSON.stringify(sr13));
   await page.evaluate(() => __t.srLesson('7.1', true)); await sleep(150);
   const sr14 = await page.evaluate(() => __t.NL.o.st.filter(x => x.lh?.length).map(x => x.lh[0]));
