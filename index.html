@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='16.1';</script>
-<script>window.PP_BUILD='2026-12-25 19:14';</script>
+window.PP_VERSION='17.0';</script>
+<script>window.PP_BUILD='2026-12-26 12:14';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -481,7 +481,7 @@ body.csm #fpsvg{visibility:hidden}
 #ffing[aria-pressed="true"]{background:#9fe8ff;color:#0b071f}
 /* while a song is on: the buttons go above, the staff to the top, and the space under it is where the notes fall */
 body.fp.pg .mid>#ans{order:-1}body.fp.pg #stage{flex-direction:column;justify-content:flex-start}body.fp.pg .fptop{flex-direction:row;flex-wrap:wrap;justify-content:center;width:auto;gap:2px 12px}
-body.fp.pg #fpname,body.fp.pg .fpch,body.fp.pg .nehud{display:none}body.studio #frec,body.studio #fped,body.studio #fmine,body.studio .nehud{display:none!important}body.fp.pg .stf.fpst{flex:none;width:min(100%,1000px)}body.fp.pg .stf.fpst svg{max-height:calc(60cqh - 34px)}
+body.fp.pg #fpname,body.fp.pg .fpch,body.fp.pg .nehud{display:none}body.studio #frec,body.studio #fped,body.studio #fmine,body.studio .nehud{display:none!important}.sgadd{margin:14px 4px 4px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.sgadd .btn{text-decoration:none}body.fp.pg .stf.fpst{flex:none;width:min(100%,1000px)}body.fp.pg .stf.fpst svg{max-height:calc(60cqh - 34px)}
 @container app (max-height:520px){body.fp.pg .stf.fpst svg{max-height:calc(100cqh - 66px)}body.fp.pg .stf.fpst{flex:1 1 0}}.cb.wait{animation:cbwait 1s ease-in-out infinite}@keyframes cbwait{50%{box-shadow:0 0 36px var(--cy),0 0 70px rgba(46,242,255,.5)}}.drum.beat{box-shadow:0 0 40px #ffe14d,0 0 70px #ff7a1a;transform:scale(1.05)}
 .drum{background:radial-gradient(circle at 50% 35%,#ffd36e,#ff7a1a);border:3px solid #ffe14d;box-shadow:0 0 22px rgba(255,160,40,.8);color:#2a1200}.drum.hit{box-shadow:0 0 34px #ffb02e}
 /* results, closet, scene change */
@@ -1664,7 +1664,7 @@ function arrLH(st,o){const B=o.beats||4,ts=[];let t=0;st.forEach(x=>{ts.push(t);
   const root=pc(N(r[1]+'3')),iv=o.lv==2?[0]:r[2]=='m'?[0,3,7]:r[2]=='7'?[0,4,10]:[0,4,7];st[k].lh=iv.map(i=>48+(root+i)%12).sort((a,b)=>a-b);st[k].ld=e.t+e.len-ts[k]})}
 function tune(s){const st=[];let dy=null,hp=null;s.trim().split(/\s+/).forEach(tk=>{if(DYV[tk]){dy=tk;return}if(tk=='<'||tk=='>'){hp=tk;return}
  const r=/^([A-G][#b]?\d(?:\+[A-G][#b]?\d)*|R)([,;\-._~=]|@\d+(?:\/\d+)?)?([!*]*)$/.exec(tk);if(!r)throw Error('bad note '+tk);
- const x={ms:r[1]=='R'?[]:r[1].split('+').map(N),d:r[2]?.[0]=='@'?r[2].slice(1).split('/').reduce((a,b)=>a/b):{'':1,',':.5,';':.25,'-':.75,'.':1.5,'_':2,'~':3,'=':4}[r[2]||''],loud:r[3].includes('!'),tr:r[3].includes('*')};
+ const x={ms:r[1]=='R'?[]:r[1].split('+').map(N),d:r[2]?.[0]=='@'?r[2].slice(1).split('/').map(Number).reduce((a,b)=>a/b):{'':1,',':.5,';':.25,'-':.75,'.':1.5,'_':2,'~':3,'=':4}[r[2]||''],loud:r[3].includes('!'),tr:r[3].includes('*')};
  if(dy){x.dy=dy;dy=null}if(hp){x.hp=hp;hp=null}st.push(x)});if(dy||hp)throw Error('a loudness mark with no note after it');dynV(st);return st}
 /* loudness: how hard each step is played. A hairpin (< or >) runs from its note to the next loudness mark */
 const DYV={pp:.3,p:.42,mp:.56,mf:.7,f:.84,ff:1},DYO=Object.keys(DYV),DYW={pp:'very soft',p:'soft',mp:'medium soft',mf:'medium loud',f:'loud',ff:'very loud'};
@@ -1699,6 +1699,15 @@ function tFor(o){if(!o?.hands)return o;const lo=KLO[FP.kn]??21,hi=lo+(FP.kn||88)
  const key=o.id+h+(fits?0:FP.kn);if(TFIT.has(key))return TFIT.get(key);
  const st=h2st(o,{...(fits?{}:{lo,hi}),...(h=='b'?{}:{hand:h})}),all=st.flatMap(kz),x={...o,pg:null,id:h=='b'?o.id:o.id+'-'+h,t:o.t+(h=='r'?' (right hand)':h=='l'?' (left hand)':''),st,min:Math.min(...all),max:Math.max(...all),fitk:fits?0:FP.kn,hand:h,base:o.id};
  TFIT.set(key,x);return x}
+/* 17.0, songs from paper (Yan 12/26: "Give an option to take a picture and upload the song to the game. Or import a PDF."):
+   the scanner (scan/) reads a picture or PDF of sheet music on this device and saves the song here, in localStorage
+   apond.paper, on this device only: never in the player's save, never online. A saved song that does not make sense as
+   the game's note text is left out rather than stop the game. Each is a song for both hands with no other versions */
+const PAPER=(()=>{try{const a=JSON.parse(localStorage.getItem('apond.paper')||'[]');return Array.isArray(a)?a:[]}catch{return[]}})().map(s=>{try{
+ if(!/^pp[a-z0-9]{4,14}$/.test(s.id)||typeof s.r!='string'||typeof s.l!='string')return null;const beats=[1,1.5,2,2.5,3,4,5,6].includes(+s.beats)?+s.beats:4,up=Math.max(0,Math.min(beats,+s.up||0));
+ const o={id:s.id,g:s.id,k:'paper',t:String(s.t||'My song').replace(/[<>&"]/g,'').slice(0,60)||'My song',by:'From your sheet music'+(s.odd?' · not checked':''),bpm:Math.max(40,Math.min(200,Math.round(+s.bpm||90))),beats,up,...(/^\d{1,2}\/\d{1,2}$/.test(s.ts||'')?{ts:s.ts}:{}),r:s.r,l:s.l,lv:1,hands:true,paper:true,odd:+s.odd||0,d:'as read from your sheet music'};
+ if(!h2st(o).some(x=>x.ms.length||x.lh.length))return null;return o}catch{return null}}).filter(Boolean);
+TUNE_SRC.push(...PAPER);
 const TUNES=TUNE_SRC.map(o=>{const st=o.hands?h2st(o):tune(o.n);if(o.lv>1&&!o.hands)arrLH(st,o);const all=st.flatMap(kz);return{...o,st,min:Math.min(...all),max:Math.max(...all)}});
 /* a tune as timed events, the same shape as a recording: [ms, 'd', key, loudness] [ms, 'u', key] [ms, 'p', 0, pedal 1/0] */
 function tuneEv(o){const b=60000/o.bpm,ev=[],pcs=new Set(o.st.flatMap(x=>x.ms.map(pc)));let t=0;o.st.forEach(x=>{const d=x.d*b,dn=(x.md??x.d)*b;x.ms.forEach(m=>{const v0=x.v??o.v??.7,v=x.loud?Math.min(1,v0+.25):v0;
@@ -2510,20 +2519,24 @@ function coursePanel(c){MD.open=c;$('#spt').textContent=HOMEN[c];$('#spb').inner
    for the player's own recordings; each song is one line, and tapping it opens its choices (Listen, Learn, Recital, Sheet
    music, its versions and which keyboards it fits). The courses have their own buttons on the map (16.1); the notes on how Learn,
    Recital and Sheet music work are behind "?". SPK is the open tab, SPO the open song (its group or id), SPH the notes */
-let SPK='beg',SPO=null,SPH=false;
-const SPG=[['beg','First songs'],['holiday','Holiday'],['fun','Fun'],['pop','Pop'],['folk','Folk'],['classic','Classical']];
+let SPK='beg',SPO=null,SPH=false,PAPERGO=(/^#paper=(pp[a-z0-9]+)$/.exec(location.hash)||[])[1]||null;
+const SPG=[['beg','First songs'],['holiday','Holiday'],['fun','Fun'],['pop','Pop'],['folk','Folk'],['classic','Classical'],['paper','My sheet music']];
 const songKey=o=>o.g||o.id;
 function renderSongs(){MD.open='songs';$('#spt').textContent='Songs';if(SPK=='mine')SPK='beg';const row=spRow,lr=lrGet(),l2=nlGet(),rc=rtGet();
- const btns=o=>`<button class="pl" data-a="listen" data-id="${o.base||o.id}">▶ Listen</button><button class="lrn" data-a="learn" data-id="${o.base||o.id}">Learn</button><button data-a="recital" data-id="${o.base||o.id}">Recital</button><button data-a="sheet" data-id="${o.base||o.id}">Sheet music</button>${OLDM()?`<button data-a="along" data-id="${o.base||o.id}">Play along</button><button data-a="learnc" data-id="${o.base||o.id}">Cascading learn</button>`:''}`,
+ const btns=o=>`<button class="pl" data-a="listen" data-id="${o.base||o.id}">▶ Listen</button><button class="lrn" data-a="learn" data-id="${o.base||o.id}">Learn</button><button data-a="recital" data-id="${o.base||o.id}">Recital</button><button data-a="sheet" data-id="${o.base||o.id}">Sheet music</button>${OLDM()?`<button data-a="along" data-id="${o.base||o.id}">Play along</button><button data-a="learnc" data-id="${o.base||o.id}">Cascading learn</button>`:''}${o.paper?`<button data-a="pfix" data-id="${o.base||o.id}">Fix notes</button><button data-a="pdel" data-id="${o.base||o.id}">Delete</button>`:''}`,
   kfit=o=>{const lo=o.min-pc(o.min);return o.min>=48&&o.max<=79?'home':o.max<=lo+31?'shift':o.min>=36&&o.max<=79?'k44':o.min>=36&&o.max<=84?'k49':'full'},kN=f=>f=='full'?88:f=='k49'?49:f=='k44'?44:32,kok=(o,n)=>o.min>=KLO[n]&&o.max<=KLO[n]+n-1||n==32&&kfit(o)=='shift',kbl=o=>{if(o.hands)return `<span class="kfit home" title="Notes ${nn(o.min)} to ${nn(o.max)}">🎹 ${o.fitk?`Made for your ${o.fitk} keys: the notes it does not have move up or down an octave`:`As written, on your ${FP.kn} keys`} · ${nn(o.min)}–${nn(o.max)} · plays on 32, 49 and 88 keys</span>`;const f=kfit(o);return `<span class="kfit ${f}${kN(f)>FP.kn?' big':''}" title="Notes ${nn(o.min)} to ${nn(o.max)}. Plays on: ${[32,49,88].filter(n=>kok(o,n)).join(', ')}-key keyboards">${[32,49,88].map(n=>`<b class="kz${kok(o,n)?'':' no'}">${kok(o,n)?'✓':'✗'} ${n}</b>`).join('')} keys · ${nn(o.min)}–${nn(o.max)}${f=='shift'?` (32: OCTAVE ${o.min<48?'down':'up'})`:''}${f=='full'?' · needs a full piano':''}</span>`},
   star=o=>(o.hands?' <span class="nwt bh">Both hands</span>':NEWS.has(o.g||o.id)?' <span class="nwt">New</span>':'')+(l2[o.id]?.n>=90?` <span class="lst" title="Learn: ${l2[o.id].t>=90?'notes and tempo':'notes'} mastered">${l2[o.id].t>=90?'★★':'★'}</span>`:'')+(OLDM()&&lr[o.id]?` <span class="lst">${'★'.repeat(lr[o.id].s||0)}${lr[o.id].r>=70?' ♪':''}</span>`:''),
   lvb=(x,o)=>x.hands?`<button class="lv${x.lv===o.lv?' on':''}" data-a="lv" data-g="${x.g}" data-lv="${x.lv}" title="${LVH[x.lv]}: ${x.d}">${LVH[x.lv]}</button>`:`<button class="lv${x===o?' on':''}" data-a="lv" data-g="${x.g}" data-lv="${x.lv}" title="${LVN[x.lv]}: ${kfit(x)=='full'?'needs a full 88-key piano':`fits the ${kN(kfit(x))}-key keyboard`}, ${nn(x.min)} to ${nn(x.max)}">${LVN[x.lv]}${kN(kfit(x))>32?' · '+kN(kfit(x)):''}</button>`;
  let h=`<div class="sgk" role="tablist">${SPG.map(([k,t])=>`<button class="sgt${k==SPK?' on':''}" data-a="grp" data-k="${k}" role="tab" aria-selected="${k==SPK}">${t}</button>`).join('')}<button class="sgt hlp${SPH?' on':''}" data-a="help" aria-pressed="${SPH}" title="How Learn, Recital and Sheet music work">?</button></div>`;
  if(SPH)h+=`<div class="sghelp"><p><b>Learn</b> works from the music, two lines at a time, with only the song's keys lit. First the notes: take your time; a wrong key shows in red and the music waits for the right one; tap any note, or use the arrow keys, to move around the song (★ at 90% right the first time). Then the tempo, with the metronome; it still waits for a wrong note, but only notes in time count (★★ at 90% right and on time).</p><p><b>Recital</b> is a performance: play from the music, line by line, with no help and no word until the end of each line; then see the wrong or missed notes and the timing. <b>Sheet music</b> just puts the music up: no help and no marks; the page turns when you get to the end of it (or use Back and Next page). Speed: <b>${SPD?`${tName(SPD)} ♩=${SPD}`:'as written'}</b> (change it with the Speed button).</p><p>🎹 Each song says which keyboard it fits: <b>32 keys</b> means the small USB keyboard (Keystation Mini 32, C3 to G5) plays all of it at its usual octave; <b>88 keys</b> means it needs a full piano.</p></div>`;
  h+=`<div class="sgl2">${TUNES.filter(o=>(o.k==SPK||o.k2==SPK)&&(o.lv||1)==1).map(o0=>{const key=songKey(o0),vs=o0.g?TUNES.filter(x=>x.g==o0.g):[o0],o=tFor(vs.find(x=>x.lv==(SPL[o0.g]||1))||o0),op=SPO==key,f=kfit(o),big=!o.hands&&kN(f)>FP.kn;
-  return `<div class="sg2${op?' open':''}" data-key="${key}"><button class="sgn" data-a="open" data-id="${key}" aria-expanded="${op}"><b>${o.t}${star(o)}</b><small>${o.by}${big?` · <span class="kbig">needs ${f=='full'?'a full piano':kN(f)+' keys'}</span>`:''}</small></button>${op?`<div class="sga"><div class="sg">${o0.g?`<span class="lvs">${vs.map(x=>lvb(x,o)).join('')}</span>${o.hands?`<span class="lvs hds">${[['b','Both hands'],['r','Right hand'],['l','Left hand']].map(([h,n])=>`<button class="lv${SPHD==h?' on':''}" data-a="hand" data-h="${h}" aria-pressed="${SPHD==h}">${n}</button>`).join('')}</span>`:''}`:''}<div>${btns(o)}</div></div><small class="sgm">${tName(o.bpm)}${o.g?` · ${o.hands?LVH[o.lv]+': '+o.d:LVN[o.lv]+': '+LVD[o.lv]}`:''}${rc[o.id]!=null?` · recital best ${rc[o.id]}%`:''}</small>${kbl(o)}</div>`:''}</div>`}).join('')}</div>`;
+  return `<div class="sg2${op?' open':''}" data-key="${key}"><button class="sgn" data-a="open" data-id="${key}" aria-expanded="${op}"><b>${o.t}${star(o)}</b><small>${o.by}${big?` · <span class="kbig">needs ${f=='full'?'a full piano':kN(f)+' keys'}</span>`:''}</small></button>${op?`<div class="sga"><div class="sg">${o0.g?`${o0.paper?'':`<span class="lvs">${vs.map(x=>lvb(x,o)).join('')}</span>`}${o.hands?`<span class="lvs hds">${[['b','Both hands'],['r','Right hand'],['l','Left hand']].map(([h,n])=>`<button class="lv${SPHD==h?' on':''}" data-a="hand" data-h="${h}" aria-pressed="${SPHD==h}">${n}</button>`).join('')}</span>`:''}`:''}<div>${btns(o)}</div></div><small class="sgm">${tName(o.bpm)}${o.g?` · ${o.paper?(o.odd?`${o.odd} bar${o.odd>1?'s':''} in orange still to check (Fix notes)`:o.d):o.hands?LVH[o.lv]+': '+o.d:LVN[o.lv]+': '+LVD[o.lv]}`:''}${rc[o.id]!=null?` · recital best ${rc[o.id]}%`:''}</small>${kbl(o)}</div>`:''}</div>`}).join('')}</div>`;
+ if(SPK=='paper')h+=`<div class="sgadd"><a class="btn" id="scanGo" href="scan/">📷 Add a song from a picture or PDF</a><p class="note">${PAPER.length?'':'No songs yet. '}Take a picture of a page of piano music, or open a PDF: the game reads the notes, you check them, and the song appears here. Kept on this device only.</p></div>`;
  $('#spb').innerHTML=`<div class="tps">${h}</div>`}
 $('#spx').onclick=()=>$('#sp').close();
+/* a song from paper deleted: off this device and out of the list */
+function paperDel(id){try{localStorage.setItem('apond.paper',JSON.stringify(JSON.parse(localStorage.getItem('apond.paper')||'[]').filter(s=>s.id!=id)))}catch{}
+ for(const A of [PAPER,TUNE_SRC,TUNES]){const k=A.findIndex(o=>o.id==id);if(k>=0)A.splice(k,1)}TFIT.clear();if(SPO==id)SPO=null}
 /* My recordings (Free play): the player's own songs, kept on this device; playing one stays in Free play */
 function renderMine(){MD.open='mine';$('#spt').textContent='My recordings';const mine=recList();$('#spb').innerHTML='<div class="tps">'+(mine.length?`<div class="sgl">${mine.map(s=>spRow(s.n,`${mmss(s.ev.at(-1)?.[0]||0)} · ${new Date(s.at).toLocaleDateString()}`,`<button class="pl" data-a="mine" data-id="${s.id}">▶ Play</button><button data-a="del" data-id="${s.id}">Delete</button>`)).join('')}</div>`
  :'<p class="note">Press <b>● Record</b>, play your song, then <b>Stop recording</b>. Your songs are kept on this device.</p>')+'</div>'}
@@ -2535,6 +2548,9 @@ $('#spb').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;co
  if(a=='hand'){SPHD=b.dataset.h;return renderSongs()}
  if(a=='grp'){SPK=b.dataset.k;SPO=null;renderSongs();$('#sp').scrollTop=0;return}
  if(a=='open'){SPO=SPO==id?null:id;return renderSongs()}
+ if(a=='pfix'){location.href='scan/?fix='+encodeURIComponent(id);return}
+ if(a=='pdel'){b.textContent='Delete it?';b.dataset.a='pdel2';return}
+ if(a=='pdel2'){paperDel(id);return renderSongs()}
  if(a=='help'){SPH=!SPH;return renderSongs()}
  MD.from=MD.open;$('#sp').close();modeStopAll();if(a=='cascade')return csStart();if(a=='sr')return srGo();if(a=='rh')return rhGo();if(a=='srplace')return srPlace();if(a=='srweak')return srWarm(true);if(a=='srl')return srLesson(id);if(a=='drill')return OLDM()?drStart():0;if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)recPlay(s);return}
  const o=tFor(TUNES.find(o=>o.id==id));if(!o)return;spdNew('song:'+o.id);if(a=='listen')songListen(o);else if(a=='learn')nlStart(o);else if(a=='learnc'&&OLDM())lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else if(a=='along'&&OLDM())fwStart(o)};
@@ -2559,7 +2575,8 @@ function spdShow(){spdPos();if(LRN.o)lsMark()}
 
 /* ---------- screens ---------- */
 function show(id){tpClose();modeCardOff();$$('.scr').forEach(s=>s.classList.toggle('on',s.id=='s-'+id));SCREEN=id;offShow();{const on=id=='play'&&!!G?.free;document.body.classList.toggle('fp',on);fpLook();if(id=='play')neOn();else neOff()}if(id!='play')$('#tc')?.remove();document.body.classList.toggle('tester',isT());$('#tblock').hidden=!!G?.free;if($('#tp').open)$('#tp').close();if($('#ip').open)$('#ip').close();if(id!='play'){clearT();songsOff();fpAll();if(G){G.live=false;G.rt=null}G=null}
- if(id=='map')renderMap();if(id=='prof')renderProf();if(id=='clo')renderClo()}
+ if(id=='map')renderMap();if(id=='prof')renderProf();if(id=='clo')renderClo();
+ if(id=='map'&&PAPERGO){const g=PAPERGO;PAPERGO=null;try{history.replaceState(null,'',location.pathname+location.search)}catch{}SPK='paper';SPO=TUNES.some(o=>o.id==g)?g:null;setTimeout(()=>$('#goSongs')?.click(),0)}}
 function totalStars(p){return Object.values(p.lv).reduce((a,b)=>a+(b.stars||0),0)}
 let pick='pink';
 function renderProf(){$('#heroPic').innerHTML=lotl({morph:'pink',stage:4,acc:'phones'})+'<div class="mini-kb">'+'<i></i>'.repeat(10)+[1,2,4,5,6,8,9].map(k=>`<b style="left:${k*9.6+3}%"></b>`).join('')+'</div>';

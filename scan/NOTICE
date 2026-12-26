@@ -1,0 +1,18 @@
+Piano Pond's scanner (this folder): add a song from a picture or PDF of sheet music.
+
+The scanner's own code (index.html, scan.js, xml2song.js) is licensed under the GNU Affero General Public License
+version 3 (LICENSE), because it works with homr-web. It is a page of its own: the game (../index.html) does not load
+it and only reads the songs it saves on the device. This repository, https://github.com/yshi41/axolotl-piano, is the
+source offer for everything served here; tools/build-scan.mjs rebuilds vendor/ and models/ from their sources.
+
+Outside parts, unchanged except for bundling:
+- vendor/homr.js, vendor/homr-worker.js: homr-web 0.6.4, https://github.com/jymen/homr-web, AGPL-3.0, a port of homr
+  0.7.0 by Christian Liebhardt, https://github.com/liebharc/homr, AGPL-3.0. Bundled with onnxruntime-web 1.30.0 (MIT,
+  Microsoft), OpenCV.js 4.12 from @techstark/opencv-js (Apache-2.0), delaunator (ISC) and robust-predicates (Unlicense).
+- vendor/ort-wasm-simd-threaded*.{mjs,wasm}: onnxruntime-web 1.30.0, MIT.
+- vendor/verovio-module.mjs, vendor/verovio.mjs: Verovio 6.5.0, https://www.verovio.org, LGPL-3.0.
+- vendor/pdf.min.mjs, vendor/pdf.worker.min.mjs: PDF.js 6.5.438 (pdfjs-dist), Mozilla, Apache-2.0.
+- models/: homr's segmentation model (from oemer, https://github.com/BreezeWhite/oemer, MIT) and transformer (from
+  Polyphonic-TrOMR, https://github.com/NetEase/Polyphonic-TrOMR, Apache-2.0), as homr's onnx_checkpoints release
+  publishes them; PaddleOCR's PP-OCRv6 small detection and recognition and v2.0 mobile direction models as RapidOCR 3.9.2
+  ships them (Apache-2.0); homr-web's tab digit classifier, trained on MNIST (CC BY-SA 3.0).

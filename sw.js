@@ -3,8 +3,10 @@
    - the page itself (index.html) comes from the network first, so a new version shows up as soon as there is a
      connection; with none (or a very slow one) the saved copy is used
    - recordings and fonts come from the saved copy first; they are fetched in the background after the first visit
-   - the save service and version.json are never kept: they always go to the network */
-const BUILD = '2026-12-25 19:14';
+   - the save service and version.json are never kept: they always go to the network
+   - the scanner (scan/) is never kept either; its pages get the cross-origin isolation headers GitHub Pages cannot send,
+     so its music reader may use every core (17.0) */
+const BUILD = '2026-12-26 12:14';
 const MEDIA_V = 'e653c6b78a35';
 const MEDIA = ["piano/A0.mp3","piano/A1.mp3","piano/A2.mp3","piano/A3.mp3","piano/A4.mp3","piano/A5.mp3","piano/A6.mp3","piano/A7.mp3","piano/C1.mp3","piano/C2.mp3","piano/C3.mp3","piano/C4.mp3","piano/C5.mp3","piano/C6.mp3","piano/C7.mp3","piano/C8.mp3","piano/Ds1.mp3","piano/Ds2.mp3","piano/Ds3.mp3","piano/Ds4.mp3","piano/Ds5.mp3","piano/Ds6.mp3","piano/Ds7.mp3","piano/Fs1.mp3","piano/Fs2.mp3","piano/Fs3.mp3","piano/Fs4.mp3","piano/Fs5.mp3","piano/Fs6.mp3","piano/Fs7.mp3","voice/abc.mp3","voice/bass1.mp3","voice/beats.mp3","voice/bswim.mp3","voice/buns.mp3","voice/c.mp3","voice/catch1.mp3","voice/chord.mp3","voice/cmaj.mp3","voice/de.mp3","voice/dyn.mp3","voice/fam.mp3","voice/fgab.mp3","voice/free.mp3","voice/gfmaj.mp3","voice/half.mp3","voice/hilo.mp3","voice/index.json","voice/mary.mp3","voice/mood.mp3","voice/ode.mp3","voice/sharp.mp3","voice/staff.mp3","voice/star.mp3","voice/step.mp3","voice/tap.mp3","voice/treb1.mp3","voice/treb2.mp3","voice/tswim.mp3"];
 const CORE = ['./', 'index.html', 'ear.js', 'midi.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
@@ -55,6 +57,12 @@ self.addEventListener('message', e => {
   e.waitUntil(status().then(s => { e.source?.postMessage(s); if (!s.ready) return fill(); }));
 });
 
+function isolate(r) {
+  if (!r || r.type === 'opaque' || r.status === 0) return r;
+  const h = new Headers(r.headers);
+  h.set('Cross-Origin-Opener-Policy', 'same-origin'); h.set('Cross-Origin-Embedder-Policy', 'require-corp'); h.set('Cross-Origin-Resource-Policy', 'same-origin');
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+}
 const timeout = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('slow')), ms))]);
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url);
@@ -62,6 +70,10 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) {
     const p = u.pathname.slice(new URL(self.registration.scope).pathname.length);
     if (p === 'version.json' || p === 'sw.js') return;
+    if (/^scan\//.test(p)) {                    /* the scanner (17.0): always the network, never kept here (its music reader */
+      e.respondWith(fetch(q).then(isolate));    /* keeps its own models); sent cross-origin isolated, which GitHub Pages */
+      return;                                   /* cannot do, so the reader may use every core */
+    }
     if (/^(piano|voice)\//.test(p)) {           /* recordings: the saved copy first */
       e.respondWith(caches.open(MC).then(async c => (await c.match(p)) || fetch(q).then(r => { if (r.ok) c.put(p, r.clone()); return r; })));
       return;
