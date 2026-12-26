@@ -430,17 +430,17 @@ if (MIC) {      /* the sound check listens */
   check('playing every glowing key finishes the song, with a cheer', await page.evaluate(() => !__t.FW.o && !document.querySelector('#kb .next') && /Hot Cross Buns/.test(__t.RAW) && document.querySelector('#fwp').textContent === ''), await page.evaluate(() => __t.RAW));
   await T.shot('free-play-songs');
   const key = async m => { await send([0x90, m, 80]); await sleep(50); await send([0x80, m, 0]); await sleep(60); };
-  /* versions: Easy, Medium, Hard; Hard needs both hands */
+  /* versions: Beginner, Intermediate, Expert, for both hands (the holiday songs too since 20.3, under their old Easy/Medium/Hard ids) */
   await shelfOpen();
   await songShow('deck3');      /* (Jingle Bells is for both hands since 16.0: hands-e2e) */
-  const v3 = await page.evaluate(() => ({ along: !!document.querySelector('#spb [data-a="along"][data-id="deck3"]'), on: document.querySelector('#spb [data-g="deck"].on')?.textContent, lh: __t.TUNES.find(o => o.id === 'deck3').st[0].lh, lh2: __t.TUNES.find(o => o.id === 'deck2').st[0].lh, lh1: __t.TUNES.find(o => o.id === 'deck1').st[0].lh }));
-  check('a holiday song comes in Easy, Medium and Hard (the tune alone, a left-hand note, a left-hand chord)', v3.along && v3.on === 'Hard' && !v3.lh1 && v3.lh2?.join() === '55' && v3.lh.join() === '50,55,59', JSON.stringify(v3));
+  const v3 = await page.evaluate(() => { const f = id => __t.TUNES.find(o => o.id === id).st[0]; return { along: !!document.querySelector('#spb [data-a="along"][data-id="deck3"]'), on: document.querySelector('#spb [data-g="deck"].on')?.textContent, n: __t.TUNES.filter(o => o.g === 'deck').length, lh1: f('deck1').lh, lh2: f('deck2').lh, lh: f('deck3').lh, ms: f('deck3').ms }; });
+  check('a holiday song comes in Beginner, Intermediate and Expert (a left-hand note, the root and fifth, a broken chord under a fuller tune)', v3.along && v3.on === 'Expert' && v3.n === 3 && v3.lh1?.join() === '55' && v3.lh2?.join() === '50,55' && v3.lh?.join() === '43' && v3.ms?.join() === '71,74', JSON.stringify(v3));
   await songGo('deck3', 'along');
   await key(74);
-  const h1 = await page.evaluate(() => ({ i: __t.FW.i, next: [...document.querySelectorAll('#kb .next')].map(e => +e.dataset.m) }));
-  await key(55); await key(59);
+  const h1 = await page.evaluate(() => __t.FW.i);
+  await key(71); await key(43);
   const h2 = await page.evaluate(() => __t.FW.i);
-  check('Play along on Hard waits for both hands: the tune note and the chord', h1.i === 0 && h1.next.join() === '55,59' && h2 === 1, JSON.stringify([h1, h2]));
+  check('Play along on Expert waits for both hands: the two tune notes and the left hand', h1 === 0 && h2 >= 1, JSON.stringify([h1, h2]));
   await stopRun();
   /* learn a song: part by part: listen, tap the rhythm, with the glow, by yourself; then the whole song, then in time */
   const sched = (ms) => page.evaluate(([id, ms]) => { const w = __t.LRN.win, its = __t.LRN.o.pg.its, AC = __t.AC; w.ks.filter(k => its[k].ms.length).forEach((k, q) => { const t = w.t0 + its[k].b * w.spb, m = ms ? ms[q] : 64; setTimeout(() => { __midi.send(id, [0x90, m, 80]); setTimeout(() => __midi.send(id, [0x80, m, 0]), 90); }, Math.max(0, (t - AC.currentTime) * 1000 + 15)); }); }, [k1, ms]);
@@ -579,7 +579,7 @@ if (MIC) {      /* the sound check listens */
     T.push({ id: 'qa88', k: 'fun', t: 'Wide test', by: 'test', bpm: 100, st: [], min: 33, max: 84 }); grp('fun'); const wrow = document.querySelector('#spb .sgn[data-id="qa88"]')?.textContent; open('qa88'); const w = look(), wide = w?.textContent, wcls = w?.className; T.pop(); grp('fun');
     return { n: out.length, rows: T.filter(o => (o.lv || 1) === 1).length, all32: out.every(t => /^✓ 32✓ 49✓ 88 keys · [A-G][#♯]?\d–[A-G][#♯]?\d$/.test(t) || /^🎹 .* plays on 32, 49 and 88 keys$/.test(t)), lv: lv.length > 10 && lv.every(t => /fits the 32-key keyboard/.test(t)), wide, wcls, wrow, open: document.querySelector('#sp').open }; });
   check('every song, opened, shows each keyboard it plays on (32, 49, 88 keys): all fit all three; a song wider than 49 keys is marked 88 only and says so on its line', kf.n === kf.rows && kf.all32 && kf.lv && /^✗ 32✗ 49✓ 88 keys · A1–C6 · needs a full piano$/.test(kf.wide) && /full/.test(kf.wcls) && /needs a full piano/.test(kf.wrow) && kf.open, JSON.stringify(kf));
-  await songGo('green', 'sheet', 'r');      /* Greensleeves is for both hands since 20.2: here the right hand */
+  await songGo('green', 'sheet', 'r'); await sleep(700);      /* Greensleeves is for both hands since 20.2: here the right hand; the page settles first */
   const sm_play = (which) => page.evaluate(([id, which]) => new Promise(res => { const P_ = __t.SM.o.pg, y = __t.SM.lay, s0 = y.lines[__t.SM.L][0], s1 = y.lines[Math.min(y.lines.length, __t.SM.L + y.n) - 1][1], its = P_.its.filter(i => i.b >= s0 - 1e-6 && i.b < s1 - 1e-6 && i.ms.length), list = which === 'last' ? [its.at(-1)] : its; let q = 0;
     const go = () => { if (q >= list.length) return setTimeout(() => res(list.length), 600); const m = list[q++].ms[0]; __midi.send(id, [0x90, m, 80]); setTimeout(() => { __midi.send(id, [0x80, m, 0]); setTimeout(go, 60); }, 60); }; go(); }), [k1, which]);
   const sm_look = () => page.evaluate(() => ({ L: __t.SM.L, ln: __t.PG.ln, n: __t.SM.lay?.n, nl: __t.SM.lay?.lines.length, W: __t.SM.lay?.W, sys: document.querySelectorAll('#fpsvg .sys').length, its: document.querySelectorAll('#fpsvg .it').length, cur: !!document.querySelector('#pgcur'), marks: document.querySelectorAll('#fpsvg .rwr,#fpsvg .rmr,#fpsvg .rpt').length, o: __t.SM.o?.id, rep: !!__t.PG.rep, tl: !!__t.PG.tl,

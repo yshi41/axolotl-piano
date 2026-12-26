@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='20.2';</script>
-<script>window.PP_BUILD='2026-12-26 14:53';</script>
+window.PP_VERSION='20.3';</script>
+<script>window.PP_BUILD='2026-12-26 15:04';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1566,18 +1566,12 @@ const TUNE_SRC=[
    (C, Am, G7; two in a bar as C/G); up is the length of a pick-up before the first bar; beats is beats a bar (4).
    Holiday songs: all traditional or from before 1900. Pop songs: written for Piano Pond (no copyrighted songs). */
 const ARR=[
- {g:'deck',k:'holiday',t:'Deck the Halls',by:'Welsh carol',bpm:130,ch:'G G D G G G D G D7 G D D G G C D/G',
-  n:'f D5. C5, B4 A4 G4 A4 B4 G4 A4, B4, C5, A4, B4. A4, G4 F#4 G4_ D5. C5, B4 A4 G4 A4 B4 G4 A4, B4, C5, A4, B4. A4, G4 F#4 G4_ A4. B4, C5 A4 B4. C5, D5 A4 B4, C#5, D5 E5, F#5, G5 F#5 E5 D5_ D5. C5, B4 A4 G4 A4 B4 G4 E5, E5, E5, D5, C5. B4, A4_ G4_'},
- {g:'wish',k:'holiday',t:'We Wish You a Merry Christmas',by:'English carol',bpm:150,beats:3,up:1,ch:'G C D D G Em C/D G',
-  n:'mf D4 G4 G4, A4, G4, F#4, E4 E4 E4 A4 A4, B4, A4, G4, F#4 D4 D4 B4 B4, C5, B4, A4, G4 E4 D4, D4, E4 A4 F#4 G4_'},
- {g:'silent',k:'holiday',t:'Silent Night',by:'Franz Gruber, 1818',bpm:100,beats:3,ch:'C C C C G G C C F F C C F F C C G G C C C G C',
-  n:'p G4. A4, G4 E4~ G4. A4, G4 E4~ D5_ D5 B4~ C5_ C5 G4~ A4_ A4 C5. B4, A4 G4. A4, G4 E4~ A4_ A4 C5. B4, A4 G4. A4, G4 E4~ < D5_ D5 F5. D5, B4 mf C5~ E5~ > C5. G4, E4 G4. F4, D4 p C4~'},
- {g:'wenc',k:'holiday',t:'Good King Wenceslas',by:'Carol tune, 1582',bpm:120,ch:'G G C/D G G G C/D G G G C/D G',
-  n:'mf G4 G4 G4 A4 G4 G4 D4_ E4 D4 E4 F#4 G4_ G4_ G4 G4 G4 A4 G4 G4 D4_ E4 D4 E4 F#4 G4_ G4_ D5 C5 B4 A4 B4 A4 G4_ E4 D4 E4 F#4 G4_ G4_'},
- {g:'faith',k:'holiday',t:'O Come, All Ye Faithful',by:'John Francis Wade, 1740s',bpm:110,up:1,ch:'G D G G/D Em D D/A G',
-  n:'mf G4 G4_ D4 G4 A4_ D4_ B4 A4 B4 C5 B4_ A4 G4 G4_ F#4 E4 F#4 G4 A4 B4 F#4_ E4. D4, D4~'},
- {g:'auld',k:'holiday',t:'Auld Lang Syne',by:'Scottish folk tune',bpm:100,up:1,ch:'G D G C G D Em/D G',
-  n:'mp D4 G4. G4, G4 B4 A4. G4, A4 B4, A4, G4. G4, B4 D5 E5~ E5 D5. B4, B4 G4 A4. G4, A4 B4, A4, G4. E4, E4 D4 G4~'},
+ {ph:'deck'},
+ {ph:'wish'},
+ {ph:'silent'},
+ {ph:'wenc'},
+ {ph:'faith'},
+ {ph:'auld'},
  {g:'canon',k:'classic',t:'Canon in D',by:'Pachelbel, 1680s (here in C)',bpm:66,ch:'C/G/Am/Em F/C/F/G C/G/Am/Em F/C/F/G C/G/Am/Em F/C/F/G C/G/Am/Em F/C/F/G C',
   n:'p E5 D5 C5 B4 A4 G4 A4 B4 C5 B4 A4 G4 F4 E4 F4 D4 mf C5, E5, G5, F5, E5, C5, E5, D5, C5, A4, C5, G4, F4, A4, G4, F4, p E5 D5 C5 B4 A4 G4 A4 B4 C5='},
  {g:'glow',k:'pop',t:'Glow Stick Party',by:'Written for Piano Pond',bpm:112,ch:'C G Am F C G Am G/C',
@@ -1586,20 +1580,15 @@ const ARR=[
   n:'f G4, G4, B4, D5, D5 B4 A4, A4, F#4, A4, D5 A4 B4, B4, G4, B4, E5 D5 C5 B4 A4_ G4, B4, D5 D5, E5, D5 C5 B4, A4, F#4 A4 G4, A4, B4 E5! D5 A4_ G4_!'},
  {g:'starl',k:'pop',t:'Starlight Tonight',by:'Written for Piano Pond',bpm:96,ch:'Am F C G Am F C G/C',
   n:'p A4 A4, B4, C5 E5 D5 C5 A4_ G4 G4, A4, C5 E5 D5_ B4_ < A4 A4, B4, C5 A4 F5 E5 D5 mf C5 E5, D5, C5 G4 C5 D5_* C5_'},
- {g:'joy',k:'holiday',t:'Joy to the World',by:'Lowell Mason, 1839',bpm:110,beats:2,ch:'D D A D G A D D D D D D D D A A D D/G A D',
-  n:'f D5 C#5- B4; A4. G4, F#4 E4 D4. A4, B4. B4, C#5. C#5, D5~ R, D5, D5, C#5, B4, A4, A4- G4; F#4, D5, D5, C#5, B4, A4, A4- G4; F#4, F#4, F#4, F#4, F#4, F#4; G4; A4. G4; F#4; E4, E4, E4, E4; F#4; G4. F#4; E4; F#4, D5 B4, A4- G4; F#4, G4, F#4 E4 D4_'},
- {g:'tree',k:'holiday',t:'O Christmas Tree',by:'German folk tune, 1800s',bpm:100,beats:3,up:.5,ch:'G/D G Am/D D7/G C D7 D7 G G/D G Am/D D7/G',
-  n:'mf D4, G4- G4; G4 A4 B4- B4; B4. B4, A4, B4, C5 F#4 A4 G4 R, D5, D5, B4, E5. D5, D5, C5, C5. C5, C5, A4, D5. C5, C5, B4, B4 R, D4, G4- G4; G4 A4 B4- B4; B4. B4, A4, B4, C5 F#4 A4 G4.'},
- {g:'manger',k:'holiday',t:'Away in a Manger',by:'James R. Murray, 1887',bpm:100,beats:3,up:1,ch:'F F F/Bb Bb C7 F Gm C F F F/Bb Bb C7 F Gm/C7 F',
-  n:'p C4 F4 F4 G4, A4, F4 F4 A4, Bb4, C5 C5 D5 Bb4_ G4, A4, Bb4 Bb4 C5 A4 A4 F4, A4, G4 D4 F4 E4_ C4 F4 F4 G4, A4, F4 F4 A4, Bb4, C5 C5 D5 Bb4_ G4, A4, Bb4 Bb4 C5 A4 A4 F4, A4, G4 D4 E4 F4_'},
- {g:'hark',k:'holiday',t:'Hark! The Herald Angels Sing',by:'Mendelssohn, 1840',bpm:110,ch:'G G/D G G G G/D D A7/D G C/D G C/D C Am D7/G G C Am D7/G G',
-  n:'f D4 G4 G4. F#4, G4 B4 B4 A4 D5 D5 D5. C5, B4 A4 B4_ D4 G4 G4. F#4, G4 B4 B4 A4 D5 A4 A4. F#4, F#4 E4 D4_ D5 D5 D5 G4 C5 B4 B4 A4 D5 D5 D5 G4 C5 B4 B4 A4 E5 E5 E5 D5 C5 B4 C5_ A4 B4, C5, D5. G4, G4 A4 B4_ E5. E5, E5 D5 C5 B4 C5_ A4 B4, C5, D5. G4, G4 A4 G4_'},
- {g:'angels',k:'holiday',t:'Angels We Have Heard on High',by:'French carol, 1800s',bpm:110,ch:'F C/F F C/F F C/F F C/F F Gm/C F/Bb C F/Bb F/C F Gm/C F/Bb C F/Bb F/C F',
-  n:'mf A4 A4 A4 C5 C5. Bb4, A4_ A4 G4 A4 C5 A4. G4, F4_ A4 A4 A4 C5 C5. Bb4, A4_ A4 G4 A4 C5 A4. G4, F4_ f C5_ D5, C5, Bb4, A4, Bb4_ C5, Bb4, A4, G4, A4_ Bb4, A4, G4, F4, G4. C4, C4_ F4 G4 A4 Bb4 A4_ G4_ C5_ D5, C5, Bb4, A4, Bb4_ C5, Bb4, A4, G4, A4_ Bb4, A4, G4, F4, G4. C4, C4_ F4 G4 A4 Bb4 A4_ G4_ F4='}];
+ {ph:'joy'},
+ {ph:'tree'},
+ {ph:'manger'},
+ {ph:'hark'},
+ {ph:'angels'}];
 /* the songs added on 2026-12-24, tagged New on the shelf */
 const NEWS=new Set(['odeb','farmb','rocky','lightly','ducks','lune','hickory','farmer','humpty','cuckoo','alouette','chop','clem','michael','jasmine','arirang','cuca','korob','joy','tree','manger','hark','angels']);
 const LVN=['','Easy','Medium','Hard'],LVD=['','tune only','with left-hand notes','with left-hand chords'];
-ARR.forEach(a=>[1,2,3].forEach(lv=>TUNE_SRC.push({...a,id:a.g+lv,lv,bpm:lv==1?Math.round(a.bpm*.85):a.bpm})));
+ARR.forEach(a=>a.ph?TUNE_SRC.push(a):[1,2,3].forEach(lv=>TUNE_SRC.push({...a,id:a.g+lv,lv,bpm:lv==1?Math.round(a.bpm*.85):a.bpm})));
 /* 16.0 (Yan 12/25: "these songs in the library are also incomplete" / "the songs are too simple, there needs to be different
    variations of each song with beginner, intermediate, and expert difficulty" / "why is every song only one handed? songs
    are played with two hands" / "adapt to the number of keys on the keyboard"): songs written for both hands, each whole,
@@ -1661,7 +1650,7 @@ const ARR2=[
    r:'pp E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4 pp E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; E5- G4; F5; E5; D5- F4; E5; D5; C5- E4; D5; C5; B4, R; E4; E5; R, E5; E6; R, D#5; E5, R; D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; E5- G4; F5; E5; D5- F4; E5; D5; C5- E4; D5; C5; B4, R; E4; E5; R, E5; E6; R, D#5; E5, R; D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; E4+C5; F4+C5; E4+G4+C5; C5 F5@3/8 E5@1/8 E5, D5, A#5@3/8 A5@1/8 A5; G5; F5; E5; D5; C5; A#4, A4, A4@1/8 G4@1/8 A4@1/8 A#4@1/8 C5 D5; D#5; E5- E5; F5; A4; C5 D5@3/8 B4@1/8 C5@1/8 G5@1/8 G4@1/8 G5@1/8 A4@1/8 G5@1/8 B4@1/8 G5@1/8 C5@1/8 G5@1/8 D5@1/8 G5@1/8 E5@1/8 G5@1/8 C6@1/8 B5@1/8 A5@1/8 G5@1/8 F5@1/8 E5@1/8 D5@1/8 G5@1/8 F5@1/8 D5@1/8 C5@1/8 G5@1/8 G4@1/8 G5@1/8 A4@1/8 G5@1/8 B4@1/8 G5@1/8 C5@1/8 G5@1/8 D5@1/8 G5@1/8 E5@1/8 G5@1/8 C6@1/8 B5@1/8 A5@1/8 G5@1/8 F5@1/8 E5@1/8 D5@1/8 G5@1/8 F5@1/8 D5@1/8 E5@1/8 F5@1/8 E5@1/8 D#5@1/8 E5@1/8 B4@1/8 E5@1/8 D#5@1/8 E5@1/8 B4@1/8 E5@1/8 D#5@1/8 E5- B4; E5; D#5; E5- B4; E5; D#5; E5; D#5; E5; D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; E5- G4; F5; E5; D5- F4; E5; D5; C5- E4; D5; C5; B4, R; E4; E5; R, E5; E6; R, D#5; E5; R, D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R E4+G4+A#4+C#5. F4+A4+D5 C#5+E5; D5+F5; G#4+D5+F5 G#4+D5+F5, A4+C5+E5. F4+D5 E4+C5; D4+B4; C4+F#4+A4 C4+A4, C4+A4, E4+C5, D4+B4, C4+A4. E4+G4+A#4+C#5. F4+A4+D5 C#5+E5; D5+F5; D5+F5 D5+F5, D5+F5. G4+D#5 F4+D5; D#4+C5; D4+F4+A#4 D4+F4+A4, D4+F4+G#4 D4+F4+G#4, C4+E4+A4 R, E4+B4, R pp A3@1/6 C4@1/6 E4@1/6 A4@1/6 C5@1/6 E5@1/6 D5@1/6 C5@1/6 B4@1/6 A4@1/6 C5@1/6 E5@1/6 A5@1/6 C6@1/6 E6@1/6 D6@1/6 C6@1/6 B5@1/6 A5@1/6 C6@1/6 E6@1/6 A6@1/6 C7@1/6 E7@1/6 D7@1/6 C7@1/6 B6@1/6 A#6@1/6 A6@1/6 G#6@1/6 G6@1/6 F#6@1/6 F6@1/6 E6@1/6 D#6@1/6 D6@1/6 C#6@1/6 C6@1/6 B5@1/6 A#5@1/6 A5@1/6 G#5@1/6 G5@1/6 F#5@1/6 F5@1/6 E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; E5- G4; F5; E5; D5- F4; E5; D5; C5- E4; D5; C5; B4, R; E4; E5; R, E5; E6; R, D#5; E5; R, D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R,',
    l:'pp R_ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R; pp R_ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; A#3+C4; A3+C4; G3+A#3+C4; F3; A3; C4; A3; C4; A3; F3; A#3; D4; A#3; D4; A#3; F3; E4; F3+G3+A#3; E4; F3+G3+A#3; E4; F3; A3; C4; A3; C4; A3; F3; A3; C4; A3; C4; A3; E3; A3; C4; A3; D3+D4; F3; G3; E4; G3; E4; G3; F4; C4+E4, R; F4+G4; E4+G4; D4+F4+G4; C4+E4+G4, F3+A3, G3+B3, C4, R; F4+G4; E4+G4; D4+F4+G4; C4+E4+G4, F3+A3, G3+B3, G#3+B3, R R~ R~ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; D2+A2; D2+A2; D2+A2; D2+A2; D2+A2; D2+A2; D#2+A2; D#2+A2; D#2+A2; D#2+A2; D#2+A2; D#2+A2; E2+A2; E2+A2; E2+A2; E2+A2; E2+G#2; E2+G#2; A1+A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; B2; B2; B2; B2; B2; B2; C3 R, E3+G#3, R A1, R, A3+C4+E4, A3+C4+E4, R, A3+C4+E4, A3+C4+E4, R, A3+C4+E4, A3+C4+E4, R R~ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A1+A2, R,'}]}];
 /* each in its old place on the shelf: before the song named in at */
-ARR2.forEach(a=>{const k=TUNE_SRC.findIndex(o=>o.id==a.at);TUNE_SRC.splice(k<0?TUNE_SRC.length:k,0,...a.v.map((v,n)=>({...a,v:undefined,at:undefined,...v,lv:n+1,hands:true})))});
+ARR2.forEach(a=>{const k=TUNE_SRC.findIndex(o=>o.id==a.at||o.ph&&o.ph+'1'==a.at);TUNE_SRC.splice(k<0?TUNE_SRC.length:k,0,...a.v.map((v,n)=>({...a,v:undefined,at:undefined,...v,lv:n+1,hands:true})))});
 /* 20.0: every other song for both hands, in Beginner, Intermediate and Expert, made by rule from the whole tune and its chords
    (Yan 12/26: "Levels are right", for the first five; the rest the same way). n is the whole tune as written, ch its chords
    bar by bar (C, Am, G7, Bdim, Cmaj7, Am7; two or more in a bar as C/G, splitting the bar evenly; x for no chord), up a
@@ -1805,7 +1794,30 @@ const ARR3=[
  {id:'cuca',ids:['cuca1','cuca','cuca3'],k:'folk',t:'La Cucaracha',by:'Mexican folk song',bpm:150,beats:3,up:1.5,fl:1,ch:'F F C7 C7 C7 C7 C7 F F F F C7 C7 C7 C7 F F F C7 C7 C7 C7 C7 F',src:'Wikipedia score (chorus, verse, chorus again); simpler chords, as the score\'s own are doubted',
   n:'f C4, C4, C4, F4 A4, C4, C4, C4, F4 A4_ F4, F4, E4, E4, D4, D4, C4. C4, C4, C4, E4 G4, C4, C4, C4, E4 G4_ C5, D5, C5, Bb4, A4, G4, F4~ mf C4, C4, F4, F4, A4, A4, C5 A4_ C5, D5, C5, Bb4, A4, C5, Bb4 G4_ C4, C4, E4, E4, G4, G4, Bb4 G4_ C5, D5, C5, Bb4, A4, G4, A4 F4, f C4, C4, C4, F4 A4, C4, C4, C4, F4 A4_ F4, F4, E4, E4, D4, D4, C4. C4, C4, C4, E4 G4, C4, C4, C4, E4 G4_ C5, D5, C5, Bb4, A4, G4, F4~'},
  {id:'korob',ids:['korob1','korob','korob3'],k:'folk',t:'Korobeiniki',by:'Russian folk song, 1861',bpm:130,ch:'B7 Em B7 Em Am Em B7 Em Am Em B7 Em',src:'Wikipedia score',
-  n:'f B3. D#4, F#4 D#4, B3, E4. G4, B4 A4, G4, F#4. G4, A4 B4 G4 E4 E4_ C5. D5, E5 D5, C5, B4. C5, B4 A4, G4, F#4. G4, A4 B4 G4 E4 E4_ p C5. D5, E5 D5, C5, B4. C5, B4 A4, G4, F#4. G4, A4 B4 G4 E4 E4_'}];
+  n:'f B3. D#4, F#4 D#4, B3, E4. G4, B4 A4, G4, F#4. G4, A4 B4 G4 E4 E4_ C5. D5, E5 D5, C5, B4. C5, B4 A4, G4, F#4. G4, A4 B4 G4 E4 E4_ p C5. D5, E5 D5, C5, B4. C5, B4 A4, G4, F#4. G4, A4 B4 G4 E4 E4_'},
+ /* the Holiday shelf (20.3): their old Easy, Medium and Hard ids, so stars carry over */
+ {id:'deck',ids:['deck1','deck2','deck3'],k:'holiday',t:'Deck the Halls',by:'Welsh carol',bpm:130,ch:'G G D7/G D7/G G G D7/G D7/G D7 G/D G/Em A7/D G G C/G D7/G',src:'Folk-tune score from the John Chambers ABC collection (no Wikipedia score), with its chords, in G as here; the last "fa la la la la" line is fixed',
+  n:'f D5. C5, B4 A4 G4 A4 B4 G4 A4, B4, C5, A4, B4. A4, G4 F#4 G4_ D5. C5, B4 A4 G4 A4 B4 G4 A4, B4, C5, A4, B4. A4, G4 F#4 G4_ A4. B4, C5 A4 B4. C5, D5 A4 B4, C#5, D5 E5, F#5, G5 F#5 E5 D5_ D5. C5, B4 A4 G4 A4 B4 G4 E5, E5, E5, E5, D5. C5, B4 A4 G4_'},
+ {id:'wish',ids:['wish1','wish2','wish3'],k:'holiday',t:'We Wish You a Merry Christmas',by:'English carol',bpm:150,beats:3,up:1,ch:'G C A7 D B7 Em C/C/D7 G G D C D D G C/C/D7 G',src:'Folk-tune score from the John Chambers ABC collection (no Wikipedia score), with its chords, in G as here; the "Good tidings we bring" chorus is new',
+  n:'mf D4 G4 G4, A4, G4, F#4, E4 E4 E4 A4 A4, B4, A4, G4, F#4 D4 D4 B4 B4, C5, B4, A4, G4 E4 D4, D4, E4 A4 F#4 G4_ D4 G4 G4 G4 F#4_ F#4 G4 F#4 E4 D4_ B4 C5 B4 A4 D5 D4 D4, D4, E4 A4 F#4 G4_'},
+ {id:'silent',ids:['silent1','silent2','silent3'],k:'holiday',t:'Silent Night',by:'Franz Gruber, 1818',bpm:100,beats:3,ch:'C C C C G7 G7 C C F F C C F F C C G7 G7 C C C G7 C',src:'Wikipedia score (in D, 6/8; here in C, 3/4 with notes twice as long); chords from its harmony part',
+  n:'p G4. A4, G4 E4~ G4. A4, G4 E4~ D5_ D5 B4~ C5_ C5 G4~ A4_ A4 C5. B4, A4 G4. A4, G4 E4~ A4_ A4 C5. B4, A4 G4. A4, G4 E4~ < D5_ D5 F5. D5, B4 mf C5~ E5_ R > C5. G4, E4 G4. F4, D4 p C4~'},
+ {id:'wenc',ids:['wenc1','wenc2','wenc3'],k:'holiday',t:'Good King Wenceslas',by:'Carol tune, 1582',bpm:120,ch:'G G C/D G G G C/D G G G C/D G G G/D G G/C G',src:'Folk-tune score from the John Chambers ABC collection (no Wikipedia score), with chords from its harmony parts, in G as here; the last line is new',
+  n:'mf G4 G4 G4 A4 G4 G4 D4_ E4 D4 E4 F#4 G4_ G4_ G4 G4 G4 A4 G4 G4 D4_ E4 D4 E4 F#4 G4_ G4_ D5 C5 B4 A4 B4 A4 G4_ E4 D4 E4 F#4 G4_ G4_ D4 D4 E4 F#4 G4 G4 A4_ D5 C5 B4 A4 G4_ C5_ G4='},
+ {id:'faith',ids:['faith1','faith2','faith3'],k:'holiday',t:'O Come, All Ye Faithful',by:'John Francis Wade, 1740s',bpm:110,up:1,ch:'G D G/D/G/C G/D Em/Em/D/A D/G/D/G D/A D/D/D/D7 G/G/C/G Am/Em Am/Em/C/Am D G/D/G/D G G/D/G/C G/D Am/Em/C/G D/D/G/C G/D7 G',src:'Wikipedia score, in G as here; chords from the John Chambers ABC collection; "Come and behold him" and the "O come, let us adore him" chorus are new',
+  n:'mf G4 G4_ D4 G4 A4_ D4_ B4 A4 B4 C5 B4_ A4 G4 G4_ F#4 E4 F#4 G4 A4 B4 F#4_ E4. D4, D4= D5_ C5 B4 C5_ B4_ A4 B4 G4 A4 F#4_ D4 G4 G4 F#4 G4 A4 G4_ D4 B4 B4 A4 B4 C5 B4_ A4 B4 C5 B4 A4 G4 F#4_ G4 C5 B4_ A4. G4, G4~'},
+ {id:'auld',ids:['auld1','auld2','auld3'],k:'holiday',t:'Auld Lang Syne',by:'Scottish folk tune',bpm:100,up:1,ch:'G D G C G D Em/D G G D G C G D Em/D G',src:'Wikipedia score (in F; here in G); plain chords; the "For auld lang syne, my jo" chorus is new',
+  n:'mp D4 G4. G4, G4 B4 A4. G4, A4 B4 G4. G4, B4 D5 E5~ E5 D5. B4, B4 G4 A4. G4, A4 B4 G4. E4, E4 D4 G4~ mf E5 D5. B4, B4 G4 A4. G4, A4 E5 D5. B4, B4 D5 E5~ E5 D5. B4, B4 G4 A4. G4, A4 B4 G4. E4, E4 D4 G4~'},
+ {id:'joy',ids:['joy1','joy2','joy3'],k:'holiday',t:'Joy to the World',by:'Lowell Mason, 1839',bpm:110,beats:2,ch:'D D A7 D G A D D D D D D D D A7 A7 D D/D/D/G A7 D',src:'Wikipedia score (Mason 1839), in D as here; chords from its harmony parts',
+  n:'f D5 C#5- B4; A4. G4, F#4 E4 D4. A4, B4. B4, C#5. C#5, D5_ R. D5, D5, C#5, B4, A4, A4- G4; F#4, D5, D5, C#5, B4, A4, A4- G4; F#4, F#4, F#4, F#4, F#4, F#4; G4; A4. G4; F#4; E4, E4, E4, E4; F#4; G4. F#4; E4; F#4, D5 B4, A4- G4; F#4, G4, F#4 E4 D4_'},
+ {id:'tree',ids:['tree1','tree2','tree3'],k:'holiday',t:'O Christmas Tree',by:'German folk tune, 1800s',bpm:100,beats:3,up:.5,ch:'G/G/D G Am/Am/D7 D7/G/G G7/C/C D7 D7 G G/G/D G Am/Am/D7 D7/G/G',src:'Wikipedia score (O Tannenbaum), in G as here, with its chords',
+  n:'mf D4, G4- G4; G4 A4 B4- B4; B4. B4, A4, B4, C5 F#4 A4 G4 R, D5, D5, B4, E5. D5, D5, C5, C5. C5, C5, A4, D5. C5, C5, B4, B4 R, D4, G4- G4; G4 A4 B4- B4; B4. B4, A4, B4, C5 F#4 A4 G4.'},
+ {id:'manger',ids:['manger1','manger2','manger3'],k:'holiday',fl:1,t:'Away in a Manger',by:'James R. Murray, 1887',bpm:100,beats:3,up:1,ch:'F F F/F/Bb Bb C7 F Gm C F F F/F/Bb Bb C7 F Gm/Gm/C7 F',src:'Wikipedia score (the Murray tune), in F as here; plain chords',
+  n:'p C4 F4 F4 G4, A4, F4 F4 A4, Bb4, C5 C5 D5 Bb4_ G4, A4, Bb4 Bb4 C5 A4 A4 F4, A4, G4 D4 F4 E4_ C4 F4 F4 G4, A4, F4 F4 A4, Bb4, C5 C5 D5 Bb4_ G4, A4, Bb4 Bb4 C5 A4 A4 F4, A4, G4 D4 E4 F4_'},
+ {id:'hark',ids:['hark1','hark2','hark3'],k:'holiday',t:'Hark! The Herald Angels Sing',by:'Mendelssohn, 1840',bpm:110,ch:'G/G/G/D G/G/G/D G/C G/D/G/G G/G/G/D Em/G/A7/A7 Bm/A/D/D G/A7/D/D D/D/D/G D7/G/G/D D/D/D/G D7/G/G/D C Am/E7/Am/Am D7/G G/D/G/G C Am/E7/Am/Am D7/G G/D7/G/G',src:'Wikipedia score (in F; here in G); chords from its harmony parts',
+  n:'f D4 G4 G4. F#4, G4 B4 B4 A4 D5 D5 D5. C5, B4 A4 B4_ D4 G4 G4. F#4, G4 B4 B4 A4 D5 A4 A4. F#4, F#4 E4 D4_ D5 D5 D5 G4 C5 B4 B4 A4 D5 D5 D5 G4 C5 B4 B4 A4 E5 E5 E5 D5 C5 B4 C5_ A4 B4, C5, D5. G4, G4 A4 B4_ E5. E5, E5 D5 C5 B4 C5_ A4 B4, C5, D5. G4, G4 A4 G4_'},
+ {id:'angels',ids:['angels1','angels2','angels3'],k:'holiday',fl:1,t:'Angels We Have Heard on High',by:'French carol, 1800s',bpm:110,ch:'F/Am Gsus4/C/F/F F/C/F/F F/C7/F/F F/Am Gsus4/C/F/F F/C/F/F F/C7/F/F F/Dm Gm/C F/Bb C F/C/F/Gm F/C F/Dm Gm/C F/Bb C F/C/F/Gm F/C7 F',src:'Wikipedia score (Barnes arrangement), in F as here; chords from its harmony parts',
+  n:'mf A4 A4 A4 C5 C5. Bb4, A4_ A4 G4 A4 C5 A4. G4, F4_ A4 A4 A4 C5 C5. Bb4, A4_ A4 G4 A4 C5 A4. G4, F4_ f C5_ D5, C5, Bb4, A4, Bb4_ C5, Bb4, A4, G4, A4_ Bb4, A4, G4, F4, G4. C4, C4_ F4 G4 A4 Bb4 A4_ G4_ C5_ D5, C5, Bb4, A4, Bb4_ C5, Bb4, A4, G4, A4_ Bb4, A4, G4, F4, G4. C4, C4_ F4 G4 A4 Bb4 A4_ G4_ F4='}];
 /* each in its old place on the shelf: where its old one-hand copy stood ({ph:id}), or before the song named in at */
 ARR3.forEach(a=>{const o=arr3(a),p=TUNE_SRC.findIndex(x=>x.ph==a.id),k=p>=0?p:TUNE_SRC.findIndex(x=>x.id==a.at);TUNE_SRC.splice(k<0?TUNE_SRC.length:k,p>=0?1:0,...o.v.map((v,n)=>({...o,v:undefined,at:undefined,...v,lv:n+1,hands:true})))});
 /* the keys of one step of a tune: the tune's notes and any left-hand notes */

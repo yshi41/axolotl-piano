@@ -6,7 +6,7 @@
    - the save service and version.json are never kept: they always go to the network
    - the scanner (scan/) is never kept either; its pages get the cross-origin isolation headers GitHub Pages cannot send,
      so its music reader may use every core (17.0) */
-const BUILD = '2026-12-26 14:53';
+const BUILD = '2026-12-26 15:04';
 const MEDIA_V = '1dd2245f103b';
 const MEDIA = ["piano/A0.mp3","piano/A1.mp3","piano/A2.mp3","piano/A3.mp3","piano/A4.mp3","piano/A5.mp3","piano/A6.mp3","piano/A7.mp3","piano/C1.mp3","piano/C2.mp3","piano/C3.mp3","piano/C4.mp3","piano/C5.mp3","piano/C6.mp3","piano/C7.mp3","piano/C8.mp3","piano/Ds1.mp3","piano/Ds2.mp3","piano/Ds3.mp3","piano/Ds4.mp3","piano/Ds5.mp3","piano/Ds6.mp3","piano/Ds7.mp3","piano/Fs1.mp3","piano/Fs2.mp3","piano/Fs3.mp3","piano/Fs4.mp3","piano/Fs5.mp3","piano/Fs6.mp3","piano/Fs7.mp3","voice/abc.mp3","voice/bass1.mp3","voice/beats.mp3","voice/bswim.mp3","voice/buns.mp3","voice/c.mp3","voice/catch1.mp3","voice/chord.mp3","voice/cmaj.mp3","voice/de.mp3","voice/dyn.mp3","voice/fam.mp3","voice/fgab.mp3","voice/free.mp3","voice/gfmaj.mp3","voice/half.mp3","voice/hilo.mp3","voice/index.json","voice/mary.mp3","voice/mood.mp3","voice/n-a.mp3","voice/n-as.mp3","voice/n-b.mp3","voice/n-c.mp3","voice/n-cs.mp3","voice/n-d.mp3","voice/n-ds.mp3","voice/n-e.mp3","voice/n-f.mp3","voice/n-fs.mp3","voice/n-g.mp3","voice/n-gs.mp3","voice/ode.mp3","voice/sharp.mp3","voice/staff.mp3","voice/star.mp3","voice/step.mp3","voice/tap.mp3","voice/treb1.mp3","voice/treb2.mp3","voice/tswim.mp3"];
 const CORE = ['./', 'index.html', 'ear.js', 'midi.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];

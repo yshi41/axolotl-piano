@@ -28,7 +28,8 @@ const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gestur
 let failed = 0, n = 0; const check = (t, ok, d = '') => { n++; if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${t}${ok || !d ? '' : '  (' + d + ')'}`); };
 const GROUPS = { star: 12, ode: 16, farm: 16, jingle: 32, elise: 0, /* 20.0, made by arr3: */ buns: 4, mary: 8, rocky: 16, lightly: 16, ducks: 5,
   /* 20.1, the Fun shelf: */ row: 8, bridge: 8, frere: 8, oldman: 8, yankee: 16, saints: 15, bday: 8, boogie: 6, bubble: 5, parade: 8, weasel: 8, spider: 16, lune: 16, hickory: 8, farmer: 8, humpty: 8, cuckoo: 12, alouette: 13, chop: 16,
-  /* 20.2, the Folk shelf: */ green: 31, grace: 14, bonnie: 31, sakura: 14, susanna: 24, camp: 16, clem: 8, michael: 8, jasmine: 14, arirang: 16, cuca: 24, korob: 12 };
+  /* 20.2, the Folk shelf: */ green: 31, grace: 14, bonnie: 31, sakura: 14, susanna: 24, camp: 16, clem: 8, michael: 8, jasmine: 14, arirang: 16, cuca: 24, korob: 12,
+  /* 20.3, the Holiday shelf (old ids: <g>1, <g>2, <g>3): */ deck: 16, wish: 16, silent: 23, wenc: 17, faith: 20, auld: 16, joy: 20, tree: 12, manger: 16, hark: 20, angels: 21 };
 
 try {
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 760 } });
