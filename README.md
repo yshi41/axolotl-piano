@@ -57,6 +57,14 @@ While a USB keyboard is being played the microphone is ignored, so a digital pia
 
 Tested only with a stand-in keyboard in a test browser (test/midi.test.mjs, and the phone part of test/ear-e2e.mjs). A real phone with the Keystation has not been tried.
 
+## Piano keys for the buttons
+
+With a USB keyboard (or the microphone) on, the piano works the buttons whenever the game is waiting for a click, and never while it waits for notes (Yan 12/26: "The only time the keyboard should input into menu buttons is when the game is paused waiting for input from the player on the mouse"):
+
+- **Middle C** = OK (the highlighted button, else the main one), **the B below** = back or close, **D / E** = move the highlight (15.3).
+- **The black keys** press a button straight away (20.4). Each button you can see wears a small badge with its key: C♯, D♯, F♯, G♯, A♯ just above Middle C, then the same five an octave up (C♯↑ …), in reading order.
+- Where: menus and dialogs, the card at the end of a mode, the results after a level, the map, the player list, and in Free play when a lesson stops for a click (Learn's Next / Again between steps, the Recital review). A key within 0.6 s of a played note or of the menu appearing is ignored.
+
 ## Switching players
 
 The player's name at the top of the map is the **Name ⇄ Switch** button (19.1, Yan 12/26: "There's no way for me to change players"; before, the only way was a Players button among the map's buttons, and tapping the axolotl or the name opened the Closet). From any screen it is two taps: **Map**, then the name, then pick a player on "Who's playing?". Leaving for the map stops whatever was running; picking a player always lands on the map, never Free play. Stars, progress, recordings, Recital, Learn and Cascade results stay with each player.
@@ -338,6 +346,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 20.1 | 12/26 | Batch 2, the Fun shelf for both hands in three levels (19 songs), each checked against a source; corrected: Itsy Bitsy Spider's second half, This Old Man's bars 4 to 6, When the Saints' bars, Happy Birthday's long bar, Bubble Pop's last bar; Yankee Doodle gains its chorus; Chopsticks not checkable |
 | 20.2 | 12/26 | Batch 3, the Folk shelf for both hands in three levels (12 songs), each checked against a source; corrected: Amazing Grace's second line, Greensleeves' verse ending, Jasmine Flower, Arirang; My Bonnie, Oh! Susanna, Camptown Races and La Cucaracha now whole (choruses and verse added); a song in a flat key spells its left hand in flats |
 | 20.3 | 12/26 | Batch 4, the Holiday shelf for both hands in three levels (11 songs, Beginner/Intermediate/Expert under the old Easy/Medium/Hard names, so stars stay), each checked against a source; O Come All Ye Faithful, We Wish You, Auld Lang Syne and Good King Wenceslas now whole; Deck the Halls, Silent Night, Joy to the World put right |
+| 20.4 | 12/26 | Black-key shortcuts for buttons (Yan: "piano key shortcuts for the menu buttons"): each button that can be seen wears its key (C♯ … A♯, then an octave up); only while the game waits for a click (menus, end cards, results, map, Learn's Next/Again, the Recital review), with a USB keyboard or the microphone on |
 
 ## Publishing
 

@@ -28,7 +28,7 @@ const MIC = process.env.PP_MIC === '1' || process.argv[2] === 'mic';
 
 /* ---------- the page, served from this folder with a small window into the game for the test ---------- */
 const ANCHOR = 'window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});';
-const HOOK = 'window.__t={tFor,press,get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge,SM,PN,NL,MT,nlGet,SR,SRL,srGet,srLesson,RHL,CI_READY,CI_BARS,spdSet:v=>{SPD=v},srStream,get CS(){return CS},csStart,csStop,csRes,csGet};';
+const HOOK = 'window.__t={get MIDI(){return MIDI},tFor,press,get G(){return G},get P(){return P},LV,KB,MODES,IN,EAR,KEYS,GT,get AC(){return AC},get CP(){return CP},get SCREEN(){return SCREEN},get EL(){return EL},get HEARD(){return HEARD},get USB(){return USB},get GS(){return GS},get VE(){return VE},get RAW(){return RAW},FP,NE,TUNES,PB,FW,RC,LRN,PG,tuneEv,pgDraw,RT,rtJudge,SM,PN,NL,MT,nlGet,SR,SRL,srGet,srLesson,RHL,CI_READY,CI_BARS,spdSet:v=>{SPD=v},srStream,get CS(){return CS},csStart,csStop,csRes,csGet};';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 function serve() {
   const srv = http.createServer((req, res) => {
@@ -579,7 +579,7 @@ if (MIC) {      /* the sound check listens */
     T.push({ id: 'qa88', k: 'fun', t: 'Wide test', by: 'test', bpm: 100, st: [], min: 33, max: 84 }); grp('fun'); const wrow = document.querySelector('#spb .sgn[data-id="qa88"]')?.textContent; open('qa88'); const w = look(), wide = w?.textContent, wcls = w?.className; T.pop(); grp('fun');
     return { n: out.length, rows: T.filter(o => (o.lv || 1) === 1).length, all32: out.every(t => /^✓ 32✓ 49✓ 88 keys · [A-G][#♯]?\d–[A-G][#♯]?\d$/.test(t) || /^🎹 .* plays on 32, 49 and 88 keys$/.test(t)), lv: lv.length > 10 && lv.every(t => /fits the 32-key keyboard/.test(t)), wide, wcls, wrow, open: document.querySelector('#sp').open }; });
   check('every song, opened, shows each keyboard it plays on (32, 49, 88 keys): all fit all three; a song wider than 49 keys is marked 88 only and says so on its line', kf.n === kf.rows && kf.all32 && kf.lv && /^✗ 32✗ 49✓ 88 keys · A1–C6 · needs a full piano$/.test(kf.wide) && /full/.test(kf.wcls) && /needs a full piano/.test(kf.wrow) && kf.open, JSON.stringify(kf));
-  await songGo('green', 'sheet', 'r'); await sleep(700);      /* Greensleeves is for both hands since 20.2: here the right hand; the page settles first */
+  await songGo('green', 'sheet', 'r'); await sleep(700);      /* Greensleeves is for both hands since 20.2: here the right hand; the page settles first (the keyboard may still be wide from a low note played earlier: it narrows to the song once it is played, so the page can hold fewer lines) */
   const sm_play = (which) => page.evaluate(([id, which]) => new Promise(res => { const P_ = __t.SM.o.pg, y = __t.SM.lay, s0 = y.lines[__t.SM.L][0], s1 = y.lines[Math.min(y.lines.length, __t.SM.L + y.n) - 1][1], its = P_.its.filter(i => i.b >= s0 - 1e-6 && i.b < s1 - 1e-6 && i.ms.length), list = which === 'last' ? [its.at(-1)] : its; let q = 0;
     const go = () => { if (q >= list.length) return setTimeout(() => res(list.length), 600); const m = list[q++].ms[0]; __midi.send(id, [0x90, m, 80]); setTimeout(() => { __midi.send(id, [0x80, m, 0]); setTimeout(go, 60); }, 60); }; go(); }), [k1, which]);
   const sm_look = () => page.evaluate(() => ({ L: __t.SM.L, ln: __t.PG.ln, n: __t.SM.lay?.n, nl: __t.SM.lay?.lines.length, W: __t.SM.lay?.W, sys: document.querySelectorAll('#fpsvg .sys').length, its: document.querySelectorAll('#fpsvg .it').length, cur: !!document.querySelector('#pgcur'), marks: document.querySelectorAll('#fpsvg .rwr,#fpsvg .rmr,#fpsvg .rpt').length, o: __t.SM.o?.id, rep: !!__t.PG.rep, tl: !!__t.PG.tl,
@@ -592,7 +592,7 @@ if (MIC) {      /* the sound check listens */
   await sm_play('last'); const sm2 = await sm_look();
   check('one note on its own does not turn it', sm2.L === sm0.n, JSON.stringify(sm2));
   await page.click('#fsback'); const sm3 = await sm_look(); await page.click('#fsnext'); await page.click('#fsnext'); const sm4 = await sm_look();
-  check('Back and Next page turn the page by hand', sm3.L === 0 && sm3.ln === 0 && sm4.L === 2 * sm0.n && /page 3 of/.test(sm4.p), JSON.stringify([sm3.L, sm4.L, sm4.p]));
+  check('Back and Next page turn the page by hand', sm3.L === Math.max(0, sm2.L - sm2.n) && sm3.ln === sm3.L && sm4.L === sm3.L + 2 * sm2.n && sm4.p.includes('page ' + (sm4.L / sm2.n + 1) + ' of'), JSON.stringify([sm3.L, sm4.L, sm4.p]));
   await page.setViewportSize({ width: 1180, height: 1000 }); await sleep(300); const sm4b = await sm_look();
   check('a taller window shows more lines on the page, keeping the place', sm4b.n > sm0.n && sm4b.sys === sm4b.n && sm4b.L <= sm4.L, JSON.stringify([sm0.n, sm4b.n, sm4b.L]));
   await page.setViewportSize({ width: 1180, height: 760 }); await sleep(200);
@@ -617,6 +617,8 @@ if (MIC) {      /* the sound check listens */
   check('moving around the song: the arrow keys and tapping a note in the music move the cursor there, without playing', nv1.i === 2 && nv1.cur === nv1.k0 && nv2.i === 1 && nv3t && nv3.i === 3 && nv3.cur === nv3.k0 && nv4.i === 1 && nv4.st === 'notes', JSON.stringify([nv1.i, nv2.i, nv3.i, nv4.i]));
   for (let q = 0; q < 200 && (await page.evaluate(() => __t.NL.st)) === 'notes'; q++) for (const m of await nl_want()) await nl_key(m);
   const nl3 = await nl_look(), nl3s = await page.evaluate(() => __t.nlGet()['buns-r']);
+  await sleep(250); const nlbk = await page.evaluate(() => ({ next: document.querySelector('#fnext').dataset.mk, again: document.querySelector('#fagain').dataset.mk, song: document.querySelector('#fsong').dataset.mk || null, all: [...document.querySelectorAll('[data-mk]')].map(b => (b.id || b.textContent.trim().slice(0, 12)) + ':' + b.dataset.mk), dlg: [...document.querySelectorAll('dialog[open]')].map(d => d.id), mend: !!document.querySelector('#mend'), usb: __t.MIDI, n: __t.NL?.st }));
+  check('black keys (20.4): when Learn stops for a click, only the buttons of its box carry keys, each a different one; the play bar does not', nlbk.all.length >= 2 && nlbk.all.length <= 4 && new Set(nlbk.all.map(x => x.split(':').pop())).size === nlbk.all.length && !nlbk.song, JSON.stringify(nlbk));
   check('the whole song with one slip is over 90%: notes mastered (★), and the tempo step is next', nl3.N >= 10 && nl3.st === 'ndone' && nl3s.n >= 90 && !nl3.next[0] && /Tempo/.test(nl3.next[1]) && !nl3.again[0] && /Notes again/.test(nl3.again[1]) && /Notes mastered/.test(nl3.raw), JSON.stringify([nl3, nl3s]));
   const nl_play = () => page.evaluate(([id]) => { const w = __t.NL.win, its = __t.NL.o.pg.its, AC = __t.AC; w.ks.forEach(k => { const ms = [...its[k].ms, ...its[k].lh], t = w.start + (its[k].b - w.s0) * w.spb;
     setTimeout(() => { ms.forEach(m => __midi.send(id, [0x90, m, 80])); setTimeout(() => ms.forEach(m => __midi.send(id, [0x80, m, 0])), 90); }, Math.max(0, (t - AC.currentTime) * 1000 + 15)); }); return w.ks.length; }, [k1]);
@@ -815,6 +817,15 @@ if (MIC) {      /* the sound check listens */
   const mkh = await page.evaluate(() => document.querySelector('#sp .mkh')?.textContent);
   await mkK(59); await sleep(150); const mk4 = await page.evaluate(() => !document.querySelector('#sp').open);
   check('piano keys work the menus (15.3): E and D move the highlight, B closes the menu, and the keys are shown in small print', mk1 && mk2 && mk1 !== mk2 && mk3 === mk1 && mk4 && /Middle C = OK/.test(mkh || ''), JSON.stringify([mk1, mk2, mk3, mk4, mkh]));
+  /* 20.4: a black key presses a button straight away; each button that can be seen shows its key on a badge */
+  await lessons(); await sleep(900);
+  const BKM = { 'C♯': 61, 'D♯': 63, 'F♯': 66, 'G♯': 68, 'A♯': 70, 'C♯↑': 73, 'D♯↑': 75, 'F♯↑': 78, 'G♯↑': 80, 'A♯↑': 82 };
+  const bk0 = await page.evaluate(() => [...document.querySelectorAll('#sp [data-mk]')].map(b => ({ k: b.dataset.mk, id: b.id, a: b.dataset.a || '', t: b.textContent.trim().slice(0, 24), on: b.getAttribute('aria-selected') || b.className })));
+  await T.shot('menu-black-keys');
+  const bkX = bk0.find(x => x.id === 'spx');
+  if (bkX) { await mkK(BKM[bkX.k]); await sleep(200); }
+  const bk1 = await page.evaluate(() => !document.querySelector('#sp').open);
+  check('black keys (20.4): the buttons that can be seen carry their keys (C♯, D♯, F♯…), and the black key on the close button closes the menu', bk0.length >= 3 && bk0[0].k === 'C♯' && new Set(bk0.map(x => x.k)).size === bk0.length && bkX && bk1, JSON.stringify(bk0));
   await lessons(); await sleep(900);
   for (let q = 0; q < 60 && !(await mkF() || '').startsWith('cascade'); q++) await mkK(64);
   const mk5 = await mkF(); await mkK(60); await sleep(300);
