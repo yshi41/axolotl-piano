@@ -70,7 +70,7 @@ try {
   check('Ode to Joy Expert on 32 keys: the low G2 of the left hand is played as G3', g2.lo?.[0] === 43 && g2.lo32?.[0] === 55 && g2.min >= 48, JSON.stringify(g2));
 
   /* ---- the shelf ---- */
-  await page.click('#goJam'); await until(() => __t.G?.free); await page.click('#fsong'); await until(() => document.querySelector('#sp').open);
+  await page.click('#goSongs'); await until(() => document.querySelector('#sp').open);
   const tab = async k => { await page.click(`#spb [data-a="grp"][data-k="${k}"]`); await sleep(100) };
   await tab('beg'); const beg = await ev(() => [...document.querySelectorAll('#spb .sgn b')].map(b => b.childNodes[0].textContent.trim()));
   check('First songs has Twinkle, Old MacDonald and Ode to Joy (for both hands) and no separate beginner copies', ['Twinkle, Twinkle, Little Star', 'Old MacDonald', 'Ode to Joy'].every(t => beg.includes(t)) && !beg.some(t => /\(beginner\)/.test(t)), beg.join(' | '));

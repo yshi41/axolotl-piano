@@ -59,6 +59,8 @@ Tested only with a stand-in keyboard in a test browser (test/midi.test.mjs, and 
 
 **Free play** on the map is a plain piano: no questions, no axolotl, no spoken intro, and no letters on the keys. Short messages (recording saved, song finished) show in a line above the staff.
 
+**Free play stands alone (16.1).** Yan, 12/26: "Free play really should be standalone." It opens only from its button on the map, and its Map button goes back to the map. Nothing else starts from it or runs inside it: Songs, Sight reading and Rhythm each have their own button on the map, and each runs on its own screen, titled with its name, without Free play's Record, Sustain and My recordings buttons. Closing their menu goes to the map. Free play's Sustain and a recording in progress are switched off when another screen opens, and nothing from a mode carries into Free play (each screen starts afresh: speed back to Moderato, no song or lesson running). Should a mode ever start while Free play is up, the screen turns into that mode's own screen at once (`fpApart`), so a mode never shows inside Free play. Before 16.1 every mode ran inside the Free play screen: Songs was reached only through Free play's ♫ Songs button, and a 📖 Lessons button there held both courses.
+
 - The keyboard in the picture has 32 keys, C3 to G5, like the Keystation. With the Keystation plugged in it shows the keys where they really are and moves when its OCTAVE buttons are pressed (as soon as a key outside the old range is played).
 - A note rings for as long as its key is held (on the screen, the computer keyboard or a USB keyboard) and dies away like a piano string.
 - Sustain: the **Sustain** button, the space bar, or a sustain pedal on the USB keyboard keep notes ringing after the keys are let go.
@@ -66,10 +68,9 @@ Tested only with a stand-in keyboard in a test browser (test/midi.test.mjs, and 
 - Everything played runs along a large grand staff, newest on the right; notes from middle C up are on the treble staff. Note heads are solid white with no letters (14.3, Yan: "Make the notes on the scales cleaner and easier to read and see. Don't add a ton of extraneous stuff"); **⚙ More → Letters** puts each letter inside its note head, in Free play and every lesson. The note to play next is pink, held notes yellow, right notes green, wrong ones a red ring.
 - Each note rises out of its key as a glowing bar in the letter's own colour (C red, round the colour wheel to B), with the note's name inside. The bar grows while the key is held and floats away when it is let go. Notes on the staff are drawn solid and crisp, without glow. Every key throws sparks and a ring of light, harder when played harder on a USB keyboard. A named chord flares and chimes softly two octaves up. The notes ring in a small hall. A combo counter runs while the notes keep coming, and every 50 notes brings a sparkle run and fireworks. With "reduce motion" switched on in the device, the sparks and fireworks stay off.
 
-- **The buttons** (14.2, Yan: "make the interface make a little bit more sense"): **♫ Songs**, **📖 Lessons**, **● Record**, **Sustain**, the Speed button, **Metronome** and **⚙ More**. More opens the ones used less often: Hide letters, Fingering, Piano sound and the keys button (32/44/49/88). While a song or lesson runs, Songs reads **■ Stop song**: it stops it and opens the menu it came from (15.4).
-- **📖 Lessons** (14.2): both courses, Sight reading (with Cascade, Weak notes and the placement check) and Rhythm, moved here from the Songs shelf. The main menu's Sight reading and Rhythm buttons open one course each.
-- **Record**: press Record, play, press Stop recording. The song is kept on this device for that player (up to 24 songs; they do not go to the save service). **Songs → My recordings** plays them back or deletes them.
-- **Songs** (14.2, Yan: "a lot of stuff that doesn't belong in that menu") holds songs only: a tab for each group (First songs, Holiday, Fun, Pop, Folk, Classical) and **My recordings**. Each song is one line (its name, who wrote it, stars, New, and a warning if it needs more keys than the piano on the screen shows); tapping it opens its choices: its versions, Listen, Learn, Recital, Sheet music, its speed and which keyboards it fits. The notes on how Learn, Recital and Sheet music work are behind **?**. The open tab is kept while the game is open (`SPK`, `SPO`, `SPH`). Before 14.2 the shelf showed both courses and every song with all its buttons at once. A song's choices: each with **Listen** (it plays itself on the keys), **Play along** (the next key glows and waits; the right letter in any octave counts; where a step has several keys, each of its letters must be played) and **Learn** (below).
+- **The buttons** (16.1): **📼 My recordings**, **● Record**, **Sustain**, the Speed button, **Metronome** and **⚙ More**. More opens the ones used less often: Hide letters, Fingering, Piano sound and the keys button (32/44/49/88). On the Songs, Sight reading, Rhythm and Test tools screens the first button opens that screen's menu (**♫ Songs**, **☰ Sight reading**, …) and reads **■ Stop song** while something runs: it stops it and opens the menu it came from (15.4); Record, Sustain and My recordings are not there.
+- **Record**: press Record, play, press Stop recording. The song is kept on this device for that player (up to 24 songs; they do not go to the save service). **📼 My recordings** (Free play) plays them back or deletes them; a recording plays in Free play, and Stop or Pick another goes back to the list, whose closing returns to Free play.
+- **Songs** (14.2, Yan: "a lot of stuff that doesn't belong in that menu") holds songs only: a tab for each group (First songs, Holiday, Fun, Pop, Folk, Classical). It opens from **Songs** on the map (16.1); My recordings moved to Free play. Each song is one line (its name, who wrote it, stars, New, and a warning if it needs more keys than the piano on the screen shows); tapping it opens its choices: its versions, Listen, Learn, Recital, Sheet music, its speed and which keyboards it fits. The notes on how Learn, Recital and Sheet music work are behind **?**. The open tab is kept while the game is open (`SPK`, `SPO`, `SPH`). Before 14.2 the shelf showed both courses and every song with all its buttons at once. A song's choices: each with **Listen** (it plays itself on the keys), **Play along** (the next key glows and waits; the right letter in any octave counts; where a step has several keys, each of its letters must be played) and **Learn** (below).
   - **Songs for both hands** (16.0, 12/25; Yan: "these songs in the library are also incomplete" / "there needs to be different variations of each song with beginner, intermediate, and expert difficulty" / "why is every song only one handed? songs are played with two hands" / "adapt to the number of keys on the keyboard"). The first five: **Twinkle Twinkle**, **Ode to Joy**, **Old MacDonald**, **Jingle Bells** and **Für Elise**. Each is the whole song (Twinkle all six lines; Ode to Joy the whole theme, A A B A, 16 bars; Old MacDonald the whole verse with the moo-moos; Jingle Bells the verse and the chorus, 32 bars) and comes in three versions, **both hands in every one**:
     - **Beginner**: the tune in plain notes; the left hand holds one note a bar (the root of the chord; two where the chord changes).
     - **Intermediate**: the tune as written; the left hand plays two keys together, the root and fifth of each chord.
@@ -160,7 +161,7 @@ Then the whole song by itself, still untimed (no help 3 stars, a little 2, more 
 - **Not passed**: the same block again, by itself.
 - **After a song**: the next song or this one again; the player chooses. The next song is the next one on the same tab, in the same version (Easy, Medium, Hard).
 - **Stopped**: back to the menu the mode was opened from. A course menu opened from the map closes to the map.
-- **Free play shows only when the player picked Free play on the map.**
+- **Free play shows only when the player picked Free play on the map** (16.1: and no mode ever runs inside it; see Free play).
 
 | Mode | Finished or passed | Not passed | Stopped |
 |---|---|---|---|
@@ -170,13 +171,13 @@ Then the whole song by itself, still untimed (no help 3 stars, a little 2, more 
 | Placement check, warm-up | the lesson that follows | – | its menu |
 | Learn | notes, then the tempo, then next song or again | the same step | Songs |
 | Listen, Recital, Sheet music (last note of the last page), Play along, Cascading learn | next song or again ("again" first after a Recital under 80%) | – | Songs |
-| My recordings | next recording or again | – | Songs |
-| Today's drill | next drill | same drill | the menu it came from (Test tools or Lessons) |
+| My recordings (Free play) | next recording or again | – | My recordings |
+| Today's drill | next drill | same drill | Test tools |
 | Pond levels | next level after 8 s; after the last, again or the map | levels have no fail: every finish earns a star | the map |
 
 The card counts down 4.5 s, or 8 s where there are marks on the music to look at; it waits while a dialog is open or the page is hidden. Its main button (or Middle C) goes on at once.
 
-**In the code** it is all in one place, above `songsBtn`: `modeEnd` (the card), `songEnd` (after a song), `modeStop` (stopped), `modeMenu` (the menu it came from). `modeWatch` runs at every start and stop: a mode that ends without a card is sent to its menu, so a new mode can't fall into Free play. **A new mode must** be added to `modeOn` and `modeStopAll`, call `songBtn()` when it starts and stops, end with `modeEnd` or `songEnd`, and get its endings in `test/modes-e2e.mjs`, which fails if a mode in `modeOn` is not covered or if Free play shows for even two frames.
+**In the code** it is all in one place, above `songsBtn`: `modeEnd` (the card), `songEnd` (after a song), `modeStop` (stopped), `modeMenu` (the menu it came from). `modeWatch` runs at every start and stop: a mode that ends without a card is sent to its menu, so a new mode can't fall into Free play. **A new mode must** be added to `modeOn` and `modeStopAll`, call `songBtn()` when it starts and stops, end with `modeEnd` or `songEnd`, and get its endings in `test/modes-e2e.mjs`, which fails if a mode in `modeOn` is not covered or if Free play (its screen, its title or its buttons) shows for even two frames while a mode runs.
 
 ## The neon look
 
@@ -230,7 +231,7 @@ node test/ear-real.test.mjs      the ear on those real recordings
 node --test test/midi.test.mjs   the USB keyboard layer with stand-in keyboards
 node --test test/worker.test.mjs the save service and its merge rules
 node test/ear-e2e.mjs            the whole game in a real browser, answered by "playing" into a virtual room
-node test/modes-e2e.mjs          ends every mode in every way; fails if Free play shows
+node test/modes-e2e.mjs          ends every mode in every way; fails if Free play shows; Free play stands alone
 node test/hands-e2e.mjs          the songs for both hands: whole, three versions, both hands, every keyboard size, one hand or both
 node test/offline-e2e.mjs        the game opened online, then the server shut down: it must load and play; then a new version is picked up
 ```
@@ -287,6 +288,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 15.3 | 12/25 | Piano keys work the menus (dialogs, the Cascade round card, results, map, player list): Middle C = OK, the B below = back, D / E move the highlight; ignored within 0.6 s of a played note or of the menu appearing; shown in small print |
 | 15.4 | 12/25 | No mode ends in Free play: a short result, then the next block, lesson, round or level by itself (the same one if not passed); after a song, the next or again; Stop goes back to the menu it was opened from; one shared place in the code and a test that ends every mode |
 | 16.0 | 12/25 | Songs for both hands: Twinkle, Ode to Joy, Old MacDonald, Jingle Bells and Für Elise, each whole, in Beginner, Intermediate and Expert, both hands at every level (Für Elise Expert: the whole piece as Beethoven wrote it); made to fit 32, 44, 49 or 88 keys; Both hands / Right hand / Left hand; each hand on its own staff |
+| 16.1 | 12/26 | Free play stands alone: Songs gets its own button on the map; Songs, Sight reading, Rhythm and Test tools run on their own screens without Free play's buttons; Lessons button gone (each course is on the map); My recordings moved into Free play |
 
 ## Publishing
 

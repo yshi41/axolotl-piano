@@ -1,6 +1,8 @@
 /* How every mode ends (README, "How every mode ends"): each mode is ended in every way it can end (finished, passed, failed,
    stopped, closed) and the test fails if Free play shows, or if what follows is not the same mode or its menu.
    A watcher in the page looks at every frame: Free play showing after a mode has started is a failure even for a moment.
+   Free play stands alone (16.1): modes start from their own buttons on the map, never from Free play, so while a mode runs no
+   frame may be Free play (G.picked), carry its title, or show its buttons (Record, Sustain, My recordings).
 
      node test/modes-e2e.mjs     (PW_HOME as for ear-e2e.mjs; SHOTS=folder saves pictures of the cards) */
 import http from 'node:http';
@@ -16,7 +18,7 @@ const PW = process.env.PW_HOME || path.join(os.homedir(), '.claude', 'playwright
 const { chromium } = createRequire(pathToFileURL(path.join(PW, 'x.js')))('playwright');
 const CLOUD = 'https://piano-pond-saves.yshi41.workers.dev', sleep = ms => new Promise(r => setTimeout(r, ms));
 const ANCHOR = 'window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});';
-const HOOK = 'window.__t={press,get G(){return G},get P(){return P},get SCREEN(){return SCREEN},LV,endBlock,TUNES,PB,FW,LRN,RT,SM,NL,SR,SRL,RHL,CS,MD,PG,kz,rtJudge,nlJudge,srGet,srPut,CS_ORDER,modeOn,modeStop,songNext,recList,recSave,lsRhythm,lsAll,lsSkip,srWeakLeft,pgPrep};';
+const HOOK = 'window.__t={press,get G(){return G},get P(){return P},get SCREEN(){return SCREEN},LV,endBlock,TUNES,PB,FW,LRN,RT,SM,NL,SR,SRL,RHL,CS,MD,PG,kz,rtJudge,nlJudge,srGet,srPut,CS_ORDER,modeOn,modeStop,songNext,recList,recSave,lsRhythm,lsAll,lsSkip,srWeakLeft,pgPrep,RC,FP};';
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 if (!html.includes(ANCHOR)) throw new Error('boot line changed');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
@@ -42,9 +44,9 @@ try {
   const page = await ctx.newPage(), errs = []; page.setDefaultTimeout(8000);
   page.on('pageerror', e => { errs.push(e.message); console.log('     page error: ' + e.stack.slice(0, 400)); });
   await page.goto(`http://127.0.0.1:${srv.address().port}/`); await page.waitForSelector('#plist .pc'); await page.click('#plist .pc');
-  /* Free play as a player sees it: the play screen with nothing running (♫ Songs, not ■ Stop), no menu and no result card. Two frames in a row count */
+  /* Free play, or any of it: the Free play screen, its title or its own buttons on the play screen. Two frames in a row count */
   await page.evaluate(() => { window.__free = 0; window.__watch = false; let k = 0;
-    window.__isFree = () => __t.SCREEN === 'play' && !!__t.G?.free && /Songs/.test(document.querySelector('#fsong')?.textContent || '') && !document.querySelector('dialog[open]') && !document.querySelector('#mend,#csend');
+    window.__isFree = () => __t.SCREEN === 'play' && !!__t.G?.free && (__t.G.picked || document.querySelector('#ptitle').textContent === 'Free play' || [...document.querySelectorAll('#frec,#fped,#fmine,#flsn')].some(e => e.offsetParent));
     const f = () => { k = __isFree() ? k + 1 : 0; if (k >= 2 && window.__watch) window.__free++; requestAnimationFrame(f); }; f(); });
   const ev = (f, a) => page.evaluate(f, a), until = (f, a, ms = 9000) => page.waitForFunction(f, a, { timeout: ms, polling: 30 }).then(() => true, () => false);
   const watch = on => ev(on => { window.__free = 0; window.__watch = on; }, on), leaks = () => ev(() => window.__free);
@@ -53,7 +55,7 @@ try {
   const go = () => ev(() => { if (__t.MD.card) __t.MD.card.left = .15; });      /* the wait before the next block, cut short */
   const shot = async t => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, t + '.png') }); };
   /* open a menu from the map, press one of its buttons */
-  const open = async (from, sel) => { await map(); await page.click(from); if (from === '#goJam') { await until(() => __t.G?.free); await page.click(sel.startsWith('song:') ? '#fsong' : '#flsn'); }
+  const open = async (from, sel) => { await map(); await page.click(from);
     await until(() => document.querySelector('#sp').open); if (!sel) return; await watch(true);
     await ev(sel => { const [k, a, id] = sel.split(':'), b = document.createElement('button');      /* the shelf's own click handler, without opening the song's row first */
       const real = k === 'song' ? null : document.querySelector(sel); if (real) { real.disabled = false; return real.click(); } b.dataset.a = a; b.dataset.id = id; document.querySelector('#spb').append(b); b.click(); }, sel); };
@@ -77,7 +79,6 @@ try {
   await csFin(30, true); await ended('Cascade finished', /Cascade finished/); await sleep(5200); check('Cascade finished: it waits for a choice', await ev(() => __t.CS.on && __t.CS.end)); await page.click('#csend [data-a="again"]'); check('Cascade finished, Play again: another round', await ev(() => __t.CS.on && !__t.CS.end));
   await csFin(30); await card(/Round done/); await page.click('#csend [data-a="done"]'); await sleep(150); { const s = await st(); check('Cascade, Pick another: its menu', s.menu === 'Sight reading' && await leaks() === 0, JSON.stringify(s)); }
   await open('#goSR', CA); await until(() => __t.CS.on); await stopped('Cascade', 'Sight reading', 'map');
-  await open('#goJam', CA); await until(() => __t.CS.on); await stopped('Cascade from Free play\'s Lessons', 'Lessons');
 
   /* note lessons */
   await seed('sight', null); const L = id => `#spb [data-a="srl"][data-id="${id}"]`, run = id => until(id => __t.SR.L?.id === id && __t.SR.st !== 'done' && __t.modeOn(), id);
@@ -114,13 +115,13 @@ try {
     along: () => ev(() => { for (let k = 0; k < 500 && __t.FW.o; k++) __t.kz(__t.FW.st[__t.FW.i]).forEach(m => __t.press(m, 'midi', { own: true })); }) };
   await ev(() => { window.PP_OLDMODES = true; });
   for (const [a, k, fin, title] of [['listen', 'PB', finish.listen, 'Listen'], ['recital', 'RT', finish.recital, 'Recital'], ['sheet', 'SM', finish.sheet, 'Sheet music'], ['along', 'FW', finish.along, 'Play along']]) {
-    await open('#goJam', `song:${a}:buns`); check(`${title} starts`, await songOn(k, 'buns')); await fin(); await ended(title, /Next song: Mary/);
+    await open('#goSongs', `song:${a}:buns`); check(`${title} starts`, await songOn(k, 'buns')); await fin(); await ended(title, /Next song: Mary/);
     await page.click('#mend button:has-text("Play again")'); check(`${title}, Play again: the same song`, await songOn(k, 'buns') && await leaks() === 0);
-    await fin(); await card(/Next song/); await page.click('#mend button:has-text("Next song")'); check(`${title}, Next song: in the same mode`, await songOn(k, next) && await leaks() === 0); await stopped(title, 'Songs');
-    await open('#goJam', `song:${a}:${last}`); await songOn(k, last); await fin(); await ended(`${title}, last song of the group`, /last song in First songs/); await page.click('#mend [data-a="done"]'); await sleep(120); const s = await st(); check(`${title}, Pick another: Songs`, s.menu === 'Songs' && await leaks() === 0, JSON.stringify(s)); }
+    await fin(); await card(/Next song/); await page.click('#mend button:has-text("Next song")'); check(`${title}, Next song: in the same mode`, await songOn(k, next) && await leaks() === 0); await stopped(title, 'Songs', title === 'Listen' ? 'map' : null);
+    await open('#goSongs', `song:${a}:${last}`); await songOn(k, last); await fin(); await ended(`${title}, last song of the group`, /last song in First songs/); await page.click('#mend [data-a="done"]'); await sleep(120); const s = await st(); check(`${title}, Pick another: Songs`, s.menu === 'Songs' && await leaks() === 0, JSON.stringify(s)); }
 
   /* Learn: the notes, then the tempo */
-  await seed('learn2', null); await open('#goJam', 'song:learn:buns'); await songOn('NL', 'buns');
+  await seed('learn2', null); await open('#goSongs', 'song:learn:buns'); await songOn('NL', 'buns');
   const notes = wrong => ev(wrong => { for (let k = 0; k < 500 && __t.NL.st === 'notes'; k++) { const w = __t.kz(__t.NL.o.st[__t.NL.ks[__t.NL.i]]); if (wrong) __t.press(w[0] + 1, 'midi', { own: true }); w.forEach(m => __t.press(m, 'midi', { own: true })); } }, wrong);
   await notes(true); await ended('Learn, notes not passed', /notes once more/); await follows('Learn, notes not passed', () => __t.NL.st === 'notes');
   await notes(false); await ended('Learn, notes passed', /Notes mastered/); await follows('Learn, notes passed (the tempo)', () => __t.NL.st === 'tplay');
@@ -128,14 +129,10 @@ try {
   await tempo(false); await ended('Learn, tempo not passed', /tempo once more/); await follows('Learn, tempo not passed', () => __t.NL.st === 'tplay');
   await tempo(true); await ended('Learn, song learned', /You learned Hot Cross Buns.*Next song/); await page.click('#mend button:has-text("Next song")'); check('Learn, Next song', await songOn('NL', next) && await leaks() === 0); await stopped('Learn', 'Songs');
 
-  /* a recording */
-  await ev(() => __t.recSave([{ id: 'a', n: 'My song 1', at: 1, ev: [[0, 'd', 60, .7], [200, 'u', 60]] }, { id: 'b', n: 'My song 2', at: 2, ev: [[0, 'd', 62, .7], [200, 'u', 62]] }]));
-  await open('#goJam', 'song:mine:a'); await ended('A recording', /Next: My song 2/); await page.click('#mend .mdgo'); await ended('The last recording', /That was My song 2.*last recording/); await page.click('#fsong'); await sleep(120); { const s = await st(); check('A recording, Stop on its card: Songs', s.menu === 'Songs' && await leaks() === 0, JSON.stringify(s)); }
-
   /* the old modes in Test tools */
-  await open('#goJam', 'song:learnc:buns'); await songOn('LRN', 'buns'); await stopped('Cascading learn', 'Songs');
-  await open('#goJam', 'song:learnc:buns'); await songOn('LRN', 'buns'); await ev(() => { __t.LRN.tries = 0; __t.lsRhythm(); __t.lsSkip(); }); await ended('Cascading learn, last step skipped', /You learned/);
-  for (const [hit, re, t] of [[true, /You learned/, 'finished'], [false, /one more time/, 'not kept going']]) { await open('#goJam', 'song:learnc:buns'); await songOn('LRN', 'buns'); await page.evaluate(() => { __t.LRN.tries = 1; __t.lsRhythm(); });
+  await open('#goSongs', 'song:learnc:buns'); await songOn('LRN', 'buns'); await stopped('Cascading learn', 'Songs');
+  await open('#goSongs', 'song:learnc:buns'); await songOn('LRN', 'buns'); await ev(() => { __t.LRN.tries = 0; __t.lsRhythm(); __t.lsSkip(); }); await ended('Cascading learn, last step skipped', /You learned/);
+  for (const [hit, re, t] of [[true, /You learned/, 'finished'], [false, /one more time/, 'not kept going']]) { await open('#goSongs', 'song:learnc:buns'); await songOn('LRN', 'buns'); await page.evaluate(() => { __t.LRN.tries = 1; __t.lsRhythm(); });
     await ev(hit => { const w = __t.LRN.win, P = __t.pgPrep(__t.LRN.o); __t.LRN.taps = hit ? w.ks.map(k => ({ m: P.its[k].ms[0], t: w.t0 + P.its[k].b * w.spb })) : []; }, hit); await ended(`Cascading learn, ${t}`, re, 40000); }
   const drill = async () => { await map(); await page.evaluate(() => document.querySelector('.ttopen').click()); await watch(true); await page.click('#tpb [data-a="drill"]'); return until(() => !!__t.LRN.drill); };
   const tap = hit => ev(hit => { const w = __t.LRN.win, P = __t.pgPrep(__t.LRN.o); __t.LRN.taps = hit ? w.ks.map(k => ({ m: P.its[k].ms[0], t: w.t0 + P.its[k].b * w.spb })) : []; return __t.LRN.o.st.map(x => x.ms[0]).join(); }, hit);
@@ -151,9 +148,28 @@ try {
     await go(); check(`Level finished (${stars} star): the next level follows`, await until(() => __t.SCREEN === 'play' && __t.G?.i === 1) && await leaks() === 0); await ev(() => document.querySelector('#back').click()); await until(() => __t.SCREEN === 'map'); check('Level left with Map: the map', await leaks() === 0); }
   await ev(() => document.querySelector(`.pad[data-l="${__t.LV.length - 1}"]`).click()); await until(() => __t.G?.i === __t.LV.length - 1); await ev(() => __t.endBlock(3)); await sleep(600); check('Last level: says so, and waits for a choice', await ev(() => __t.SCREEN === 'res' && /last level/i.test(document.querySelector('#resc').textContent) && !__t.MD.card && !!document.querySelector('#ragain') && !!document.querySelector('#rmap')));
 
-  /* Free play itself, when it is picked */
-  await map(); await page.click('#goJam'); await sleep(200); { const s = await st(); check('Free play opens when it is picked', s.free && s.title === 'Free play', JSON.stringify(s)); }
-  await page.click('#frec'); await ev(() => __t.press(60, 'midi', { own: true })); await page.click('#frec'); await sleep(150); check('Free play: recording stays in Free play', (await st()).free);
+  /* Free play stands alone (16.1, Yan 12/26): opened only from the map, with its own things and nothing else */
+  const shown = sel => ev(sel => [...document.querySelectorAll(sel)].filter(e => e.offsetParent).map(e => e.id), sel), fp = () => ev(() => ({ picked: __t.G?.picked, studio: document.body.classList.contains('studio'), title: document.querySelector('#ptitle').textContent, rec: __t.RC.on, ped: __t.FP.ped.tog, menu: document.querySelector('#sp').open ? document.querySelector('#spt').textContent : null, on: __t.modeOn(), card: !!document.querySelector('#mend') }));
+  await map(); check('the map has a Songs button of its own', await ev(() => !!document.querySelector('#goSongs')?.offsetParent));
+  await page.click('#goJam'); await sleep(200); { const s = await fp(), b = await shown('#ans button'); check('Free play opens when it is picked: its title, Record, Sustain and My recordings, and no Songs, Lessons or menu', s.picked && !s.studio && s.title === 'Free play' && !s.menu && ['frec', 'fped', 'fmine'].every(x => b.includes(x)) && !b.includes('fsong') && !b.includes('flsn'), JSON.stringify([s, b])); }
+  await page.click('#fped'); await page.click('#frec'); await ev(() => __t.press(60, 'midi', { own: true })); await page.click('#frec'); await sleep(150); check('Free play: recording stays in Free play', (await fp()).picked && (await fp()).title === 'Free play');
+  await page.click('#frec'); { const s0 = await fp(); await map(); await watch(true); await page.click('#goSongs'); await until(() => document.querySelector('#sp').open); await sleep(150); const s = await fp(), b = await shown('#ans button,#ans span button');
+    check('Free play\'s state stays behind: Sustain on and a recording running, then Songs from the map: neither carries over, and Songs has none of Free play\'s buttons', s0.rec && s0.ped && !s.rec && !s.ped && !s.picked && s.studio && s.title === 'Songs' && s.menu === 'Songs' && !b.some(x => ['frec', 'fped', 'fmine', 'flsn'].includes(x)) && await leaks() === 0, JSON.stringify([s0, s, b]));
+    check('the Songs shelf has songs only (My recordings is Free play\'s)', await ev(() => ![...document.querySelectorAll('#spb [data-a="grp"]')].some(t => t.dataset.k === 'mine')));
+    await page.click('#spx'); await sleep(150); check('Songs, menu closed: the map, not Free play', (await st()).scr === 'map' && await leaks() === 0); }
+  for (const [b, m] of [['#goSR', 'Sight reading'], ['#goRh', 'Rhythm']]) { await map(); await watch(true); await page.click(b); await sleep(150); const s = await fp(), t = await ev(() => document.querySelector('#fsong').textContent);
+    check(`${m}: its own screen, its menu button says ${m}, none of Free play's buttons`, !s.picked && s.studio && s.title === m && t === '☰ ' + m && !(await shown('#frec,#fped,#fmine')).length && await leaks() === 0, JSON.stringify([s, t])); await page.click('#spx'); await sleep(120); }
+  /* My recordings: Free play's own list; a recording plays in Free play, and what follows stays there */
+  await ev(() => __t.recSave([{ id: 'a', n: 'My song 1', at: 1, ev: [[0, 'd', 60, .7], [200, 'u', 60]] }, { id: 'b', n: 'My song 2', at: 2, ev: [[0, 'd', 62, .7], [200, 'u', 62]] }]));
+  await map(); await page.click('#goJam'); await sleep(150); await page.click('#fmine'); await sleep(120); { const s = await fp(); check('Free play → My recordings: the list of the player\'s songs', s.menu === 'My recordings' && s.picked && await ev(() => document.querySelectorAll('#spb [data-a="mine"]').length === 2), JSON.stringify(s)); }
+  await page.click('#spb [data-a="mine"][data-id="a"]'); await card(/Next: My song 2/); { const s = await fp(); check('a recording plays in Free play: its card, still Free play, no Free play title on top of it', s.picked && s.card && s.title === 'My song 1' && await ev(() => /Stop/.test(document.querySelector('#fsong').textContent) && !!document.querySelector('#fsong').offsetParent), JSON.stringify(s)); }
+  await page.click('#mend .mdgo'); await card(/That was My song 2.*last recording/); await page.click('#mend [data-a="done"]'); await sleep(120); { const s = await fp(); check('the last recording, Pick another: My recordings', s.menu === 'My recordings' && s.picked && !s.card, JSON.stringify(s)); }
+  await page.click('#spx'); await sleep(150); { const s = await fp(), b = await shown('#ans button'); check('My recordings closed: back in Free play, as it was', s.picked && s.title === 'Free play' && !s.menu && !b.includes('fsong') && b.includes('frec'), JSON.stringify([s, b])); }
+  await page.click('#fmine'); await page.click('#spb [data-a="mine"][data-id="a"]'); await until(() => !!__t.PB.ev); await page.click('#fsong'); await sleep(150); { const s = await fp(); check('a recording stopped: My recordings, in Free play', s.menu === 'My recordings' && s.picked && !s.on, JSON.stringify(s)); } await page.click('#spx');
+  /* if a mode starts while Free play is up anyway, it gets its own screen at once */
+  await sleep(100); await page.click('#fped'); await ev(() => { __t.MD.open = 'songs'; const b = document.createElement('button'); b.dataset.a = 'listen'; b.dataset.id = 'buns'; document.querySelector('#spb').append(b); b.click(); }); await until(() => !!__t.PB.ev); await sleep(100);
+  { const s = await fp(); check('a song started inside Free play: it becomes the song\'s own screen, without Free play\'s title, Sustain or buttons', !s.picked && s.studio && s.title !== 'Free play' && !s.ped && !(await shown('#frec,#fped,#fmine')).length, JSON.stringify(s)); }
+  await page.click('#fsong'); await sleep(150); { const s = await st(); check('and stopped: the Songs menu, not Free play', s.menu === 'Songs' && !s.free, JSON.stringify(s)); }
   /* the piano keys work the card (15.3): Middle C goes on, the B below goes back to the menu */
   await seed('sight', null); await open('#goSR', L('1.1')); await run('1.1'); await flash(false); await card(/Passed/); await sleep(900); await ev(() => __t.press(60, 'midi', { own: true })); check('Middle C on the card: the next run at once', await run('1.1') && await leaks() === 0);
   await flash(false); await card(/mastered/); await sleep(900); await ev(() => __t.press(59, 'midi', { own: true })); await sleep(150); { const s = await st(); check('B on the card: back to the menu', s.menu === 'Sight reading' && await leaks() === 0, JSON.stringify(s)); }

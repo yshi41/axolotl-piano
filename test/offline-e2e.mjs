@@ -48,11 +48,11 @@ check('offline: the fonts come from the device', fontOk);
 if (await page.$('#plist .pc')) await page.click('#plist .pc');
 await until(() => document.querySelector('#s-map.on'), 10000);
 check('offline: the map still shows "Ready to play offline"', await until(() => /Ready to play offline/.test(document.querySelector('#offl').textContent) && !document.querySelector('#offl').hidden, 15000));
-await page.click('#goJam'); await sleep(600);
+await page.click('#goSongs'); await sleep(600);      /* Songs has its own button on the map (16.1) */
 await page.evaluate(() => { localStorage.setItem('apond.sound', 'piano'); });
 const snd = await page.evaluate(async () => { const r = await fetch('piano/C4.mp3').catch(() => null); const v = await fetch('voice/index.json').catch(() => null); return { piano: r?.ok && (await r.arrayBuffer()).byteLength > 1000, voice: v?.ok }; });
 check('offline: the grand piano and voice recordings are there', snd.piano && snd.voice, JSON.stringify(snd));
-await page.click('#fsong'); await sleep(300);
+await until(() => document.querySelector('#sp').open);
 await page.click('#spb .sgn[data-id="rocky"]'); await page.click('#spb [data-a="listen"][data-id="rocky"]'); await sleep(1500);
 check('offline: a song from the shelf plays', await page.evaluate(() => /Stop song/.test(document.querySelector('#fsong').textContent)));
 await page.click('#fsong'); await sleep(200);
