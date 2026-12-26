@@ -57,6 +57,10 @@ While a USB keyboard is being played the microphone is ignored, so a digital pia
 
 Tested only with a stand-in keyboard in a test browser (test/midi.test.mjs, and the phone part of test/ear-e2e.mjs). A real phone with the Keystation has not been tried.
 
+## Switching players
+
+The player's name at the top of the map is the **Name ⇄ Switch** button (19.1, Yan 12/26: "There's no way for me to change players"; before, the only way was a Players button among the map's buttons, and tapping the axolotl or the name opened the Closet). From any screen it is two taps: **Map**, then the name, then pick a player on "Who's playing?". Leaving for the map stops whatever was running; picking a player always lands on the map, never Free play. Stars, progress, recordings, Recital, Learn and Cascade results stay with each player.
+
 ## Free play
 
 **Free play** on the map is a plain piano: no questions, no axolotl, no spoken intro, and no letters on the keys. Short messages (recording saved, song finished) show in a line above the staff.
@@ -322,6 +326,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 17.0 | 12/26 | Songs from paper: take a picture of sheet music or open a PDF, the music is read on the device (homr), checked and fixed beside the picture, and saved to My sheet music on this device only |
 | 18.0 | 12/26 | Cascade: only the lowest bubble can be played (a ring marks it); two tries, a wrong one costs 5 points and the streak, the second sends the note away; points and stars by speed; Right hand / Left hand / Both practice, each with its own progress; chords for advanced players; the key pressed is said aloud (Say letters), the letter shows as a bubble goes |
 | 19.0 | 12/26 | Recital: the whole song played straight through, nothing marked while playing; then ghost notes over the music show every note as played (pitch, early or late, how long it was held), wrong, extra and missed notes, and bars played faster or slower; page through it, hear how you played, play again or finish |
+| 19.1 | 12/26 | The player's name on the map is the Switch player button (the Players button is gone from the row) |
 
 ## Publishing
 

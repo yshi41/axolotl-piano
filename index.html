@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='19.0';</script>
-<script>window.PP_BUILD='2026-12-26 13:01';</script>
+window.PP_VERSION='19.1';</script>
+<script>window.PP_BUILD='2026-12-26 14:10';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -86,6 +86,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .who{flex:1 1 180px}
 .who b{font:800 24px 'Baloo 2',sans-serif;display:block;line-height:1.1}
 .who small{color:var(--soft);font-size:14px}
+/* the player's name is the way to switch players (19.1, Yan 12/26: "There's no way for me to change players") */
+.pname{display:flex;width:fit-content;align-items:center;gap:10px;max-width:100%;padding:0 12px 0 14px;margin:0 0 4px;min-height:42px}
+.pname b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.pname i{font-style:normal;font:800 14px 'Nunito',sans-serif;white-space:nowrap;opacity:.9}
 .xpb{height:12px;border-radius:9px;background:var(--card2);overflow:hidden;margin:4px 0 2px;border:2px solid var(--line)}
 .xpb i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),#ff8db5);border-radius:9px}
 .shl{display:flex;align-items:center;gap:6px;font:800 22px 'Baloo 2',sans-serif}
@@ -340,7 +343,7 @@ svg.lotl .eyes{animation:blink 4.6s infinite;transform-box:fill-box;transform-or
 @container app (max-height:520px){
  #bt{font-size:clamp(16px,2.5cqw,20px);line-height:1.25;text-wrap:balance}#coach{width:64px}.bub{border-radius:18px}
  #bb .btn,#ans .btn,.pbar .btn.sm{min-height:40px}#ans #again{grid-column:1/-1}#kb{height:clamp(90px,30cqh,130px)}
- .mh{padding:6px 0}.mhc{padding:4px 12px;gap:6px 10px}.mhc .av{width:48px;height:48px}.who{flex:1 1 100px}.who b{font-size:20px}#mxp{display:none}.xpb{margin:2px 0;height:10px}
+ .mh{padding:6px 0}.mhc{padding:4px 12px;gap:6px 10px}.mhc .av{width:48px;height:48px}.who{flex:1 1 100px}.who b{font-size:20px}#mxp{display:none}.pname{display:inline-flex;min-height:34px;margin:0 8px 0 0;vertical-align:middle;padding:0 10px 0 12px}.pname b{font-size:18px!important}.pname i{font-size:13px}.xpb{margin:2px 0;height:10px}
  .shl{font-size:19px}.shl svg{width:24px;height:24px}.mnav{gap:6px}.mnav .btn{min-height:40px;padding:0 12px;font-size:15px}
  .world{margin:10px 0 4px;padding:12px 16px 4px}.row{min-height:96px}.pad{width:84px;height:84px}
  .hero{display:flex;justify-content:space-between;padding-top:8px}.hero h1{font-size:32px}.hero p,.hero .mini-kb{display:none}.hero .pic svg.lotl{width:84px}
@@ -644,9 +647,9 @@ body.port.fp #kb{height:170px}body.port.fp .btn{min-height:34px!important;paddin
 <section id="s-map" class="scr">
  <div class="mh"><div class="wrap"><div class="mhc card">
   <button class="av" id="mav" aria-label="Closet"></button>
-  <div class="who"><b id="mname"></b><small id="mstage"></small><div class="xpb"><i id="mxpb"></i></div><small id="mxp"></small></div>
+  <div class="who"><button class="btn sm alt pname" id="goProf" aria-label="Switch player"><b id="mname"></b><i aria-hidden="true">⇄ Switch</i></button><small id="mstage"></small><div class="xpb"><i id="mxpb"></i></div><small id="mxp"></small></div>
   <div class="shl" id="mshl"></div>
-  <div class="mnav"><button class="btn sm alt ic fsb" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn sm" id="goClo">Closet</button><button class="btn sm alt" id="goJam">Free play</button><button class="btn sm alt" id="goSongs">Songs</button><button class="btn sm alt" id="goSR">Sight reading</button><button class="btn sm alt" id="goRh">Rhythm</button><button class="btn sm alt" id="goProf">Players</button><button class="btn sm alt" id="goIn">USB keyboard</button><button class="btn sm alt tt ttopen">Test tools</button><claude-share></claude-share></div>
+  <div class="mnav"><button class="btn sm alt ic fsb" aria-label="Full screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn sm" id="goClo">Closet</button><button class="btn sm alt" id="goJam">Free play</button><button class="btn sm alt" id="goSongs">Songs</button><button class="btn sm alt" id="goSR">Sight reading</button><button class="btn sm alt" id="goRh">Rhythm</button><button class="btn sm alt" id="goIn">USB keyboard</button><button class="btn sm alt tt ttopen">Test tools</button><claude-share></claude-share></div>
  </div></div></div>
  <div class="wrap" id="mapw"></div>
 </section>
@@ -2722,7 +2725,7 @@ $('#sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('#newf').addEventListener('submit',e=>{e.preventDefault();ac();const n=$('#nm').value.trim()||R(['Bubbles','Pinky','Wiggles','Gilly','Splash','Lotti']);P=newProf(n.slice(0,14),pick);save();$('#nm').value='';show('map');toast(`${n} is still an egg. Play the first level to hatch!`)});
 const unlocked=i=>P.skip||i==0||!!P.lv[LV[i-1].id];
 function renderMap(){if(!P)return show('prof');const st=stageOf(P.xp),nx=STAGES[st+1];
- $('#mav').innerHTML=lotl({morph:P.morph,stage:st,acc:P.acc});$('#mname').textContent=P.name;$('#mstage').textContent=STAGES[st].n;
+ $('#mav').innerHTML=lotl({morph:P.morph,stage:st,acc:P.acc});$('#mname').textContent=P.name;$('#goProf').setAttribute('aria-label',P.name+': switch player');$('#mstage').textContent=STAGES[st].n;
  $('#mxpb').style.width=nx?((P.xp-STAGES[st].xp)/(nx.xp-STAGES[st].xp)*100)+'%':'100%';$('#mxp').textContent=nx?`${P.xp} XP · ${nx.xp-P.xp} more to grow into a ${nx.n}`:`${P.xp} XP · fully grown maestro!`;
  $('#mshl').innerHTML=shellSVG+`<span>${P.shells}</span>`;
  const cur=LV.findIndex((L,i)=>unlocked(i)&&!P.lv[L.id]);let h='',k=0;

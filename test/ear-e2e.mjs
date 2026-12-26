@@ -957,6 +957,14 @@ if (MIC) {      /* the sound check listens */
   await page.click('#goProf'); await T.until(() => __t.SCREEN === 'prof');
   await page.fill('#nm', 'Bubbles'); await page.press('#nm', 'Enter'); await T.until(() => __t.SCREEN === 'map'); await sleep(1900);
   check('an axolotl hatched on the device stays on the device', cloud.calls.length === n1 && await page.evaluate(() => /^p/.test(__t.P.id)));
+  /* switching players (19.1, Yan 12/26: "There's no way for me to change players"): the name on the map is the button, two taps from anywhere */
+  const sw0 = await page.evaluate(() => { const b = document.querySelector('#goProf'), r = b.getBoundingClientRect(); return { txt: b.textContent, aria: b.getAttribute('aria-label'), vis: r.width > 60 && r.height >= 40 && r.top >= 0 && r.bottom <= innerHeight, id: __t.P.id, xp: __t.P.xp}; });
+  await T.level(await page.evaluate(() => __t.LV[0].id)); await page.click('#back'); await T.until(() => __t.SCREEN === 'map');
+  await page.click('#goProf'); await T.until(() => __t.SCREEN === 'prof');
+  const sw1 = await page.evaluate(() => ({ G: !!__t.G, cards: [...document.querySelectorAll('#plist .pc')].map(e => e.dataset.id) }));
+  await page.click('#plist .pc[data-id="yan"]'); await T.until(() => __t.SCREEN === 'map');
+  const sw2 = await page.evaluate(id => ({ id: __t.P.id, name: document.querySelector('#mname').textContent, free: document.body.classList.contains('fp'), other: (() => { const v = JSON.parse(localStorage.getItem('apond.v1') || '{}').p || {}; return !!v[id]; })(), yanLv: Object.keys(__t.P.lv).length }), sw0.id);
+  check('the player\'s name on the map is the "Switch" button: Map, then the name, then a player; it stops the level, never lands in Free play, and keeps each player\'s progress apart', /Bubbles\s*⇄ Switch/.test(sw0.txt) && /Bubbles: switch player/.test(sw0.aria) && sw0.vis && !sw1.G && sw1.cards.includes('yan') && sw1.cards.includes(sw0.id) && sw2.id === 'yan' && sw2.name === 'Yan' && !sw2.free && sw2.other && sw2.yanLv === 0, JSON.stringify([sw0, sw1, sw2]));
   check('the kids\' saves were never written', !cloud.calls.some(c => c.method === 'POST' && /charlie|riley/.test(c.path)) && cloud.store.get('charlie').rev === 1 && cloud.store.get('riley').rev === 1);
   check('nothing reached the real save service', cloud.ctl.realHits === 0);
   check('no script errors', T.errs.length === 0, T.errs.slice(0, 4).join(' | '));
