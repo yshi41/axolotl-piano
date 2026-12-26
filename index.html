@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='20.0';</script>
-<script>window.PP_BUILD='2026-12-26 14:30';</script>
+window.PP_VERSION='20.1';</script>
+<script>window.PP_BUILD='2026-12-26 15:20';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1516,16 +1516,16 @@ function neTick(t){const cv=NE.cv;if(!cv){NE.raf=0;return}const dt=Math.min(.05,
    Loudness: pp p mp mf f ff on their own, before the note they start at; < before a note starts getting louder and
    > softer, up to the next loudness mark (or one step by the end). A song with no marks is played mf. */
 const TUNE_SRC=[
- {id:'row',k:'fun',t:'Row, Row, Row Your Boat',by:'Traditional, 1852',bpm:130,n:'p C4. C4. C4 D4, E4. E4 D4, E4 F4, G4~ C5, C5, C5, G4, G4, G4, E4, E4, E4, C4, C4, C4, G4 F4, E4 D4, C4~'},
- {id:'bridge',k:'fun',t:'London Bridge',by:'Traditional',bpm:140,n:'G4. A4, G4 F4 E4 F4 G4_ D4 E4 F4_ E4 F4 G4_ G4. A4, G4 F4 E4 F4 G4_ D4_ G4_ E4 C4~'},
- {id:'frere',k:'fun',t:'Frère Jacques',by:'French folk song',bpm:120,n:'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4_ E4 F4 G4_ G4, A4, G4, F4, E4 C4 G4, A4, G4, F4, E4 C4 C4 G3 C4_ C4 G3 C4_'},
- {id:'oldman',k:'fun',t:'This Old Man',by:'Traditional',bpm:140,n:'G4 E4 G4_ G4 E4 G4_ A4 G4 F4 E4 D4 E4 F4_ E4, F4, G4 C4 C4 C4, C4, C4 C4, D4, E4, F4, G4_ G4 D4 D4 F4 E4 D4 C4_'},
- {id:'yankee',k:'fun',t:'Yankee Doodle',by:'Traditional, 1700s',bpm:170,n:'C4 C4 D4 E4 C4 E4 D4 G3 C4 C4 D4 E4 C4_ B3_ C4 C4 D4 E4 F4 E4 D4 C4 B3 G3 A3 B3 C4_ C4_'},
- {id:'saints',k:'fun',t:'When the Saints Go Marching In',by:'Traditional spiritual',bpm:170,n:'f C4 E4 F4 G4= R C4 E4 F4 G4= R C4 E4 F4 G4_ E4_ C4_ E4_ D4~ R E4 E4 D4 C4~ C4 E4 G4_ G4 F4~ R E4 F4 G4_ E4_ C4_ D4_ C4~'},
- {id:'bday',k:'fun',t:'Happy Birthday',by:'Patty and Mildred Hill, 1893',bpm:110,n:'G4- G4; A4 G4 C5 B4_ G4- G4; A4 G4 D5 C5_ G4- G4; G5 E5 C5 B4 A4_ F5- F5; E5 C5 D5 C5~'},
- {id:'boogie',k:'fun',t:'Axolotl Boogie',by:'Written for Piano Pond',bpm:150,n:'C4, E4, G4, A4, A#4, A4, G4, E4, C4, E4, G4, A4, A#4, A4, G4, E4, F4, A4, C5, D5, D#5, D5, C5, A4, C4, E4, G4, A4, A#4, A4, G4, E4, G4, B4, D5, B4, F4, A4, C5, A4, C4+E4+G4+C5_'},
- {id:'bubble',k:'fun',t:'Bubble Pop',by:'Written for Piano Pond',bpm:140,n:'C5, G4, E4, G4, C5, G4, E4, G4, D5, B4, G4, B4, D5_ E5, C5, G4, C5, E5, C5, G4, C5, F5, D5, B4, D5, C5_ G4, C5, E5, G5, E5 C5_'},
- {id:'parade',k:'fun',t:'Neon Pond Parade',by:'Written for Piano Pond',bpm:120,n:'G4 G4, A4, G4 E4 C4 E4 G4_ A4 A4, B4, C5 A4 G4_ E4_ F4 F4, G4, A4 F4 E4 G4 C5_ D5 C5 B4 A4 G4_ C4+E4+G4+C5_'},
+ {ph:'row'},
+ {ph:'bridge'},
+ {ph:'frere'},
+ {ph:'oldman'},
+ {ph:'yankee'},
+ {ph:'saints'},
+ {ph:'bday'},
+ {ph:'boogie'},
+ {ph:'bubble'},
+ {ph:'parade'},
  {id:'minuet',k:'classic',t:'Minuet in G',by:'Christian Petzold, 1725',bpm:130,n:'mf D5 G4, A4, B4, C5, D5 G4 G4 E5 C5, D5, E5, F#5, G5 G4 G4 C5 D5, C5, B4, A4, B4 C5, B4, A4, G4, F#4 G4, A4, B4, G4, A4~* p D5 G4, A4, B4, C5, D5 G4 G4 E5 C5, D5, E5, F#5, G5 G4 G4 C5 D5, C5, B4, A4, B4 C5, B4, A4, G4, A4 B4, A4, G4, F#4, G4~'},
  {id:'mozart',k:'classic',t:'Eine kleine Nachtmusik',by:'Mozart, 1787',bpm:130,n:'f G4! R, D4, G4! R, D4, G4, D4, G4, B4, D5_ C5 R, A4, C5 R, A4, C5, A4, F#4, A4, D4_'},
  {id:'lullaby',k:'classic',t:'Lullaby',by:'Brahms, 1868',bpm:100,n:'p E4, E4, G4_ E4, E4, G4_ E4, G4, C5 B4. A4, A4 G4 D4, E4, F4 D4 D4, E4, F4_ D4, F4, B4, A4, G4 B4 C5~'},
@@ -1545,16 +1545,16 @@ const TUNE_SRC=[
  {id:'sakura',k:'folk',t:'Sakura, Sakura',by:'Japanese folk song',bpm:80,n:'p A4 A4 B4_ A4 A4 B4_ A4 B4 C5 B4 A4 B4, A4, F4_ E4 C4 E4 F4 E4 E4, C4, B3_ A4 B4 C5 B4 A4 B4, A4, F4_ E4 C4 E4 F4 E4 E4, C4, B3_ A4 A4 B4_ A4 A4 B4_ E4 F4 B4, A4, F4 E4='},
  {id:'susanna',k:'folk',t:'Oh! Susanna',by:'Stephen Foster, 1848',bpm:120,up:1,n:'mf C4, D4, E4 G4 G4. A4, G4 E4 C4. D4, E4 E4 D4 C4 D4~ C4, D4, E4 G4 G4. A4, G4 E4 C4. D4, E4 E4 D4 D4 C4='},
  {id:'camp',k:'folk',t:'Camptown Races',by:'Stephen Foster, 1850',bpm:150,n:'f G4 G4 E4 G4 A4 G4 E4_ E4 D4_ R E4 D4_ R G4 G4 E4 G4 A4 G4 E4_ D4_ E4 D4 C4='},
- {id:'weasel',k:'fun',t:'Pop Goes the Weasel',by:'English nursery song, 1850s',bpm:110,beats:3,ts:'6/8',n:'mf C4 C4, D4 D4, E4, G4, E4, C4. C4 C4, D4 D4, E4. C4. C4 C4, D4 D4, E4, G4, E4, C4. f A4.! D4 F4, E4. C4.'},
- {id:'spider',k:'fun',t:'Itsy Bitsy Spider',by:'Traditional',bpm:100,beats:3,up:.5,ts:'6/8',n:'mp G4, C5 C5, C5 D5, E5. E5. E5 D5, C5 D5, E5. C5. E5. E5 F5, G5. R G5, F5 E5, F5 G5, E5. R. C5. C5 D5, E5. R E5, D5 C5, D5 E5, C5. R G4, C5 C5, C5 D5, E5. E5. E5 D5, C5 D5, E5. C5.'},
+ {ph:'weasel'},
+ {ph:'spider'},
  {id:'turkish',k:'classic',t:'Turkish March',by:'Mozart, 1783',bpm:110,n:'p E4; D4; C#4; D4; F4, R, G4; F4; E4; F4; A4, R, < A#4; A4; G#4; A4; f E5;! D5; C#5; D5; E5; D5; C#5; D5; F5_!'},
- {id:'lune',k:'fun',t:'Au Clair de la Lune',by:'French folk song, 1700s',bpm:110,n:'p C4 C4 C4 D4 E4_ D4_ C4 E4 D4 D4 C4= C4 C4 C4 D4 E4_ D4_ C4 E4 D4 D4 C4= D4 D4 D4 D4 A3_ A3_ D4 C4 B3 A3 G3= C4 C4 C4 D4 E4_ D4_ C4 E4 D4 D4 C4='},
- {id:'hickory',k:'fun',t:'Hickory Dickory Dock',by:'English nursery rhyme',bpm:130,beats:3,ts:'6/8',n:'mf E4, F4, G4, G4, A4, B4, C5_ R, G4, E4, F4, G4, G4, A4, B4, C5_ R, G4, C5 C5, B4 B4, A4 A4, G4. G4, A4, G4, F4, E4, D4, C4~'},
- {id:'farmer',k:'fun',t:'The Farmer in the Dell',by:'Nursery song, 1820s',bpm:130,beats:3,up:.5,ts:'6/8',n:'mf D4, G4 G4, G4 G4, G4. R D4, B4 B4, B4 B4, B4. R D5, D5 E5, D5 B4, G4. R A4, B4 B4, A4 A4, G4. R'},
- {id:'humpty',k:'fun',t:'Humpty Dumpty',by:'J. W. Elliott, 1870',bpm:120,beats:3,ts:'6/8',n:'mf E4 G4, F4 A4, G4, A4, B4, C5. E4 G4, F4 A4, G4, E4, C4, D4. E4, E4, G4, F4, F4, A4, G4, A4, B4, C5. f E5, E5, C5, F5, F5, E5, D5, C5, B4, C5.'},
- {id:'cuckoo',k:'fun',t:'Cuckoo, Cuckoo',by:'German folk song, 1835',bpm:120,beats:3,n:'mf D5 B4 R D5 B4 R A4 G4 A4 G4~ A4 A4 B4 C5_ A4 B4 B4 C5 D5_ B4 D5_ B4 D5_ B4 C5 B4 A4 G4~'},
- {id:'alouette',k:'fun',t:'Alouette',by:'French-Canadian folk song',bpm:120,n:'f G4. A4, B4 B4 A4, G4, A4, B4, G4 D4 G4. A4, B4 B4 A4, G4, A4, B4, G4_ mf G4, G4, G4, G4, G4, B4, D5 D5, E5, D5, C5, B4, A4, G4 D5, D5, D5 D4, D4, D4 D5, D5, D5 D4, D4, D4 D5 C5 B4 A4 f G4. A4, B4 B4 A4, G4, A4, B4, G4 D4 G4. A4, B4 B4 A4, G4, A4, B4, G4_'},
- {id:'chop',k:'fun',t:'Chopsticks',by:'Euphemia Allen, 1877',bpm:150,beats:3,n:'f F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 C4+C5 C4+C5 C4+C5 C4+C5 B3+D5 A3+E5 F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 C4+C5 C4+C5 C4+C5 C4+C5~'},
+ {ph:'lune'},
+ {ph:'hickory'},
+ {ph:'farmer'},
+ {ph:'humpty'},
+ {ph:'cuckoo'},
+ {ph:'alouette'},
+ {ph:'chop'},
  {id:'clem',k:'folk',t:'Clementine',by:'American folk song, 1880s',bpm:120,beats:3,up:1,n:'mf C4, C4, C4. G3, E4, E4, E4. C4, C4, E4, G4. G4, F4, E4, D4_ D4, E4, F4. F4, E4, D4, E4. C4, C4, E4, D4. G3, B3, D4, C4_'},
  {id:'michael',k:'folk',t:'Michael, Row the Boat Ashore',by:'African American spiritual',bpm:100,up:2,n:'mp C4 E4 G4. E4, G4 A4 G4_ E4 G4 A4= G4_ E4 G4 G4. E4, F4 E4 D4_ C4 D4 E4_ D4_ C4_'},
  {id:'jasmine',k:'folk',t:'Jasmine Flower (Mò Lì Huā)',by:'Chinese folk song',bpm:72,n:'mp E4 E4, G4, A4, C5, C5, A4, G4 G4, A4, G4 R E4 E4, G4, A4, C5, C5, A4, G4 G4, A4, G4 R G4 G4 G4 E4, G4, A4 A4 G4_ E4 D4, E4, G4 E4, D4, C4 C4, D4, C4_ E4, D4, C4, E4, D4. E4, G4 A4, C5, G4_ D4 E4, G4, D4, E4, C4, A3, G3_ A3 C4 D4. E4, C4, D4, C4, A3, G3_ R_'},
@@ -1671,7 +1671,7 @@ ARR2.forEach(a=>{const k=TUNE_SRC.findIndex(o=>o.id==a.at);TUNE_SRC.splice(k<0?T
    Intermediate: the tune as written; the left hand plays the root and fifth of each chord together.
    Expert: the right hand adds a note of the chord under the tune on the strong beats; the left hand runs the chord in
      eighth notes (root, fifth, third, fifth; the seventh in a seventh chord), and ends on the chord held.
-   Where the tune comes down into the left hand's keys, that chord's left hand moves down an octave. nb, ni, ne replace the
+   Where the tune comes down into the left hand's keys, that chord's left hand moves down an octave (never below C2). nb, ni, ne replace the
    tune for one version, l1, l2, l3 its left hand (written by hand), when the rule would not do. */
 const A3D=['','both hands: the tune in plain notes; the left hand holds one note a bar (two where the chord changes)',
  'both hands: the tune as written; the left hand plays two keys together, the root and fifth of the chord',
@@ -1696,20 +1696,23 @@ function a3chords(o,len){const B=o.beats||4,up=o.up||0,bars=o.ch.trim().split(/\
   const p2=ev.at(-1);if(p2&&!p2.x&&p2.root==root&&p2.c==c&&Math.abs(p2.t+p2.len-t)<1e-6&&j>0)p2.len+=l;else ev.push({t,len:l,root,iv,c,fl:/b/.test(r[1])||/^(F|Bb|Eb|Ab|Db|Dm|Gm|Cm|Fm)$/.test(c)})})});return ev}
 /* the lowest tune note sounding while a chord is played */
 function a3low(tk,t0,t1){let t=0,lo=999;tk.forEach(x=>{if(x.p!='R'&&t<t1-1e-6&&t+x.d>t0+1e-6)x.p.split('+').forEach(n=>lo=Math.min(lo,a3midi(n)));t+=x.d});return lo}
-function a3plain(tk){const out=[];for(let i=0;i<tk.length;i++){const a=tk[i],b=tk[i+1];
-  if(b&&a.p!='R'&&b.p!='R'&&Math.abs(a.d-1.5)<1e-6&&Math.abs(b.d-.5)<1e-6&&!b.pre.length){out.push({...a,d:1},{...b,d:1});i++;continue}   /* X. Y, → X Y */
-  if(b&&a.p!='R'&&b.p!='R'&&Math.abs(a.d-.75)<1e-6&&Math.abs(b.d-.25)<1e-6&&!b.pre.length){out.push({...a,d:.5},{...b,d:.5});i++;continue} /* X- Y; → X, Y, */
-  if(b&&a.p!='R'&&a.p==b.p&&Math.abs(a.d-.5)<1e-6&&Math.abs(b.d-.5)<1e-6&&!b.pre.length){out.push({...a,d:1});i++;continue}               /* X, X, → X */
+function a3plain(tk,o){const B=o.beats||4,up=o.up||0,cmp=/\/8$/.test(o.ts||''),bar=t=>Math.floor((t-up)/B+1e-6),out=[];let t=0;
+ /* only in one bar, and the dotted pairs only in simple time (in 6/8 they are the tune's swing) */
+ const one=(a,b)=>bar(t)==bar(t+a.d+b.d-1e-6);
+ for(let i=0;i<tk.length;i++){const a=tk[i],b=tk[i+1];if(i)t+=tk[i-1].d;
+  if(b&&!cmp&&one(a,b)&&a.p!='R'&&b.p!='R'&&Math.abs(a.d-1.5)<1e-6&&Math.abs(b.d-.5)<1e-6&&!b.pre.length){out.push({...a,d:1},{...b,d:1});t+=a.d;i++;continue}   /* X. Y, → X Y */
+  if(b&&!cmp&&one(a,b)&&a.p!='R'&&b.p!='R'&&Math.abs(a.d-.75)<1e-6&&Math.abs(b.d-.25)<1e-6&&!b.pre.length){out.push({...a,d:.5},{...b,d:.5});t+=a.d;i++;continue} /* X- Y; → X, Y, */
+  if(b&&one(a,b)&&a.p!='R'&&a.p==b.p&&Math.abs(a.d-.5)<1e-6&&Math.abs(b.d-.5)<1e-6&&!b.pre.length){out.push({...a,d:1});t+=a.d;i++;continue}               /* X, X, → X */
   out.push(a)}
  /* keep the beat: a merged pair must start on a beat, or it is put back as it was */
- let t=0,ok=true;out.forEach(x=>t+=x.d);const t0=tk.reduce((s,x)=>s+x.d,0);if(Math.abs(t-t0)>1e-6)ok=false;return ok?out:tk}
+ let t1=0;out.forEach(x=>t1+=x.d);const t0=tk.reduce((s,x)=>s+x.d,0);return Math.abs(t1-t0)>1e-6?tk:out}
 function a3lh(o,ch,tk,lv,len){const up=o.up||0,out=[];let t=0;const put=(p,d)=>{if(d>1e-6)out.push(p+a3dur(d))},rest=d=>{if(d>1e-6)out.push('R'+a3dur(d))};
  rest(up);t=up;
  ch.forEach((c,k)=>{if(c.t>t+1e-6){rest(c.t-t);t=c.t}if(c.x){rest(c.len);t+=c.len;return}
   const lo=a3low(tk,c.t,c.t+c.len),fl=c.fl,last=k==ch.length-1;
-  if(lv==1||lv==2){let r=48+c.root;let ns=lv==1?[r]:r+7>60?[r-5,r]:[r,r+7];while(Math.max(...ns)>=lo-2&&Math.min(...ns)>36)ns=ns.map(m=>m-12);
+  if(lv==1||lv==2){let r=48+c.root;let ns=lv==1?[r]:r+7>60?[r-5,r]:[r,r+7];while(Math.max(...ns)>=lo-2&&Math.min(...ns)-12>=36)ns=ns.map(m=>m-12);
    put(ns.map(m=>a3name(m,fl)).join('+'),c.len)}
-  else{let r=43+((c.root-7+12)%12);const th=c.iv[1],fi=c.iv[2],se=c.iv[3];let pat=[0,fi,th,se??fi];if(r+Math.max(fi,se??0)>=lo-2)r-=12;
+  else{let r=43+((c.root-7+12)%12);const th=c.iv[1],fi=c.iv[2],se=c.iv[3];let pat=[0,fi,th,se??fi];if(r+Math.max(fi,se??0)>=lo-2&&r-12>=36)r-=12;
    if(last){put([r,r+fi,...(r+12<lo-2?[r+12]:[])].map(m=>a3name(m,fl)).join('+'),c.len)}
    else{let u=0,i=0;while(c.len-u>1e-6){const d=Math.min(.5,c.len-u);put(a3name(r+pat[i%4],fl),d);u+=d;i++}}}
   t=c.t+c.len});
@@ -1720,7 +1723,7 @@ function a3exp(o,ch,tk){const sb=a3strong(o),up=o.up||0;let t=0;return tk.map(x=
   const m=a3midi(x.p);let best=null;for(let p=m-3;p>=m-9;p--)if(c.iv.some(i=>(c.root+i)%12==((p%12)+12)%12)){best=p;break}
   if(best==null||best<60)return x;return {...x,p:a3name(best,c.fl||/b/.test(x.p))+'+'+x.p}})}
 function arr3(o){const tk=a3tok(o.n),len=tk.reduce((s,x)=>s+x.d,0),ch=a3chords(o,len),bpm=o.bpm,id=o.id||o.g;
- const r1=o.nb||a3str(a3plain(tk)),r2=o.ni||o.n,r3=o.ne||a3str(a3exp(o,ch,tk));
+ const r1=o.nb||a3str(a3plain(tk,o)),r2=o.ni||o.n,r3=o.ne||a3str(a3exp(o,ch,tk));
  const l=[1,2,3].map(lv=>o['l'+lv]||a3lh(o,ch,lv==1?a3tok(r1):tk,lv,len));
  return {g:o.g||id,at:o.at,k:o.k,k2:o.k2,t:o.t,by:o.by,key:o.key,beats:o.beats,up:o.up,ts:o.ts,src:o.src,v:[
   {id:o.ids?.[0]??id,bpm:Math.round(bpm*.85),d:A3D[1],r:r1,l:l[0]},
@@ -1738,9 +1741,48 @@ const ARR3=[
  {id:'lightly',at:'lune',ids:['lightly1','lightly','lightly3'],k:'beg',t:'Lightly Row',by:'German folk song',bpm:120,ch:'C G7 C C C G7 C/G7 C G G7 C C C G7 C/G7 C',src:'Hänschen klein, German Wikipedia score with its chords (here in C, in 4/4)',
   n:'mf G4 E4 E4_ F4 D4 D4_ C4 D4 E4 F4 G4 G4 G4_ G4 E4 E4_ F4 D4 D4_ C4 E4 G4 G4 C4_ R_ D4 D4 D4 D4 D4 E4 F4_ E4 E4 E4 E4 E4 F4 G4_ G4 E4 E4_ F4 D4 D4_ C4 E4 G4 G4 C4='},
  {id:'ducks',at:'lune',ids:['ducks1','ducks','ducks3'],k:'beg',t:'All My Little Ducklings',by:'German children\'s song',bpm:120,ch:'C F/C F/C G7/C G7/C',src:'Alle meine Entchen, German Wikipedia score',
-  n:'mf C4, D4, E4, F4, G4 G4 A4, A4, A4, A4, G4_ A4, A4, A4, A4, G4_ F4, F4, F4, F4, E4 E4 D4, D4, D4, D4, C4_'}];
-/* each in its old place on the shelf: before the song named in at */
-ARR3.forEach(a=>{const o=arr3(a),k=TUNE_SRC.findIndex(x=>x.id==a.at);TUNE_SRC.splice(k<0?TUNE_SRC.length:k,0,...o.v.map((v,n)=>({...o,v:undefined,at:undefined,...v,lv:n+1,hands:true})))});
+  n:'mf C4, D4, E4, F4, G4 G4 A4, A4, A4, A4, G4_ A4, A4, A4, A4, G4_ F4, F4, F4, F4, E4 E4 D4, D4, D4, D4, C4_'},
+ /* the Fun shelf (20.1) */
+ {id:'row',ids:['row1','row','row3'],k:'fun',t:'Row, Row, Row Your Boat',by:'Traditional, 1852',bpm:130,beats:3,ts:'6/8',ch:'C C C C C C G7 C',src:'Wikipedia score',
+  n:'p C4. C4. C4 D4, E4. E4 D4, E4 F4, G4~ C5, C5, C5, G4, G4, G4, E4, E4, E4, C4, C4, C4, G4 F4, E4 D4, C4~'},
+ {id:'bridge',ids:['bridge1','bridge','bridge3'],k:'fun',t:'London Bridge',by:'Traditional',bpm:140,ch:'C C G7 C C C G7 C',src:'Wikipedia score (in F, 2/4; here in C, in 4/4)',
+  n:'G4. A4, G4 F4 E4 F4 G4_ D4 E4 F4_ E4 F4 G4_ G4. A4, G4 F4 E4 F4 G4_ D4_ G4_ E4 C4~'},
+ {id:'frere',ids:['frere1','frere','frere3'],k:'fun',t:'Frère Jacques',by:'French folk song',bpm:120,ch:'C/G7/C/C C/G7/C/C C/G7/C/C C/G7/C/C C/G7/C/C C/G7/C/C C/G7/C/C C/G7/C/C',src:'Wikipedia score, with its chords (F, C7, F; here in C)',
+  n:'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4_ E4 F4 G4_ G4, A4, G4, F4, E4 C4 G4, A4, G4, F4, E4 C4 C4 G3 C4_ C4 G3 C4_'},
+ {id:'oldman',ids:['oldman1','oldman','oldman3'],k:'fun',t:'This Old Man',by:'Traditional',bpm:140,ch:'C C F/Dm G7 C C G7 C/G/C/C',src:'John Chambers\' ABC collection (in G) and a traditional lead sheet; bars 4 to 6 corrected',
+  n:'G4 E4 G4_ G4 E4 G4_ A4 G4 F4 E4 D4 E4 F4 E4, F4, G4 C4 C4, C4, C4 C4, D4, E4, F4, G4_ G4 D4 D4 F4 E4 D4 C4_'},
+ {id:'yankee',ids:['yankee1','yankee','yankee3'],k:'fun',t:'Yankee Doodle',by:'Traditional, 1700s',bpm:170,ch:'C C/G7 C C/G7 C F G7 C F F C C F F C/G7 C',src:'John Chambers\' ABC (verse and chorus, "Yankee Doodle keep it up"; here in C, in 4/4); the chorus is new',
+  n:'C4 C4 D4 E4 C4 E4 D4 G3 C4 C4 D4 E4 C4_ B3_ C4 C4 D4 E4 F4 E4 D4 C4 B3 G3 A3 B3 C4_ C4_ f A4. B4, A4 G4 A4 B4 C5_ G4. A4, G4 F4 E4_ G4_ A4. B4, A4 G4 A4 B4 C5 A4 G4 C5 B4 D5 C5_ C5_'},
+ {id:'saints',ids:['saints1','saints','saints3'],k:'fun',t:'When the Saints Go Marching In',by:'Traditional spiritual',bpm:170,up:3,ch:'C C C C C C G7 G7 C C7 F F C C/G7 C',src:'German Wikipedia score (2/4; here in 4/4); its bars put right',
+  n:'f C4 E4 F4 G4= R C4 E4 F4 G4= R C4 E4 F4 G4_ E4_ C4_ E4_ D4= R E4 E4 D4 C4= E4_ G4_ G4 F4~ R_ E4 F4 G4_ E4_ C4_ D4_ C4='},
+ {id:'bday',ids:['bday1','bday','bday3'],k:'fun',t:'Happy Birthday',by:'Patty and Mildred Hill, 1893',bpm:110,beats:3,up:1,ch:'C G7 G7 C C F C/C/G7 C',src:'Wikipedia score, and Good Morning to All (1893) for its chords; the held note no longer makes a bar too long',
+  n:'G4- G4; A4 G4 C5 B4_ G4- G4; A4 G4 D5 C5_ G4- G4; G5 E5 C5 B4 A4 F5- F5; E5 C5 D5 C5_'},
+ {id:'boogie',ids:['boogie1','boogie','boogie3'],k:'fun',t:'Axolotl Boogie',by:'Written for Piano Pond',bpm:150,ch:'C C F C G/F C',src:'written for Piano Pond',
+  n:'C4, E4, G4, A4, A#4, A4, G4, E4, C4, E4, G4, A4, A#4, A4, G4, E4, F4, A4, C5, D5, D#5, D5, C5, A4, C4, E4, G4, A4, A#4, A4, G4, E4, G4, B4, D5, B4, F4, A4, C5, A4, C4+E4+G4+C5='},
+ {id:'bubble',ids:['bubble1','bubble','bubble3'],k:'fun',t:'Bubble Pop',by:'Written for Piano Pond',bpm:140,ch:'C G C G7/C C',src:'written for Piano Pond; the last bar no longer a beat too long',
+  n:'C5, G4, E4, G4, C5, G4, E4, G4, D5, B4, G4, B4, D5_ E5, C5, G4, C5, E5, C5, G4, C5, F5, D5, B4, D5, C5_ G4, C5, E5, G5, E5, C5.'},
+ {id:'parade',ids:['parade1','parade','parade3'],k:'fun',t:'Neon Pond Parade',by:'Written for Piano Pond',bpm:120,ch:'C C F C F C G7 G/C',src:'written for Piano Pond',
+  n:'G4 G4, A4, G4 E4 C4 E4 G4_ A4 A4, B4, C5 A4 G4_ E4_ F4 F4, G4, A4 F4 E4 G4 C5_ D5 C5 B4 A4 G4_ C4+E4+G4+C5_'},
+ {id:'weasel',ids:['weasel1','weasel','weasel3'],k:'fun',t:'Pop Goes the Weasel',by:'English nursery song, 1850s',bpm:110,beats:3,ts:'6/8',ch:'C C C/G7 C C C F/G7 C',src:'Wikipedia score; "Pop!" short, then a rest',
+  n:'mf C4 C4, D4 D4, E4, G4, E4, C4. C4 C4, D4 D4, E4. C4, R C4 C4, D4 D4, E4, G4, E4, C4. f A4,! R D4 F4, E4. C4, R'},
+ {id:'spider',ids:['spider1','spider','spider3'],k:'fun',t:'Itsy Bitsy Spider',by:'Traditional',bpm:100,beats:3,up:.5,ts:'6/8',ch:'C C G7 C C G7 G7 C C Am Am C C C G7 C',src:'Wikipedia score, with its chords (in G; here in C); the second half was a different tune before',
+  n:'mp G4, C5 C5, C5 D5, E5. E5 E5, D5 C5, D5 E5, C5~ E5. E5 F5, G5. G5. F5 E5, F5 G5, E5~ C5. C5 D5, E5. E5. D5 C5, D5 E5, C5. B4 B4, C5 C5, C5 D5, E5. E5 E5, D5 C5, D5 E5, C5@5/2'},
+ {id:'lune',ids:['lune1','lune','lune3'],k:'fun',t:'Au Clair de la Lune',by:'French folk song, 1700s',bpm:110,ch:'C C/G C/G C C C/G C/G C Dm Dm G7 G C C/G C/G C',src:'French Wikipedia score',
+  n:'p C4 C4 C4 D4 E4_ D4_ C4 E4 D4 D4 C4= C4 C4 C4 D4 E4_ D4_ C4 E4 D4 D4 C4= D4 D4 D4 D4 A3_ A3_ D4 C4 B3 A3 G3= C4 C4 C4 D4 E4_ D4_ C4 E4 D4 D4 C4='},
+ {id:'hickory',ids:['hickory1','hickory','hickory3'],k:'fun',t:'Hickory Dickory Dock',by:'English nursery rhyme',bpm:130,beats:3,ts:'6/8',ch:'C C C C C/G F/C G7 C',src:'Wikipedia score (in D; here in C); the long notes held',
+  n:'mf E4, F4, G4, G4, A4, B4, C5@5/2 G4, E4, F4, G4, G4, A4, B4, C5@5/2 G4, C5 C5, B4 B4, A4 A4, G4. G4, A4, G4, F4, E4, D4, C4~'},
+ {id:'farmer',ids:['farmer1','farmer','farmer3'],k:'fun',t:'The Farmer in the Dell',by:'Nursery song, 1820s',bpm:130,beats:3,up:.5,ts:'6/8',ch:'G G G G G G D7 G',src:'the English tune as printed by 1883 (ePiano.org letter notes; the French Wikipedia score is the French words\' tune)',
+  n:'mf D4, G4 G4, G4 G4, G4. R D4, B4 B4, B4 B4, B4. R D5, D5 E5, D5 B4, G4. R A4, B4 B4, A4 A4, G4. R'},
+ {id:'humpty',ids:['humpty1','humpty','humpty3'],k:'fun',t:'Humpty Dumpty',by:'J. W. Elliott, 1870',bpm:120,beats:3,ts:'6/8',ch:'C/F G7/C C/F C/G7 C/F G7/C C/F G7/C',src:'Wikipedia score (in B flat; here in C)',
+  n:'mf E4 G4, F4 A4, G4, A4, B4, C5. E4 G4, F4 A4, G4, E4, C4, D4. E4, E4, G4, F4, F4, A4, G4, A4, B4, C5. f E5, E5, C5, F5, F5, E5, D5, C5, B4, C5.'},
+ {id:'cuckoo',ids:['cuckoo1','cuckoo','cuckoo3'],k:'fun',t:'Cuckoo, Cuckoo',by:'German folk song, 1835',bpm:120,beats:3,ch:'G G D/G/D G D/D/G D7 G/G/D G G G D/G/D G',src:'German Wikipedia score, its chords from the score\'s second voice',
+  n:'mf D5 B4 R D5 B4 R A4 G4 A4 G4~ A4 A4 B4 C5_ A4 B4 B4 C5 D5_ B4 D5_ B4 D5_ B4 C5 B4 A4 G4~'},
+ {id:'alouette',ids:['alouette1','alouette','alouette3'],k:'fun',t:'Alouette',by:'French-Canadian folk song',bpm:120,ch:'G D/G G/G/G/Em Am/D7/G/G G D/G D D D7 G D/G G/G/G/Em Am/D7/G/G',src:'Wikipedia score, with its chords (chorus, one verse, chorus)',
+  n:'f G4. A4, B4 B4 A4, G4, A4, B4, G4 D4 G4. A4, B4 B4 A4, G4, A4, B4, G4_ mf G4, G4, G4, G4, G4, B4, D5 D5, E5, D5, C5, B4, A4, G4 D5, D5, D5 D4, D4, D4 D5, D5, D5 D4, D4, D4 D5 C5 B4 A4 f G4. A4, B4 B4 A4, G4, A4, B4, G4 D4 G4. A4, B4 B4 A4, G4, A4, B4, G4_'},
+ {id:'chop',ids:['chop1','chop','chop3'],k:'fun',t:'Chopsticks',by:'Euphemia Allen, 1877',bpm:150,beats:3,ch:'G7 G7 C C G7 G7 C C G7 G7 C C G7 G7 C C',src:'not checked: only page scans of the 1877 edition could be found; the well-known tune',
+  n:'f F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 C4+C5 C4+C5 C4+C5 C4+C5 B3+D5 A3+E5 F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 C4+C5 C4+C5 C4+C5 C4+C5~'}];
+/* each in its old place on the shelf: where its old one-hand copy stood ({ph:id}), or before the song named in at */
+ARR3.forEach(a=>{const o=arr3(a),p=TUNE_SRC.findIndex(x=>x.ph==a.id),k=p>=0?p:TUNE_SRC.findIndex(x=>x.id==a.at);TUNE_SRC.splice(k<0?TUNE_SRC.length:k,p>=0?1:0,...o.v.map((v,n)=>({...o,v:undefined,at:undefined,...v,lv:n+1,hands:true})))});
 /* the keys of one step of a tune: the tune's notes and any left-hand notes */
 const kz=x=>x.lh?x.ms.concat(x.lh):x.ms;
 /* left hand for Medium and Hard, placed in C3 to B3 under the tune */

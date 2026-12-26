@@ -26,7 +26,8 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(new URL(q.u
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 let failed = 0, n = 0; const check = (t, ok, d = '') => { n++; if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${t}${ok || !d ? '' : '  (' + d + ')'}`); };
-const GROUPS = { star: 12, ode: 16, farm: 16, jingle: 32, elise: 0, /* 20.0, made by arr3: */ buns: 4, mary: 8, rocky: 16, lightly: 16, ducks: 5 };
+const GROUPS = { star: 12, ode: 16, farm: 16, jingle: 32, elise: 0, /* 20.0, made by arr3: */ buns: 4, mary: 8, rocky: 16, lightly: 16, ducks: 5,
+  /* 20.1, the Fun shelf: */ row: 8, bridge: 8, frere: 8, oldman: 8, yankee: 16, saints: 15, bday: 8, boogie: 6, bubble: 5, parade: 8, weasel: 8, spider: 16, lune: 16, hickory: 8, farmer: 8, humpty: 8, cuckoo: 12, alouette: 13, chop: 16 };
 
 try {
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 760 } });
@@ -47,9 +48,9 @@ try {
   for (const { g, vs } of D) {
     check(`${g}: Beginner, Intermediate and Expert, all for both hands`, vs.length === 3 && vs.every((v, k) => v.lv === k + 1 && v.hands && v.d && /both hands/.test(v.d)), JSON.stringify(vs.map(v => [v.id, v.lv, v.hands])));
     check(`${g}: every version has notes in both hands, some played together`, vs.every(v => v.rh > 4 && v.lh > 4 && v.both > 0), JSON.stringify(vs.map(v => [v.id, v.rh, v.lh, v.both])));
-    check(`${g}: the two hands last exactly as long as each other, in whole bars`, vs.every(v => Math.abs(v.lenR - v.lenL) < 1e-6 && Math.abs(v.len - v.lenR) < 1e-6 && (g === 'elise' || Math.abs(v.bars - Math.round(v.bars)) < 1e-6)), JSON.stringify(vs.map(v => [v.id, v.lenR, v.lenL, v.bars])));
+    check(`${g}: the two hands last exactly as long as each other, in whole bars`, vs.every(v => Math.abs(v.lenR - v.lenL) < 1e-6 && Math.abs(v.len - v.lenR) < 1e-6 && (g === 'elise' || Math.abs(v.bars - Math.round(v.bars)) < 1e-6 || (v.up > 0 && Math.abs(v.len / v.B - Math.round(v.len / v.B)) < 1e-6))      /* with a pick-up the last bar is short by it */), JSON.stringify(vs.map(v => [v.id, v.lenR, v.lenL, v.bars])));
     check(`${g}: no note runs over a bar line`, vs.every(v => !v.cross), vs.filter(v => v.cross).map(v => v.id).join());
-    if (GROUPS[g]) check(`${g}: the whole song at every level (${GROUPS[g]} bars)`, vs.every(v => Math.round(v.bars) === GROUPS[g]), vs.map(v => v.bars).join());
+    if (GROUPS[g]) check(`${g}: the whole song at every level (${GROUPS[g]} bars)`, vs.every(v => Math.ceil(v.bars - 1e-6) === GROUPS[g]), vs.map(v => v.bars).join());
   }
   const el = D.find(x => x.g === 'elise').vs;
   check('Für Elise: Expert is the whole piece (about 125 bars), Intermediate the whole first part with its repeats, Beginner it once through', el[2].bars > 124 && el[1].bars > 43 && el[1].bars < 45 && el[0].bars > 21 && el[0].bars < 23, el.map(v => v.bars).join());
