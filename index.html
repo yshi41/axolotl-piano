@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='20.6';</script>
-<script>window.PP_BUILD='2026-12-26 17:30';</script>
+window.PP_VERSION='20.7';</script>
+<script>window.PP_BUILD='2026-12-26 17:40';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1349,10 +1349,13 @@ const D={seq(ms,gap=.5,lab=1){ms.forEach((m,i)=>later(()=>{tone(m,0,Math.max(.5,
  val(v){stage.innerHTML=`<div class="gbig">${gsvg(v)}</div>`;const b=v=='ee'?1:v;for(let i=0;i<4;i++)sfx.tick(i*.6,i==0);if(v=='ee'){tone(67,0,.3);tone(67,.3,.3)}else tone(67,0,b*.6+.1,.6)},
  song(k){const ph=SONGS[k].flat();let t=0;ph.forEach(x=>{const tt=t;later(()=>{tone(x.m,0,x.d*.45+.25,.55);flashK(x.m,'lit',x.d*400)},tt*450+200);t+=x.d})}};
 
+/* the keys a level asks for: the treble and bass levels' notes, a song level's song, any key for tapping; otherwise the range it names */
+const LNEED={treb1:[60,67],treb2:[64,77],tswim:[60,77],bass1:[43,60],bswim:[41,60]};
+function lvNeed(L){if(LNEED[L.id])return LNEED[L.id];if(L.song&&SONGS[L.song]){const ms=SONGS[L.song].flat().map(x=>x.m);return[Math.min(...ms),Math.max(...ms)]}if(L.mode=='rhythm')return[60,60];return L.range}
 /* ---------- game flow ---------- */
 function startLevel(i){const L=LV[i];G={i,L,r:0,n:L.rounds||8,mis:0,streak:0,xp:0,right:0,ti:0,phase:'teach'};clearT();WHO=0;
  show('play');titleCard(L);$('#ptitle').textContent=L.t;$('#coach').innerHTML=lotl({morph:P.morph,stage:stageOf(P.xp),acc:P.acc,tight:1});
- kbBuild(...L.range,L.labels,L.show||[]);vIndex();vPack(L.id);G.dyn=0;$('#dynb').textContent='p';$('#dyns').textContent='streak';dots();teach()}
+ {const nd=lvNeed(L),lo=Math.min(nd[0],Math.max(nd[1]-24,48));kbBuild(lo,lo+24,L.labels,L.show||[])}vIndex();vPack(L.id);G.dyn=0;$('#dynb').textContent='p';$('#dyns').textContent='streak';dots();teach()}
 function teach(){clearT();clearKeys();stage.innerHTML='';ans.innerHTML='';const t=G.L.teach,line=t[G.ti],last=G.ti==t.length-1,played=P.lv[G.L.id];
  coach(line[0]);$('#bb').innerHTML='<button class="btn sm alt" id="tread">Say it again</button>'+(line[1]?'<button class="btn sm alt" id="tagain">Show me again</button>':'')+`<button class="btn sm" id="tnext">${last?"Let's play!":'Next'}</button>`+(played&&!last?'<button class="btn sm alt" id="tskip">Skip lesson</button>':'');
  if(line[1]){MUTE=true;try{line[1](D)}finally{MUTE=false}}say(line[0],()=>line[1]?.(D))}
@@ -1456,7 +1459,17 @@ function fpRange(){const t=$('#fprange');if(t)t.textContent=`Keys ${nn(FP.lo)} t
 /* how many keys the piano on the screen shows (Yan 12/23): 32 (C3 to G5, the Keystation), 44 (C2 to G5), 49 (C2 to C6) or 88
    (the whole piano), kept on this device (apond.keys). The 32-key picture follows a Keystation's OCTAVE buttons and moves to fit
    a song; bigger pictures move only when a note falls outside them; 88 never moves. Sight reading never moves it. */
-const KSZ=[32,44,49,88],KLO={32:48,44:36,49:36,88:21},kHi=()=>FP.lo+FP.kn-1;
+/* 20.7, Middle C in the middle (Yan 12/26: "Middle C should really be in a consistent position in the middle of the keyboard
+   unless the notes that need to be played are really high or really low and it's not possible based on the keyboard being
+   used currently"). Each size has a home with Middle C in the middle of its white keys: 32 keys A2 to E5, 44 keys E2 to B5,
+   49 keys C2 to C6, 88 the whole piano (a USB mini keyboard's own first key wins, so the screen matches it). A song or the
+   Cascade that needs keys outside the home moves the keyboard only as far as it must, and it goes home when it ends; a song
+   wider than the keyboard keeps the home and has its outside notes moved by octaves. Before 20.7 the 32 keys were C3 to G5
+   and a song that did not fit moved the keyboard to the C under its lowest note. */
+const KSZ=[32,44,49,88],KLO={32:45,44:40,49:36,88:21},kHi=()=>FP.lo+FP.kn-1;
+/* the lowest key of the keyboard nearest home (h) that shows every key from lo0 to hi0 (home itself when they do not fit) */
+function kWin(lo0,hi0,h=kLo()){const N=FP.kn-1;if(hi0-lo0>N)return h;return Math.max(21,Math.min(108-N,Math.min(lo0,Math.max(hi0-N,h))))}
+function kHome(){if(PG.o||SR.L||CS.on||!G?.free||FP.kn==88)return;const lo=kLo();if(FP.lo!=lo){FP.lo=lo;fpKeys()}}
 function kLo(){const k=FP.kn==32?USB.find(d=>d.kind=='mini32'):null;return k?.first!=null?Math.max(21,Math.min(k.first,77)):KLO[FP.kn]}
 function kSize(){FP.kn=KSZ[(KSZ.indexOf(FP.kn)+1)%KSZ.length];try{localStorage.setItem('apond.keys',String(FP.kn))}catch{}FP.lo=SR.L?KLO[FP.kn]:kLo();fpKeys();if(SR.L&&SR.lit)srLit(SR.lit);const b=$('#fkeys');if(b)b.textContent=FP.kn+' keys';
  coach(`The piano on the screen: ${FP.kn} keys, ${nn(FP.lo)} to ${nn(kHi())}.${FP.kn==88?' The whole piano.':''} Tap again for ${KSZ[(KSZ.indexOf(FP.kn)+1)%KSZ.length]}.`)}
@@ -1918,8 +1931,8 @@ function h2st(o,opt={}){const B=o.beats||4,up=o.up||0,bar=t=>t<up-1e-6?up:up+Mat
 /* a song for both hands made to fit the keyboard on the screen (32, 44, 49 or 88 keys: the notes it lacks move by octaves),
    and for one hand when the player picks one (SPHD: b both, r right, l left; a hand has its own id, so its own stars) */
 let SPHD='b';const TFIT=new Map();
-function tFor(o){if(!o?.hands)return o;const lo=KLO[FP.kn]??21,hi=lo+(FP.kn||88)-1,h=SPHD,fits=o.min>=lo&&o.max<=hi;if(h=='b'&&fits)return o;
- const key=o.id+h+(fits?0:FP.kn);if(TFIT.has(key))return TFIT.get(key);
+function tFor(o){if(!o?.hands)return o;const lo=kWin(o.min,o.max,KLO[FP.kn]??21),hi=lo+(FP.kn||88)-1,h=SPHD,fits=o.min>=lo&&o.max<=hi;if(h=='b'&&fits)return o;
+ const key=o.id+h+(fits?0:FP.kn+':'+lo);if(TFIT.has(key))return TFIT.get(key);
  const st=h2st(o,{...(fits?{}:{lo,hi}),...(h=='b'?{}:{hand:h})}),all=st.flatMap(kz),x={...o,pg:null,id:h=='b'?o.id:o.id+'-'+h,t:o.t+(h=='r'?' (right hand)':h=='l'?' (left hand)':''),st,min:Math.min(...all),max:Math.max(...all),fitk:fits?0:FP.kn,hand:h,base:o.id};
  TFIT.set(key,x);return x}
 /* 17.0, songs from paper (Yan 12/26: "Give an option to take a picture and upload the song to the game. Or import a PDF."):
@@ -2040,9 +2053,9 @@ const pgGrp=(P_,i)=>{if(!P_.hands){const a=[...i.ms,...i.lh];return[{ns:a.filter
 const rstG=(d,B)=>d>=B-1e-6||d>=4?'𝄻':d>=2?'𝄼':d>=1?'𝄽':d>=.5?'𝄾':'𝄿',rstY=(d,B)=>d>=B-1e-6||d>=4?80:d>=2?86:92;
 /* spelling in a key: G major's F♯ and F major's B♭ are in the key signature (B♭ sits on the B line); other black keys are sharps */
 const spD=(m,k)=>k=='F'&&pc(m)==10?dia(m)+1:dia(m),spA=(m,k)=>!isB(m)||(k=='G'&&pc(m)==6)||(k=='F'&&pc(m)==10)?'':'♯',spN=(m,k)=>k=='F'&&pc(m)==10?'B♭':letter(m)+(isB(m)?'♯':'');
-function pgOn(o,opt){if(!SR.L&&FP.kn!=88&&(o.min<FP.lo||o.max>kHi())){FP.lo=Math.max(21,Math.min(109-FP.kn,o.min-pc(o.min)));fpKeys()}
+function pgOn(o,opt){if(!SR.L&&FP.kn!=88){const lo=kWin(o.min,o.max);if(lo!=FP.lo){FP.lo=lo;fpKeys()}}
  Object.assign(PG,{o,cur:-1,tl:null,line:-1,names:'all',hint:false,ln:-1,rep:null},opt||{});document.body.classList.add('pg');pgDraw();spdPos()}
-function pgOff(){document.body.classList.remove('pg');if(!PG.o)return;PG.o=null;PG.tl=null;fpStaff()}
+function pgOff(){document.body.classList.remove('pg');if(!PG.o)return;PG.o=null;PG.tl=null;fpStaff();setTimeout(kHome,0)}
 /* the music runs by itself from now on (listen, tap, in time): ks are the steps that fall, beat b0 starts at time t */
 function pgTime(ks,bpm,t,b0){const spb=60/bpm;PG.tl={t0:t-b0*spb,spb,ks};if(PG.o)mtSync(PG.tl.t0,bpm,pgPrep(PG.o).B,pgPrep(PG.o).up);PG.cur=-1;neKick();pgDraw()}
 const pgName=m=>FP.lab&&(PG.names=='all'||(PG.names=='land'&&LAND.has(m)));
@@ -2568,7 +2581,7 @@ function csGet(h){h=CS_HANDS[h]?h:csH();const raw=csRaw(),sl=h=='b'?raw:(raw.h?.
  a.known=Array.isArray(a.known)?a.known.filter(m=>o.includes(m)):[];for(const m of o.slice(0,3))if(!a.known.includes(m))a.known.push(m);      /* 15.2: never fewer than the first three */a.npm=Math.max(CS_MIN,Math.min(CS_MAX,+a.npm||CS_START));a.ch=+a.ch||0;return a}
 function csPut(a){const h=CS_HANDS[a.hand]?a.hand:csH(),raw=csRaw();if(h=='b'){const {hand,h:_h,...r}=a;Object.assign(raw,r)}else{raw.h=raw.h&&typeof raw.h=='object'?raw.h:{};const sl={};CS_SLOT.forEach(k=>{if(a[k]!=null)sl[k]=a[k]});raw.h[h]=sl;if(a.pops!=null)raw.pops=a.pops;if(a.friends)raw.friends=a.friends}
  try{localStorage.setItem(csKey(),JSON.stringify(raw))}catch{}}
-function csStart(h){songsOff();if(FP.lo!=KLO[FP.kn]){FP.lo=KLO[FP.kn];fpKeys()}{const raw=csRaw();h=CS_HANDS[h]?h:CS_HANDS[raw.hand]?raw.hand:'b';raw.hand=h;try{localStorage.setItem(csKey(),JSON.stringify(raw))}catch{}}CS.hand=h;
+function csStart(h){songsOff();{const raw=csRaw();h=CS_HANDS[h]?h:CS_HANDS[raw.hand]?raw.hand:'b';raw.hand=h;try{localStorage.setItem(csKey(),JSON.stringify(raw))}catch{}}CS.hand=h;{const o=CS_HANDS[h][1],lo=kWin(Math.min(...o),Math.max(...o),KLO[FP.kn]);if(FP.lo!=lo){FP.lo=lo;fpKeys()}}
  const A=csGet(h),npm=A.ses?Math.max(CS_MIN,A.npm*CS_NEXT):A.npm;
  Object.assign(CS,{on:true,hand:h,A,known:A.known.slice(),npm,tgt:npm,base:npm,notes:[],again:[],fx:[],t:0,lead:2.4,lastAdd:-9,last:performance.now(),run:0,bad:0,streak:0,best:0,hold:0,cool:0,since:0,hist:[],ok:0,n:0,stat:{},nid:0,newM:null,newSeen:9,force:null,score:0,tot:A.pops||0,life:0,ax:null,axT:null,hop:0,sp:0,end:false,fin:false,r0n:0,r0ok:0,rb:0,rr:[],rt:[],tg:null,lastKey:null,said1:null});
  document.body.classList.add('smv','csm','pg');tpClose();csLay();songBtn();csMark();csVoice();coach(`Cascade${h=='b'?'':', '+CS_HANDS[h][0].toLowerCase()}! Notes float down in bubbles. Play the lowest bubble, the one with the ring, as soon as you read it: quick reads score more. Two tries each. Get ready…`);
@@ -2891,7 +2904,7 @@ const SPG=[['beg','First songs'],['holiday','Holiday'],['fun','Fun'],['pop','Pop
 const songKey=o=>o.g||o.id;
 function renderSongs(){MD.open='songs';$('#spt').textContent='Songs';if(SPK=='mine')SPK='beg';const row=spRow,lr=lrGet(),l2=nlGet(),rc=rtGet();
  const btns=o=>`<button class="pl" data-a="listen" data-id="${o.base||o.id}">▶ Listen</button><button class="lrn" data-a="learn" data-id="${o.base||o.id}">Learn</button><button data-a="recital" data-id="${o.base||o.id}">Recital</button><button data-a="sheet" data-id="${o.base||o.id}">Sheet music</button>${OLDM()?`<button data-a="along" data-id="${o.base||o.id}">Play along</button><button data-a="learnc" data-id="${o.base||o.id}">Cascading learn</button>`:''}${o.paper?`<button data-a="pfix" data-id="${o.base||o.id}">Fix notes</button><button data-a="pdel" data-id="${o.base||o.id}">Delete</button>`:''}`,
-  kfit=o=>{const lo=o.min-pc(o.min);return o.min>=48&&o.max<=79?'home':o.max<=lo+31?'shift':o.min>=36&&o.max<=79?'k44':o.min>=36&&o.max<=84?'k49':'full'},kN=f=>f=='full'?88:f=='k49'?49:f=='k44'?44:32,kok=(o,n)=>o.min>=KLO[n]&&o.max<=KLO[n]+n-1||n==32&&kfit(o)=='shift',kbl=o=>{if(o.hands)return `<span class="kfit home" title="Notes ${nn(o.min)} to ${nn(o.max)}">🎹 ${o.fitk?`Made for your ${o.fitk} keys: the notes it does not have move up or down an octave`:`As written, on your ${FP.kn} keys`} · ${nn(o.min)}–${nn(o.max)} · plays on 32, 49 and 88 keys</span>`;const f=kfit(o);return `<span class="kfit ${f}${kN(f)>FP.kn?' big':''}" title="Notes ${nn(o.min)} to ${nn(o.max)}. Plays on: ${[32,49,88].filter(n=>kok(o,n)).join(', ')}-key keyboards">${[32,49,88].map(n=>`<b class="kz${kok(o,n)?'':' no'}">${kok(o,n)?'✓':'✗'} ${n}</b>`).join('')} keys · ${nn(o.min)}–${nn(o.max)}${f=='shift'?` (32: OCTAVE ${o.min<48?'down':'up'})`:''}${f=='full'?' · needs a full piano':''}</span>`},
+  kfit=o=>{const w=o.max-o.min+1;return w<=32?'home':w<=44?'k44':w<=49?'k49':'full'},kN=f=>f=='full'?88:f=='k49'?49:f=='k44'?44:32,kok=(o,n)=>o.max-o.min+1<=n,kbl=o=>{if(o.hands)return `<span class="kfit home" title="Notes ${nn(o.min)} to ${nn(o.max)}">🎹 ${o.fitk?`Made for your ${o.fitk} keys: the notes it does not have move up or down an octave`:`As written, on your ${FP.kn} keys`} · ${nn(o.min)}–${nn(o.max)} · plays on 32, 49 and 88 keys</span>`;const f=kfit(o);return `<span class="kfit ${f}${kN(f)>FP.kn?' big':''}" title="Notes ${nn(o.min)} to ${nn(o.max)}. Plays on: ${[32,49,88].filter(n=>kok(o,n)).join(', ')}-key keyboards">${[32,49,88].map(n=>`<b class="kz${kok(o,n)?'':' no'}">${kok(o,n)?'✓':'✗'} ${n}</b>`).join('')} keys · ${nn(o.min)}–${nn(o.max)}${f=='shift'?` (32: OCTAVE ${o.min<48?'down':'up'})`:''}${f=='full'?' · needs a full piano':''}</span>`},
   star=o=>(o.hands?' <span class="nwt bh">Both hands</span>':NEWS.has(o.g||o.id)?' <span class="nwt">New</span>':'')+(l2[o.id]?.n>=90?` <span class="lst" title="Learn: ${l2[o.id].t>=90?'notes and tempo':'notes'} mastered">${l2[o.id].t>=90?'★★':'★'}</span>`:'')+(OLDM()&&lr[o.id]?` <span class="lst">${'★'.repeat(lr[o.id].s||0)}${lr[o.id].r>=70?' ♪':''}</span>`:''),
   lvb=(x,o)=>x.hands?`<button class="lv${x.lv===o.lv?' on':''}" data-a="lv" data-g="${x.g}" data-lv="${x.lv}" title="${LVH[x.lv]}: ${x.d}">${LVH[x.lv]}</button>`:`<button class="lv${x===o?' on':''}" data-a="lv" data-g="${x.g}" data-lv="${x.lv}" title="${LVN[x.lv]}: ${kfit(x)=='full'?'needs a full 88-key piano':`fits the ${kN(kfit(x))}-key keyboard`}, ${nn(x.min)} to ${nn(x.max)}">${LVN[x.lv]}${kN(kfit(x))>32?' · '+kN(kfit(x)):''}</button>`;
  let h=`<div class="sgk" role="tablist">${SPG.map(([k,t])=>`<button class="sgt${k==SPK?' on':''}" data-a="grp" data-k="${k}" role="tab" aria-selected="${k==SPK}">${t}</button>`).join('')}<button class="sgt hlp${SPH?' on':''}" data-a="help" aria-pressed="${SPH}" title="How Learn, Recital and Sheet music work">?</button></div>`;

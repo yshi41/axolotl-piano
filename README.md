@@ -57,6 +57,14 @@ While a USB keyboard is being played the microphone is ignored, so a digital pia
 
 Tested only with a stand-in keyboard in a test browser (test/midi.test.mjs, and the phone part of test/ear-e2e.mjs). A real phone with the Keystation has not been tried.
 
+## Middle C in the middle (20.7)
+
+Yan, 12/26: "Middle C should really be in a consistent position in the middle of the keyboard unless the notes that need to be played are really high or really low and it's not possible based on the keyboard being used currently."
+
+- Each keyboard size has a **home** with Middle C in the middle of its white keys: **32 keys A2 to E5** (was C3 to G5), **44 keys E2 to B5** (was C2 to G5), 49 keys C2 to C6, 88 the whole piano. A USB mini keyboard's own first key still wins, so the screen matches the keys under the child's hands.
+- A song (Listen, Sheet music, Learn, Play along, Recital) or the Cascade that needs keys outside the home moves the keyboard **only as far as it must**, never in the middle of the song, and the keyboard goes home when the song ends. A song wider than the keyboard keeps the home and has its outside notes moved by octaves, as before. Sight reading always uses the home.
+- The levels keep their two-octave keyboards. Those whose notes fit around Middle C now show C3 to C5, Middle C in the middle: the four song levels (they showed C4 to C6, Middle C at the left end) and Tap the rhythm. The treble levels show F3 to F5 (was C4 to C6) and the bass levels F2 to F4 or G2 to G4 (was C2 to C4), as far as their notes need. Still moved (their notes do not fit around Middle C in two octaves, or the keyboard is only a picture there): G, F and D major and Building chords (C4 to C6), and the quiz levels that name their own keyboard.
+
 ## Piano keys for the buttons
 
 With a USB keyboard (or the microphone) on, the piano works the buttons whenever the game is waiting for a click, and never while it waits for notes (Yan 12/26: "The only time the keyboard should input into menu buttons is when the game is paused waiting for input from the player on the mouse"):
@@ -349,6 +357,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 20.4 | 12/26 | Black-key shortcuts for buttons (Yan: "piano key shortcuts for the menu buttons"): each button that can be seen wears its key (C♯ … A♯, then an octave up); only while the game waits for a click (menus, end cards, results, map, Learn's Next/Again, the Recital review), with a USB keyboard or the microphone on |
 | 20.5 | 12/26 | Fingering put right (Yan: "the left hand is being annotated as if it was being played with the right hand"): in the sight-reading course a note under Middle C now gets the left hand's number (Middle C position F G A B = 5 4 3 2, it was 1 2 3 4); a left-hand run puts the little finger on its lowest key (C position C D E F G = 5 4 3 2 1 even when the run does not reach G); a chord that fits under the hand is fingered by its keys (C E = 1 3, was 1 5); a test checks every song in both hands and the left hand alone |
 | 20.6 | 12/26 | Sheet music easier to read (Yan: "really hard to read with the color scheme and spacing"): dark ink on cream paper, magenta clefs and cursor, a larger staff with fewer bars a line, sharps and flats drawn on their line clear of the note before, darker mark colours; Free play's staff slides along smoothly and quickly instead of jumping (Yan: "make the horizontal scrolling of the sheet music smoother, but still quick"); no sound for a right answer (Yan: "Turn off the audio feedback when you get something right"; the chime, the found-it ping and the Cascade's hit, golden-bubble and streak chimes; a wrong answer keeps its sound, the end of a level or round keeps its fanfare); a right note in sight reading, the game levels and the course's runs in time bursts quietly with its letter (a thin ring and the letter rising and fading in under a second); the Cascade no longer says the letters |
+| 20.7 | 12/26 | Middle C in the middle of the keyboard (Yan: "Middle C should really be in a consistent position in the middle of the keyboard"): each keyboard size has a home with Middle C in the middle (32 keys A2 to E5, 44 keys E2 to B5); a song or the Cascade moves it only as far as its notes need and it goes home after; the song levels and the treble and bass levels move less |
 
 ## Publishing
 

@@ -68,12 +68,12 @@ try {
   /* ---- made for the keyboard ---- */
   const fit = await ev(() => { const out = []; for (const kn of [32, 44, 49, 88]) { __t.FP.kn = kn; const lo = __t.KLO[kn], hi = lo + kn - 1;
       for (const o of __t.TUNES.filter(o => o.hands)) { const x = __t.tFor(o), keys = x.st.filter(s => __t.kz(s).length).length, keys0 = o.st.filter(s => __t.kz(s).length).length;
-        out.push({ kn, id: o.id, ok: x.min >= lo && x.max <= hi, same: keys === keys0, moved: !!x.fitk, asis: x === o }) } } __t.FP.kn = 88; return out });
+        out.push({ kn, id: o.id, ok: x.max - x.min + 1 <= kn, same: keys === keys0, moved: !!x.fitk, asis: x === o, wide: o.max - o.min + 1 > kn }) } } __t.FP.kn = 88; return out });
   check('every version fits the keyboard on the screen at 32, 44, 49 and 88 keys', fit.every(f => f.ok), fit.filter(f => !f.ok).map(f => f.kn + ':' + f.id).join());
   check('fitting a keyboard keeps every step of the song', fit.every(f => f.same), fit.filter(f => !f.same).map(f => f.kn + ':' + f.id).join());
-  check('on 88 keys every version plays as written; on 32 keys the Expert versions are moved onto the keys', fit.filter(f => f.kn === 88).every(f => f.asis) && fit.filter(f => f.kn === 32 && /3$/.test(f.id)).every(f => f.moved), JSON.stringify(fit.filter(f => f.kn === 32).map(f => [f.id, f.moved])));
-  const g2 = await ev(() => { __t.FP.kn = 32; const o = __t.TUNES.find(o => o.id === 'ode3'), x = __t.tFor(o); __t.FP.kn = 88; return { lo: o.st[8]?.lh, lo32: x.st[8]?.lh, min: x.min } });
-  check('Ode to Joy Expert on 32 keys: the low G2 of the left hand is played as G3', g2.lo?.[0] === 43 && g2.lo32?.[0] === 55 && g2.min >= 48, JSON.stringify(g2));
+  check('20.7: a version plays as written whenever its notes span no more keys than the keyboard has (the keyboard moves to it); only a wider one has notes moved by octaves', fit.every(f => f.wide ? f.moved : f.asis), JSON.stringify(fit.filter(f => f.wide ? !f.moved : !f.asis).map(f => f.kn + ':' + f.id)));
+  const g2 = await ev(() => { __t.FP.kn = 32; const o = __t.TUNES.find(o => o.id === 'ode3'), x = __t.tFor(o); __t.FP.kn = 88; return { lo: o.st[8]?.lh, lo32: x.st[8]?.lh, min: x.min, w: o.max - o.min + 1 } });
+  check('Ode to Joy Expert on 32 keys: the low G2 of the left hand stays G2 when the song fits on 32 keys (20.7), and is played as G3 only when it does not', g2.lo?.[0] === 43 && (g2.w <= 32 ? g2.lo32?.[0] === 43 : g2.lo32?.[0] === 55), JSON.stringify(g2));
 
   /* ---- the shelf ---- */
   await page.click('#goSongs'); await until(() => document.querySelector('#sp').open);
