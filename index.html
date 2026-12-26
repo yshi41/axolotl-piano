@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='20.7';</script>
-<script>window.PP_BUILD='2026-12-26 17:40';</script>
+window.PP_VERSION='20.8';</script>
+<script>window.PP_BUILD='2026-12-26 17:50';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -2019,22 +2019,40 @@ function recPlay(s){pbPlay(s.ev,s.n);PB.end=()=>{const a=recList(),n=a[a.findInd
 const LAND=new Set([60,67,53]),PGX=92;
 const PG={o:null,cur:-1,tl:null,line:-1,names:'all',hint:false,lt:0};
 const ny=m=>{const top=m>=60;return (top?108:196)-(dia(m)-(top?30:18))*6};
-/* five-finger positions: the right hand's thumb on the lowest note of each run of notes that fits under the hand, the left
-   hand's little finger on the lowest (so going up the keys the right hand counts 1 2 3 4 5 and the left hand 5 4 3 2 1).
-   A chord that fits under the hand is fingered by its keys (C E G: right hand 1 3 5, left hand 5 3 1; C E: right 1 3); a
-   wider one 1 5, 1 3 5, 1 2 3 5 (left hand 5 1, 5 3 1, 5 3 2 1). In the sight-reading course (k 'sr') there is one line of
-   notes for both hands, and a note under Middle C is the left hand's (20.5, Yan 12/26: "the left hand is being annotated
-   as if it was being played with the right hand"). */
-function fingers(its,sr){const run=(list,get,set)=>{let i=0;while(i<list.length){let lo=dia(get(list[i])),hi=lo,j=i;
-  while(j+1<list.length){const d=dia(get(list[j+1]));if(Math.max(hi,d)-Math.min(lo,d)>4)break;lo=Math.min(lo,d);hi=Math.max(hi,d);j++}for(let k=i;k<=j;k++)set(list[k],lo,hi);i=j+1}};
- const RH=i=>sr?i.ms.filter(m=>m>=60):i.ms,LH=i=>[...i.lh,...(sr?i.ms.filter(m=>m<60):[])].sort((a,b)=>a-b);
- const chord=(ms,left)=>{const d=ms.map(dia),lo=Math.min(...d),hi=Math.max(...d),n=ms.length,o={};
-  if(hi-lo<=4)ms.forEach((m,q)=>o[m]=left?1+hi-d[q]:1+d[q]-lo);
-  else{const A=left?(n==2?[5,1]:n==3?[5,3,1]:[5,3,2,1]):(n==2?[1,5]:n==3?[1,3,5]:[1,2,3,5]);ms.forEach((m,q)=>o[m]=q==n-1?A.at(-1):A[Math.min(q,A.length-2)])}return o};
+/* Fingering (20.5, 20.8; Yan 12/26: "Go through all the fingering as well and make sure that it's correct" / "the left hand
+   is being annotated as if it was being played with the right hand"). Each hand is fingered on its own by least effort over
+   the whole song (a small dynamic programme), the left hand mirrored so the same rules count its fingers the other way: going
+   up the keys the right hand counts 1 2 3 4 5 and the left hand 5 4 3 2 1. A step costs nothing when the next finger sits on
+   the next key of the same five-finger position; a little for reaching one key outside it or for changing finger on a
+   repeated key; more for the thumb passing under 2, 3 or 4 (or those over the thumb) by up to a third, as in a scale; a lot
+   for the hand moving with no time to move (the same finger on another key, or a jump wider than a child's hand between those
+   two fingers), less after a rest or a long note; a crossing a hand cannot make costs the most. The thumb avoids black keys.
+   A chord is fingered by its keys within the hand's reach (C E G: 1 3 5; left hand 5 3 1). Before 20.8 a run of notes that
+   fit in five keys took the thumb on its lowest note, so a tune that went one key past the run (Twinkle's A after G) used the
+   same finger twice in a row. In the sight-reading course a note under Middle C is the left hand's. */
+const FSPAN={12:3,13:4,14:5,15:6,23:2,24:3,25:4,34:2,35:3,45:2},fSpan=(a,b)=>FSPAN[Math.min(a,b)*10+Math.max(a,b)];
+function fStep(a,fa,b,fb,gap){const dd=b[0]-a[0],df=fb-fa;let c=(b[1]&&fb==1?2:0)+(b[1]&&fb==5?.5:0);
+ if(dd==0)return c+(fa==fb?0:3);
+ if(fa==fb)return c+(gap?1.5:6);
+ if(Math.sign(dd)==Math.sign(df)){const ad=Math.abs(dd),sp=fSpan(fa,fb);return ad>sp?c+(gap?2+Math.min(1,(ad-sp)*.25):7+ad-sp):c+Math.abs(ad-Math.abs(df))*1.2}
+ if(dd>0&&fb==1&&fa>=2&&fa<=4&&dd<=3)return c+2.5+(fa==4)+2*(dd==3);
+ if(dd<0&&fa==1&&fb>=2&&fb<=4&&dd>=-3)return c+2.5+(fb==4)+2*(dd==-3);
+ return c+20}
+function fChord(ps){const n=ps.length,out=[],rec=(acc)=>{if(acc.length==n){let c=0;for(let k=1;k<n;k++){const st=ps[k][0]-ps[k-1][0];if(st>fSpan(acc[k-1],acc[k]))return;c+=Math.abs(st-(acc[k]-acc[k-1]))*.8}
+   acc.forEach((f,k)=>{if(ps[k][1]&&f==1)c+=2});out.push({f:acc,c});return}for(let f=(acc.at(-1)||0)+1;f<=5;f++)rec([...acc,f])};rec([]);
+ if(!out.length){const A=n==2?[1,5]:n==3?[1,3,5]:n==4?[1,2,3,5]:[1,2,3,4,5];out.push({f:ps.map((p,k)=>A[Math.min(k,A.length-1)]),c:3})}return out}
+/* when two ways cost the same, the right thumb (the left little finger) goes on the lowest key: a tiny cost for each finger away from it */
+function fPlan(ev,left){const P=ev.map(e=>e.ps.length==1?[1,2,3,4,5].map(f=>({f:[f],c:.001*(left?5-f:f-1)})):fChord(e.ps)),C=[],K=[];
+ P.forEach((os,i)=>{C[i]=[];K[i]=[];os.forEach((o,j)=>{if(!i){C[i][j]=o.c;K[i][j]=-1;return}let best=1e9,bk=0;const a=ev[i-1].ps,b=ev[i].ps,one=a.length==1&&b.length==1;
+  P[i-1].forEach((q,k)=>{const lo=fStep(a[0],q.f[0],b[0],o.f[0],ev[i].gap),t=C[i-1][k]+o.c+(one?lo:(lo+fStep(a.at(-1),q.f.at(-1),b.at(-1),o.f.at(-1),ev[i].gap))/2);if(t<best){best=t;bk=k}});C[i][j]=best;K[i][j]=bk})});
+ const n=ev.length,r=[];if(!n)return r;let j=C[n-1].indexOf(Math.min(...C[n-1]));for(let i=n-1;i>=0;i--){r[i]=P[i][j].f;j=K[i][j]}return r}
+function fingers(its,sr){
+ const RH=i=>sr?i.ms.filter(m=>m>=60):i.ms,LH=i=>[...i.lh,...(sr?i.ms.filter(m=>m<60):[])];
  its.forEach(i=>{i.f={};i.fl={}});
- run(its.filter(i=>RH(i).length),i=>RH(i).at(-1),(i,lo)=>{const ms=RH(i);if(ms.length>1)i.f=chord(ms,false);else i.f[ms[0]]=Math.min(5,dia(ms[0])-lo+1)});
- run(its.filter(i=>LH(i).length==1),i=>LH(i)[0],(i,lo)=>{const m=LH(i)[0];i.fl={[m]:Math.max(1,5-(dia(m)-lo))}});
- its.filter(i=>LH(i).length>1).forEach(i=>{i.fl=chord(LH(i),true)})}
+ for(const [get,dk,left,dst] of [[RH,'md',false,'f'],[LH,'ld',true,'fl']]){const ev=[];let end=-1,st=-1;
+  its.forEach(i=>{const ms=get(i);if(!ms.length)return;const o=[...ms].sort((a,b)=>left?b-a:a-b);
+   ev.push({i,ms:o,ps:o.map(m=>[left?-dia(m):dia(m),isB(m)]),gap:st>=0&&(i.b-end>.24||i.b-st>=1.5)});end=i.b+(i[dk]??i.d);st=i.b});
+  const pl=fPlan(ev,left);ev.forEach((e,q)=>e.ms.forEach((m,z)=>e.i[dst][m]=pl[q][z]))}}
 /* page width in staff units: narrower on a phone held upright, so the music is drawn bigger (fewer bars a line) */
 const PGW=()=>document.body.classList.contains('port')?420:FPW;
 function pgPrep(o){if(o.pg&&o.pg.pw===PGW())return o.pg;const B=o.beats||4,up=o.up||0,its=[];let t=0;
