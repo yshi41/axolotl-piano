@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='15.4';</script>
-<script>window.PP_BUILD='2026-12-25 17:59';</script>
+window.PP_VERSION='16.0';</script>
+<script>window.PP_BUILD='2026-12-25 18:55';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -574,7 +574,7 @@ body.nlnav #fpsvg .it{cursor:pointer}body.nlk #fpsvg .rpt{font-size:16px}body.nl
 body.port.fp #kb{height:170px}body.port.fp .btn{min-height:34px!important;padding:3px 12px!important;font-size:14px!important}body.port.fp .tsl{min-height:34px!important}
 .ver{margin:18px 0 6px;text-align:center;font-size:13px;opacity:.6}
 #offl{position:fixed;left:10px;bottom:10px;z-index:40;padding:4px 12px;border-radius:999px;background:rgba(10,8,40,.8);border:1.5px solid #8ff3ff;color:#8ff3ff;font:800 13px 'Baloo 2',sans-serif}#offl.ok{border-color:#7dff9b;color:#7dff9b}
-.nwt{display:inline-block;vertical-align:2px;margin-left:4px;padding:0 8px;border-radius:999px;background:#ff4fd8;color:#fff;font:800 12px 'Baloo 2',sans-serif}
+.nwt.bh{background:#2ef2ff;color:#0b0720}.lvs.hds{margin-left:8px}.nwt{display:inline-block;vertical-align:2px;margin-left:4px;padding:0 8px;border-radius:999px;background:#ff4fd8;color:#fff;font:800 12px 'Baloo 2',sans-serif}
 .kfit .kz{display:inline!important;font:inherit!important;font-weight:800!important;margin:0 6px 0 0!important;padding:0!important}.kfit .kz.no{opacity:.45;text-decoration:line-through}
 .kfit{display:inline-block;margin-top:3px;padding:1px 9px;border-radius:999px;font:800 12.5px 'Baloo 2',sans-serif;border:1.5px solid #8ff3ff;color:#8ff3ff}.kfit.full,.kfit.big{border-color:#ffb347;color:#ffb347}
 .sg button.lrn{border-color:#ffe14d;color:#ffe14d}.lst{color:#ffe14d;text-shadow:0 0 6px #ffb800;font-size:.9em;white-space:nowrap}
@@ -1506,11 +1506,9 @@ function neTick(t){const cv=NE.cv;if(!cv){NE.raf=0;return}const dt=Math.min(.05,
 const TUNE_SRC=[
  {id:'buns',k:'beg',t:'Hot Cross Buns',by:'Traditional',bpm:120,n:'E4 D4 C4_ E4 D4 C4_ C4, C4, C4, C4, D4, D4, D4, D4, E4 D4 C4_'},
  {id:'mary',k:'beg',t:'Mary Had a Little Lamb',by:'Traditional, 1830s',bpm:120,n:'E4 D4 C4 D4 E4 E4 E4_ D4 D4 D4_ E4 G4 G4_ E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4='},
- {id:'star',k:'beg',t:'Twinkle, Twinkle, Little Star',by:'French folk tune, 1761',bpm:110,n:'mp C4 C4 G4 G4 A4 A4 G4_ F4 F4 E4 E4 D4 D4 C4_ G4 G4 F4 F4 E4 E4 D4_ G4 G4 F4 F4 E4 E4 D4_ C4 C4 G4 G4 A4 A4 G4_ F4 F4 E4 E4 D4 D4 C4_'},
  {id:'row',k:'fun',t:'Row, Row, Row Your Boat',by:'Traditional, 1852',bpm:130,n:'p C4. C4. C4 D4, E4. E4 D4, E4 F4, G4~ C5, C5, C5, G4, G4, G4, E4, E4, E4, C4, C4, C4, G4 F4, E4 D4, C4~'},
  {id:'bridge',k:'fun',t:'London Bridge',by:'Traditional',bpm:140,n:'G4. A4, G4 F4 E4 F4 G4_ D4 E4 F4_ E4 F4 G4_ G4. A4, G4 F4 E4 F4 G4_ D4_ G4_ E4 C4~'},
  {id:'frere',k:'fun',t:'Frère Jacques',by:'French folk song',bpm:120,n:'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4_ E4 F4 G4_ G4, A4, G4, F4, E4 C4 G4, A4, G4, F4, E4 C4 C4 G3 C4_ C4 G3 C4_'},
- {id:'farm',k:'fun',t:'Old MacDonald',by:'Traditional',bpm:150,n:'G4 G4 G4 D4 E4 E4 D4_ B4 B4 A4 A4 G4~ D4, D4, G4 G4 G4 D4, D4, G4 G4 G4_ G4, G4, G4 G4, G4, G4 G4, G4, G4, G4, G4 G4 G4 G4 G4 D4 E4 E4 D4_ B4 B4 A4 A4 G4='},
  {id:'oldman',k:'fun',t:'This Old Man',by:'Traditional',bpm:140,n:'G4 E4 G4_ G4 E4 G4_ A4 G4 F4 E4 D4 E4 F4_ E4, F4, G4 C4 C4 C4, C4, C4 C4, D4, E4, F4, G4_ G4 D4 D4 F4 E4 D4 C4_'},
  {id:'yankee',k:'fun',t:'Yankee Doodle',by:'Traditional, 1700s',bpm:170,n:'C4 C4 D4 E4 C4 E4 D4 G3 C4 C4 D4 E4 C4_ B3_ C4 C4 D4 E4 F4 E4 D4 C4 B3 G3 A3 B3 C4_ C4_'},
  {id:'saints',k:'fun',t:'When the Saints Go Marching In',by:'Traditional spiritual',bpm:170,n:'f C4 E4 F4 G4= R C4 E4 F4 G4= R C4 E4 F4 G4_ E4_ C4_ E4_ D4~ R E4 E4 D4 C4~ C4 E4 G4_ G4 F4~ R E4 F4 G4_ E4_ C4_ D4_ C4~'},
@@ -1518,7 +1516,6 @@ const TUNE_SRC=[
  {id:'boogie',k:'fun',t:'Axolotl Boogie',by:'Written for Piano Pond',bpm:150,n:'C4, E4, G4, A4, A#4, A4, G4, E4, C4, E4, G4, A4, A#4, A4, G4, E4, F4, A4, C5, D5, D#5, D5, C5, A4, C4, E4, G4, A4, A#4, A4, G4, E4, G4, B4, D5, B4, F4, A4, C5, A4, C4+E4+G4+C5_'},
  {id:'bubble',k:'fun',t:'Bubble Pop',by:'Written for Piano Pond',bpm:140,n:'C5, G4, E4, G4, C5, G4, E4, G4, D5, B4, G4, B4, D5_ E5, C5, G4, C5, E5, C5, G4, C5, F5, D5, B4, D5, C5_ G4, C5, E5, G5, E5 C5_'},
  {id:'parade',k:'fun',t:'Neon Pond Parade',by:'Written for Piano Pond',bpm:120,n:'G4 G4, A4, G4 E4 C4 E4 G4_ A4 A4, B4, C5 A4 G4_ E4_ F4 F4, G4, A4 F4 E4 G4 C5_ D5 C5 B4 A4 G4_ C4+E4+G4+C5_'},
- {id:'ode',k:'classic',t:'Ode to Joy',by:'Beethoven, 1824',bpm:120,n:'mf E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4. D4, D4_ E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4. C4, C4_'},
  {id:'minuet',k:'classic',t:'Minuet in G',by:'Christian Petzold, 1725',bpm:130,n:'mf D5 G4, A4, B4, C5, D5 G4 G4 E5 C5, D5, E5, F#5, G5 G4 G4 C5 D5, C5, B4, A4, B4 C5, B4, A4, G4, F#4 G4, A4, B4, G4, A4~* p D5 G4, A4, B4, C5, D5 G4 G4 E5 C5, D5, E5, F#5, G5 G4 G4 C5 D5, C5, B4, A4, B4 C5, B4, A4, G4, A4 B4, A4, G4, F#4, G4~'},
  {id:'mozart',k:'classic',t:'Eine kleine Nachtmusik',by:'Mozart, 1787',bpm:130,n:'f G4! R, D4, G4! R, D4, G4, D4, G4, B4, D5_ C5 R, A4, C5 R, A4, C5, A4, F#4, A4, D4_'},
  {id:'lullaby',k:'classic',t:'Lullaby',by:'Brahms, 1868',bpm:100,n:'p E4, E4, G4_ E4, E4, G4_ E4, G4, C5 B4. A4, A4 G4 D4, E4, F4 D4 D4, E4, F4_ D4, F4, B4, A4, G4 B4 C5~'},
@@ -1541,8 +1538,6 @@ const TUNE_SRC=[
  {id:'weasel',k:'fun',t:'Pop Goes the Weasel',by:'English nursery song, 1850s',bpm:110,beats:3,ts:'6/8',n:'mf C4 C4, D4 D4, E4, G4, E4, C4. C4 C4, D4 D4, E4. C4. C4 C4, D4 D4, E4, G4, E4, C4. f A4.! D4 F4, E4. C4.'},
  {id:'spider',k:'fun',t:'Itsy Bitsy Spider',by:'Traditional',bpm:100,beats:3,up:.5,ts:'6/8',n:'mp G4, C5 C5, C5 D5, E5. E5. E5 D5, C5 D5, E5. C5. E5. E5 F5, G5. R G5, F5 E5, F5 G5, E5. R. C5. C5 D5, E5. R E5, D5 C5, D5 E5, C5. R G4, C5 C5, C5 D5, E5. E5. E5 D5, C5 D5, E5. C5.'},
  {id:'turkish',k:'classic',t:'Turkish March',by:'Mozart, 1783',bpm:110,n:'p E4; D4; C#4; D4; F4, R, G4; F4; E4; F4; A4, R, < A#4; A4; G#4; A4; f E5;! D5; C#5; D5; E5; D5; C#5; D5; F5_!'},
- {id:'odeb',k:'beg',t:'Ode to Joy (beginner)',by:'Beethoven, 1824 · even notes, five fingers',bpm:100,n:'mf E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4_ D4_ E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4_ C4_'},
- {id:'farmb',k:'beg',t:'Old MacDonald (beginner)',by:'Traditional · just the verse',bpm:110,n:'mf G4 G4 G4 D4 E4 E4 D4_ B4 B4 A4 A4 G4~ D4 G4 G4 G4 D4 E4 E4 D4_ B4 B4 A4 A4 G4='},
  {id:'rocky',k:'beg',t:'Rocky Mountain',by:'Appalachian folk song',bpm:100,beats:2,n:'mf F4, F4, F4, A4, F4, F4, F4, A4, F4, F4, A4, C5, C5 R D5, C5, D5, F5, D5, C5, A4, F4, A4, A4, G4, G4, F4 R F4 A4 C5 D5 A4, A4, G4, F4, G4 R F4 A4 C5 D5 A4, A4, G4, G4, F4 R'},
  {id:'lightly',k:'beg',t:'Lightly Row',by:'German folk song',bpm:120,n:'mf G4 E4 E4_ F4 D4 D4_ C4 D4 E4 F4 G4 G4 G4_ G4 E4 E4_ F4 D4 D4_ C4 E4 G4 G4 C4_ R_ D4 D4 D4 D4 D4 E4 F4_ E4 E4 E4 E4 E4 F4 G4_ G4 E4 E4_ F4 D4 D4_ C4 E4 G4 G4 C4='},
  {id:'ducks',k:'beg',t:'All My Little Ducklings',by:'German children\'s song',bpm:120,n:'mf C4, D4, E4, F4, G4 G4 A4, A4, A4, A4, G4_ A4, A4, A4, A4, G4_ F4, F4, F4, F4, E4 E4 D4, D4, D4, D4, C4_'},
@@ -1564,8 +1559,6 @@ const TUNE_SRC=[
    (C, Am, G7; two in a bar as C/G); up is the length of a pick-up before the first bar; beats is beats a bar (4).
    Holiday songs: all traditional or from before 1900. Pop songs: written for Piano Pond (no copyrighted songs). */
 const ARR=[
- {g:'jingle',k:'holiday',t:'Jingle Bells',by:'James Lord Pierpont, 1857',bpm:170,ch:'C C C C F C G G C C C C F C G C',
-  n:'f E4 E4 E4_ E4 E4 E4_ E4 G4 C4. D4, E4= F4 F4 F4. F4, F4 E4 E4 E4, E4, E4 D4 D4 E4 D4_ G4_ E4 E4 E4_ E4 E4 E4_ E4 G4 C4. D4, E4= F4 F4 F4 F4 F4 E4 E4 E4, E4, G4 G4 F4 D4 C4='},
  {g:'deck',k:'holiday',t:'Deck the Halls',by:'Welsh carol',bpm:130,ch:'G G D G G G D G D7 G D D G G C D/G',
   n:'f D5. C5, B4 A4 G4 A4 B4 G4 A4, B4, C5, A4, B4. A4, G4 F#4 G4_ D5. C5, B4 A4 G4 A4 B4 G4 A4, B4, C5, A4, B4. A4, G4 F#4 G4_ A4. B4, C5 A4 B4. C5, D5 A4 B4, C#5, D5 E5, F#5, G5 F#5 E5 D5_ D5. C5, B4 A4 G4 A4 B4 G4 E5, E5, E5, D5, C5. B4, A4_ G4_'},
  {g:'wish',k:'holiday',t:'We Wish You a Merry Christmas',by:'English carol',bpm:150,beats:3,up:1,ch:'G C D D G Em C/D G',
@@ -1578,8 +1571,6 @@ const ARR=[
   n:'mf G4 G4_ D4 G4 A4_ D4_ B4 A4 B4 C5 B4_ A4 G4 G4_ F#4 E4 F#4 G4 A4 B4 F#4_ E4. D4, D4~'},
  {g:'auld',k:'holiday',t:'Auld Lang Syne',by:'Scottish folk tune',bpm:100,up:1,ch:'G D G C G D Em/D G',
   n:'mp D4 G4. G4, G4 B4 A4. G4, A4 B4, A4, G4. G4, B4 D5 E5~ E5 D5. B4, B4 G4 A4. G4, A4 B4, A4, G4. E4, E4 D4 G4~'},
- {g:'elise',k:'classic',t:'Für Elise',by:'Beethoven, 1810',bpm:70,beats:1.5,up:.5,ts:'3/8',ch:'x Am E Am x Am E Am C G Am E x x Am E Am x Am E Am',
-  n:'pp E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; p < E5- G4; F5; E5; D5- F4; E5; D5; mf C5- E4; D5; C5; > B4, R; E4; E5; E4; E5, R; D#5; E5; D#5; pp E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4.'},
  {g:'canon',k:'classic',t:'Canon in D',by:'Pachelbel, 1680s (here in C)',bpm:66,ch:'C/G/Am/Em F/C/F/G C/G/Am/Em F/C/F/G C/G/Am/Em F/C/F/G C/G/Am/Em F/C/F/G C',
   n:'p E5 D5 C5 B4 A4 G4 A4 B4 C5 B4 A4 G4 F4 E4 F4 D4 mf C5, E5, G5, F5, E5, C5, E5, D5, C5, A4, C5, G4, F4, A4, G4, F4, p E5 D5 C5 B4 A4 G4 A4 B4 C5='},
  {g:'glow',k:'pop',t:'Glow Stick Party',by:'Written for Piano Pond',bpm:112,ch:'C G Am F C G Am G/C',
@@ -1602,6 +1593,68 @@ const ARR=[
 const NEWS=new Set(['odeb','farmb','rocky','lightly','ducks','lune','hickory','farmer','humpty','cuckoo','alouette','chop','clem','michael','jasmine','arirang','cuca','korob','joy','tree','manger','hark','angels']);
 const LVN=['','Easy','Medium','Hard'],LVD=['','tune only','with left-hand notes','with left-hand chords'];
 ARR.forEach(a=>[1,2,3].forEach(lv=>TUNE_SRC.push({...a,id:a.g+lv,lv,bpm:lv==1?Math.round(a.bpm*.85):a.bpm})));
+/* 16.0 (Yan 12/25: "these songs in the library are also incomplete" / "the songs are too simple, there needs to be different
+   variations of each song with beginner, intermediate, and expert difficulty" / "why is every song only one handed? songs
+   are played with two hands" / "adapt to the number of keys on the keyboard"): songs written for both hands, each whole,
+   in three versions. r is the right hand and l the left, in the same note text as above (a note can also last @n beats,
+   such as @3/8 or @1/6, for 32nd notes and triplets). They are written for the whole piano; on a smaller keyboard the notes
+   it does not have move by octaves onto it (tFor). k2 is a second tab the song also shows on. Beethoven's Für Elise is
+   from the Breitkopf & Härtel edition of 1888 (public domain), as transcribed by the Mutopia Project; the others are
+   traditional tunes, arranged here. */
+const LVH=['','Beginner','Intermediate','Expert'];
+const ARR2=[
+ {g:'star',at:'row',k:'beg',k2:'fun',t:'Twinkle, Twinkle, Little Star',by:'French folk tune, 1761',v:[
+  {id:'star',bpm:90,d:'both hands: the tune in plain notes; the left hand holds one note a bar (two where the chord changes)',
+   r:'mp C4 C4 G4 G4 A4 A4 G4_ F4 F4 E4 E4 D4 D4 C4_ mf G4 G4 F4 F4 E4 E4 D4_ G4 G4 F4 F4 E4 E4 D4_ mp C4 C4 G4 G4 A4 A4 G4_ F4 F4 E4 E4 D4 D4 C4_',
+   l:'C3= F3_ C3_ F3_ C3_ G3_ C3_ C3_ G3_ C3_ G3_ C3_ G3_ C3_ G3_ C3= F3_ C3_ F3_ C3_ G3_ C3_'},
+  {id:'star2',bpm:100,d:'both hands: the tune as written; the left hand plays two keys together, the root and fifth of the chord',
+   r:'mp C4 C4 G4 G4 A4 A4 G4_ F4 F4 E4 E4 D4 D4 C4_ mf G4 G4 F4 F4 E4 E4 D4_ G4 G4 F4 F4 E4 E4 D4_ mp C4 C4 G4 G4 A4 A4 G4_ F4 F4 E4 E4 D4 D4 C4_',
+   l:'C3+G3_ C3+G3_ F3+C4_ C3+G3_ F3+C4_ C3+G3_ D3+G3_ C3+G3_ C3+G3_ D3+G3_ C3+G3_ D3+G3_ C3+G3_ D3+G3_ C3+G3_ D3+G3_ C3+G3_ C3+G3_ F3+C4_ C3+G3_ F3+C4_ C3+G3_ D3+G3_ C3+G3_'},
+  {id:'star3',bpm:110,d:'both hands: the right hand adds a second note on the strong beats; the left hand runs a broken chord in eighth notes',
+   r:'mp C4 C4 E4+G4 G4 F4+A4 A4 E4+G4_ C4+F4 F4 C4+E4 E4 D4 D4 C4_ mf E4+G4 G4 D4+F4 F4 C4+E4 E4 D4_ E4+G4 G4 D4+F4 F4 C4+E4 E4 D4_ mp C4 C4 E4+G4 G4 F4+A4 A4 E4+G4_ C4+F4 F4 C4+E4 E4 D4 D4 C4_',
+   l:'C3, G3, E3, G3, C3, G3, E3, G3, F3, C4, A3, C4, C3, G3, E3, G3, F3, C4, A3, C4, C3, G3, E3, G3, G2, D3, B2, D3, C3, G3, E3, G3, C3, G3, E3, G3, G2, D3, B2, F3, C3, G3, E3, G3, G2, D3, B2, D3, C3, G3, E3, G3, G2, D3, B2, F3, C3, G3, E3, G3, G2, D3, B2, D3, C3, G3, E3, G3, C3, G3, E3, G3, F3, C4, A3, C4, C3, G3, E3, G3, F3, C4, A3, C4, C3, G3, E3, G3, G2, D3, B2, D3, C3, G3, E3, G3,'}]},
+ {g:'ode',at:'minuet',k:'classic',k2:'beg',t:'Ode to Joy',by:'Beethoven, 1824',v:[
+  {id:'odeb',bpm:90,d:'both hands: the tune in plain notes; the left hand holds one note a bar (two where the chord changes)',
+   r:'mf E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4_ D4_ E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4_ C4_ p D4 D4 E4 C4 D4 F4 E4 C4 D4 F4 E4 D4 C4 D4 D4_ f E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4_ C4_',
+   l:'C3= G3= C3= C3_ G3_ C3= G3= C3= G3_ C3_ G3_ C3_ G3_ C3_ G3_ C3_ C3_ G3_ C3= G3= C3= G3_ C3_'},
+  {id:'ode',bpm:108,d:'both hands: the tune as written; the left hand plays two keys together, the root and fifth of the chord',
+   r:'mf E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4. D4, D4_ E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4. C4, C4_ p D4 D4 E4 C4 D4 E4, F4, E4 C4 D4 E4, F4, E4 D4 C4 D4 G3_ f E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4. C4, C4_',
+   l:'C3+G3_ C3+G3_ D3+G3_ D3+G3_ C3+G3_ C3+G3_ C3+G3_ D3+G3_ C3+G3_ C3+G3_ D3+G3_ D3+G3_ C3+G3_ C3+G3_ D3+G3_ C3+G3_ D3+G3_ C3+G3_ D3+G3_ C3+G3_ D3+G3_ C3+G3_ C3+G3_ D3+G3_ C3+G3_ C3+G3_ D3+G3_ D3+G3_ C3+G3_ C3+G3_ D3+G3_ C3+G3_'},
+  {id:'ode3',bpm:120,d:'both hands: the right hand adds a second note on the strong beats; the left hand runs a broken chord in eighth notes',
+   r:'mf C4+E4 E4 F4 G4 D4+G4 F4 E4 D4 C4 C4 D4 E4 C4+E4. D4, D4_ C4+E4 E4 F4 G4 D4+G4 F4 E4 D4 C4 C4 D4 E4 D4. C4, C4_ p D4 D4 C4+E4 C4 D4 E4, F4, C4+E4 C4 D4 E4, F4, C4+E4 D4 C4 D4 G3_ f C4+E4 E4 F4 G4 D4+G4 F4 E4 D4 C4 C4 D4 E4 D4. C4, C4_',
+   l:'C3, G3, E3, G3, C3, G3, E3, G3, G2, D3, B2, D3, G2, D3, B2, D3, C3, G3, E3, G3, C3, G3, E3, G3, C3, G3, E3, G3, G2, D3, B2, D3, C3, G3, E3, G3, C3, G3, E3, G3, G2, D3, B2, D3, G2, D3, B2, D3, C3, G3, E3, G3, C3, G3, E3, G3, G2, D3, B2, D3, C3, G3, E3, G3, G2, D3, B2, D3, C3, G3, E3, G3, G2, D3, B2, F3, C3, G3, E3, G3, G2, D3, B2, F3, C3, G3, E3, G3, C3, G3, E3, G3, G2, D3, B2, D3, C3, G3, E3, G3, C3, G3, E3, G3, G2, D3, B2, D3, G2, D3, B2, D3, C3, G3, E3, G3, C3, G3, E3, G3, G2, D3, B2, D3, C3, G3, E3, G3,'}]},
+ {g:'farm',at:'oldman',k:'fun',k2:'beg',t:'Old MacDonald',by:'Traditional',key:'G',v:[
+  {id:'farmb',bpm:100,d:'both hands: the tune in plain notes; the left hand holds one note a bar (two where the chord changes)',
+   r:'mf G4 G4 G4 D4 E4 E4 D4_ B4 B4 A4 A4 G4~ D4 G4 G4 G4 D4 E4 E4 D4_ B4 B4 A4 A4 G4~ D4 f G4 G4 G4 D4 G4 G4 G4_ G4 G4 G4 G4 G4 G4 G4_ mf G4 G4 G4 D4 E4 E4 D4_ B4 B4 A4 A4 G4=',
+   l:'G3= C3_ G3_ G3_ D3_ G3= G3= C3_ G3_ G3_ D3_ G3= G3= G3= C3_ G3_ G3= G3= C3_ G3_ G3_ D3_ G3='},
+  {id:'farm',bpm:128,d:'both hands: the tune as written; the left hand plays two keys together, the root and fifth of the chord',
+   r:'mf G4 G4 G4 D4 E4 E4 D4_ B4 B4 A4 A4 G4~ D4 G4 G4 G4 D4 E4 E4 D4_ B4 B4 A4 A4 G4~ D4, D4, f G4 G4 G4 D4, D4, G4 G4 G4_ G4, G4, G4 G4, G4, G4 G4, G4, G4, G4, G4 G4 mf G4 G4 G4 D4 E4 E4 D4_ B4 B4 A4 A4 G4=',
+   l:'D3+G3_ D3+G3_ C3+G3_ D3+G3_ D3+G3_ D3+A3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ C3+G3_ D3+G3_ D3+G3_ D3+A3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ C3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ C3+G3_ D3+G3_ D3+G3_ D3+A3_ D3+G3='},
+  {id:'farm3',bpm:144,d:'both hands: the right hand adds a second note on the strong beats; the left hand runs a broken chord in eighth notes',
+   r:'mf D4+G4 G4 D4+G4 D4 C4+E4 E4 D4_ G4+B4 B4 F#4+A4 A4 D4+G4~ D4 D4+G4 G4 D4+G4 D4 C4+E4 E4 D4_ G4+B4 B4 F#4+A4 A4 D4+G4~ D4, D4, f D4+G4 G4 D4+G4 D4, D4, D4+G4 G4 D4+G4_ G4, G4, G4 G4, G4, G4 G4, G4, G4, G4, D4+G4 G4 mf D4+G4 G4 D4+G4 D4 C4+E4 E4 D4_ G4+B4 B4 F#4+A4 A4 D4+G4=',
+   l:'G2, D3, B2, D3, G2, D3, B2, D3, C3, G3, E3, G3, G2, D3, B2, D3, G2, D3, B2, D3, D3, A3, F#3, C4, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, C3, G3, E3, G3, G2, D3, B2, D3, G2, D3, B2, D3, D3, A3, F#3, C4, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, C3, G3, E3, G3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, C3, G3, E3, G3, G2, D3, B2, D3, G2, D3, B2, D3, D3, A3, F#3, C4, G2+D3+G3='}]},
+ {g:'jingle',at:'deck1',k:'holiday',t:'Jingle Bells',by:'James Lord Pierpont, 1857',key:'G',v:[
+  {id:'jingle1',bpm:120,d:'both hands: the tune in plain notes; the left hand holds one note a bar (two where the chord changes)',
+   r:'mf D4 B4 A4 G4 D4_ D4 D4 D4 B4 A4 G4 E4= E4 C5 B4 A4 F#4= D5 D5 C5 A4 B4= D4 B4 A4 G4 D4_ D4 D4 D4 B4 A4 G4 E4~ E4 E4 C5 B4 A4 D5 D5 D5 D5 E5 D5 C5 A4 G4~ R f B4 B4 B4_ B4 B4 B4_ B4 D5 G4 A4 B4= C5 C5 C5 C5 C5 B4 B4 B4 B4 A4 A4 B4 A4_ D5_ B4 B4 B4_ B4 B4 B4_ B4 D5 G4 A4 B4= C5 C5 C5 C5 C5 B4 B4 B4 D5 D5 C5 A4 G4=',
+   l:'G3= G3= G3= C3= A3= D3= D3= G3= G3= G3= G3= C3= A3= D3= D3= G3= G3= G3= G3= G3= C3= G3= A3= D3= G3= G3= G3= G3= C3= G3= D3= G3='},
+  {id:'jingle2',bpm:144,d:'both hands: the tune as written; the left hand plays two keys together, the root and fifth of the chord',
+   r:'mf D4 B4 A4 G4 D4~ D4, D4, D4 B4 A4 G4 E4= E4 C5 B4 A4 F#4= D5 D5 C5 A4 B4= D4 B4 A4 G4 D4~ D4, D4, D4 B4 A4 G4 E4~ E4 E4 C5 B4 A4 D5 D5 D5 D5 E5 D5 C5 A4 G4~ R f B4 B4 B4_ B4 B4 B4_ B4 D5 G4. A4, B4= C5 C5 C5. C5, C5 B4 B4 B4, B4, B4 A4 A4 B4 A4_ D5_ B4 B4 B4_ B4 B4 B4_ B4 D5 G4. A4, B4= C5 C5 C5 C5 C5 B4 B4 B4, B4, D5 D5 C5 A4 G4=',
+   l:'D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ C3+G3_ C3+G3_ E3+A3_ E3+A3_ D3+A3_ D3+A3_ D3+A3_ D3+A3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ C3+G3_ C3+G3_ E3+A3_ E3+A3_ D3+A3_ D3+A3_ D3+A3_ D3+A3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ C3+G3_ C3+G3_ D3+G3_ D3+G3_ E3+A3_ E3+A3_ D3+A3_ D3+A3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ D3+G3_ C3+G3_ C3+G3_ D3+G3_ D3+G3_ D3+A3_ D3+A3_ D3+G3='},
+  {id:'jingle3',bpm:160,d:'both hands: the right hand adds a second note on the strong beats; the left hand runs a broken chord in eighth notes',
+   r:'mf D4 B4 A4 G4 D4~ D4, D4, D4 B4 A4 G4 C4+E4= C4+E4 C5 B4 A4 D4+F#4= A4+D5 D5 A4+C5 A4 G4+B4= D4 B4 A4 G4 D4~ D4, D4, D4 B4 A4 G4 C4+E4~ E4 C4+E4 C5 B4 A4 A4+D5 D5 A4+D5 D5 E5 D5 A4+C5 A4 D4+G4~ R f G4+B4 B4 G4+B4_ G4+B4 B4 G4+B4_ G4+B4 D5 D4+G4. A4, G4+B4= G4+C5 C5 G4+C5. C5, C5 B4 G4+B4 B4, B4, B4 A4 E4+A4 B4 F#4+A4_ A4+D5_ G4+B4 B4 G4+B4_ G4+B4 B4 G4+B4_ G4+B4 D5 D4+G4. A4, G4+B4= G4+C5 C5 G4+C5 C5 C5 B4 G4+B4 B4, B4, A4+D5 D5 A4+C5 A4 D4+G4=',
+   l:'G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, C3, G3, E3, G3, C3, G3, E3, G3, A2, E3, C3, E3, A2, E3, C3, E3, D3, A3, F#3, A3, D3, A3, F#3, A3, D3, A3, F#3, C4, D3, A3, F#3, C4, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, C3, G3, E3, G3, C3, G3, E3, G3, A2, E3, C3, E3, A2, E3, C3, E3, D3, A3, F#3, C4, D3, A3, F#3, C4, D3, A3, F#3, C4, D3, A3, F#3, C4, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, C3, G3, E3, G3, C3, G3, E3, G3, G2, D3, B2, D3, G2, D3, B2, D3, A2, E3, C#3, G3, A2, E3, C#3, G3, D3, A3, F#3, C4, D3, A3, F#3, C4, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, G2, D3, B2, D3, C3, G3, E3, G3, C3, G3, E3, G3, G2, D3, B2, D3, G2, D3, B2, D3, D3, A3, F#3, C4, D3, A3, F#3, C4, G2+D3+G3='}]},
+ {g:'elise',at:'canon1',k:'classic',t:'Für Elise',by:'Beethoven, 1810',beats:1.5,up:.5,ts:'3/8',v:[
+  {id:'elise1',bpm:50,d:'both hands: the first part once through, slowly; the left hand holds one note a bar',
+   r:'p E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; E5, C4; G4; F5; E5; D5- F4; E5; D5; C5- E4; D5; C5; B4, E4; E4; E5; E4; E5; E5; E6; D#5; E5; D#5; E5; D#5; E5; D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R',
+   l:'R, R. A3. E3. A3. R. A3. E3. A3. C3. G3. A3. E3. R. R. R. A3. E3. A3. R. A3. E3. A3.'},
+  {id:'elise2',bpm:60,d:'both hands: the whole first part as Beethoven wrote it, with its repeats',
+   r:'pp E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4 E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; E5- G4; F5; E5; D5- F4; E5; D5; C5- E4; D5; C5; B4, R; E4; E5; R, E5; E6; R, D#5; E5, R; D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; E5- G4; F5; E5; D5- F4; E5; D5; C5- E4; D5; C5; B4, R; E4; E5; R, E5; E6; R, D#5; E5, R; D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R, R,',
+   l:'R_ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R; R_ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R-'},
+  {id:'elise3',bpm:66,d:'both hands: the whole piece as Beethoven wrote it, all three parts and every repeat',
+   r:'pp E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4 pp E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; E5- G4; F5; E5; D5- F4; E5; D5; C5- E4; D5; C5; B4, R; E4; E5; R, E5; E6; R, D#5; E5, R; D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; E5- G4; F5; E5; D5- F4; E5; D5; C5- E4; D5; C5; B4, R; E4; E5; R, E5; E6; R, D#5; E5, R; D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; E4+C5; F4+C5; E4+G4+C5; C5 F5@3/8 E5@1/8 E5, D5, A#5@3/8 A5@1/8 A5; G5; F5; E5; D5; C5; A#4, A4, A4@1/8 G4@1/8 A4@1/8 A#4@1/8 C5 D5; D#5; E5- E5; F5; A4; C5 D5@3/8 B4@1/8 C5@1/8 G5@1/8 G4@1/8 G5@1/8 A4@1/8 G5@1/8 B4@1/8 G5@1/8 C5@1/8 G5@1/8 D5@1/8 G5@1/8 E5@1/8 G5@1/8 C6@1/8 B5@1/8 A5@1/8 G5@1/8 F5@1/8 E5@1/8 D5@1/8 G5@1/8 F5@1/8 D5@1/8 C5@1/8 G5@1/8 G4@1/8 G5@1/8 A4@1/8 G5@1/8 B4@1/8 G5@1/8 C5@1/8 G5@1/8 D5@1/8 G5@1/8 E5@1/8 G5@1/8 C6@1/8 B5@1/8 A5@1/8 G5@1/8 F5@1/8 E5@1/8 D5@1/8 G5@1/8 F5@1/8 D5@1/8 E5@1/8 F5@1/8 E5@1/8 D#5@1/8 E5@1/8 B4@1/8 E5@1/8 D#5@1/8 E5@1/8 B4@1/8 E5@1/8 D#5@1/8 E5- B4; E5; D#5; E5- B4; E5; D#5; E5; D#5; E5; D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; E5- G4; F5; E5; D5- F4; E5; D5; C5- E4; D5; C5; B4, R; E4; E5; R, E5; E6; R, D#5; E5; R, D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R E4+G4+A#4+C#5. F4+A4+D5 C#5+E5; D5+F5; G#4+D5+F5 G#4+D5+F5, A4+C5+E5. F4+D5 E4+C5; D4+B4; C4+F#4+A4 C4+A4, C4+A4, E4+C5, D4+B4, C4+A4. E4+G4+A#4+C#5. F4+A4+D5 C#5+E5; D5+F5; D5+F5 D5+F5, D5+F5. G4+D#5 F4+D5; D#4+C5; D4+F4+A#4 D4+F4+A4, D4+F4+G#4 D4+F4+G#4, C4+E4+A4 R, E4+B4, R pp A3@1/6 C4@1/6 E4@1/6 A4@1/6 C5@1/6 E5@1/6 D5@1/6 C5@1/6 B4@1/6 A4@1/6 C5@1/6 E5@1/6 A5@1/6 C6@1/6 E6@1/6 D6@1/6 C6@1/6 B5@1/6 A5@1/6 C6@1/6 E6@1/6 A6@1/6 C7@1/6 E7@1/6 D7@1/6 C7@1/6 B6@1/6 A#6@1/6 A6@1/6 G#6@1/6 G6@1/6 F#6@1/6 F6@1/6 E6@1/6 D#6@1/6 D6@1/6 C#6@1/6 C6@1/6 B5@1/6 A#5@1/6 A5@1/6 G#5@1/6 G5@1/6 F#5@1/6 F5@1/6 E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R; B4; C5; D5; E5- G4; F5; E5; D5- F4; E5; D5; C5- E4; D5; C5; B4, R; E4; E5; R, E5; E6; R, D#5; E5; R, D#5; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; G#4; B4; C5, R; E4; E5; D#5; E5; D#5; E5; B4; D5; C5; A4, R; C4; E4; A4; B4, R; E4; C5; B4; A4, R,',
+   l:'pp R_ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R; pp R_ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; A#3+C4; A3+C4; G3+A#3+C4; F3; A3; C4; A3; C4; A3; F3; A#3; D4; A#3; D4; A#3; F3; E4; F3+G3+A#3; E4; F3+G3+A#3; E4; F3; A3; C4; A3; C4; A3; F3; A3; C4; A3; C4; A3; E3; A3; C4; A3; D3+D4; F3; G3; E4; G3; E4; G3; F4; C4+E4, R; F4+G4; E4+G4; D4+F4+G4; C4+E4+G4, F3+A3, G3+B3, C4, R; F4+G4; E4+G4; D4+F4+G4; C4+E4+G4, F3+A3, G3+B3, G#3+B3, R R~ R~ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; D2+A2; D2+A2; D2+A2; D2+A2; D2+A2; D2+A2; D#2+A2; D#2+A2; D#2+A2; D#2+A2; D#2+A2; D#2+A2; E2+A2; E2+A2; E2+A2; E2+A2; E2+G#2; E2+G#2; A1+A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; A#2; B2; B2; B2; B2; B2; B2; C3 R, E3+G#3, R A1, R, A3+C4+E4, A3+C4+E4, R, A3+C4+E4, A3+C4+E4, R, A3+C4+E4, A3+C4+E4, R R~ A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- C3; G3; C4; R- G2; G3; B3; R- A2; E3; A3; R- E2; E3; E4; R, E4; E5; R, D#5; E5; R, D#5; E5; R- R. A2; E3; A3; R- E2; E3; G#3; R- A2; E3; A3; R- R. A2; E3; A3; R- E2; E3; G#3; R- A1+A2, R,'}]}];
+/* each in its old place on the shelf: before the song named in at */
+ARR2.forEach(a=>{const k=TUNE_SRC.findIndex(o=>o.id==a.at);TUNE_SRC.splice(k<0?TUNE_SRC.length:k,0,...a.v.map((v,n)=>({...a,v:undefined,at:undefined,...v,lv:n+1,hands:true})))});
 /* the keys of one step of a tune: the tune's notes and any left-hand notes */
 const kz=x=>x.lh?x.ms.concat(x.lh):x.ms;
 /* left hand for Medium and Hard, placed in C3 to B3 under the tune */
@@ -1610,8 +1663,8 @@ function arrLH(st,o){const B=o.beats||4,ts=[];let t=0;st.forEach(x=>{ts.push(t);
  evs.forEach(e=>{if(e.c=='x')return;const k=ts.findIndex((s,i)=>s>e.t-1e-6&&s<e.t+e.len-1e-6&&st[i].ms.length);if(k<0)return;const r=/^([A-G][#b]?)(m|7)?$/.exec(e.c);if(!r)throw Error('bad chord '+e.c);
   const root=pc(N(r[1]+'3')),iv=o.lv==2?[0]:r[2]=='m'?[0,3,7]:r[2]=='7'?[0,4,10]:[0,4,7];st[k].lh=iv.map(i=>48+(root+i)%12).sort((a,b)=>a-b);st[k].ld=e.t+e.len-ts[k]})}
 function tune(s){const st=[];let dy=null,hp=null;s.trim().split(/\s+/).forEach(tk=>{if(DYV[tk]){dy=tk;return}if(tk=='<'||tk=='>'){hp=tk;return}
- const r=/^([A-G][#b]?\d(?:\+[A-G][#b]?\d)*|R)([,;\-._~=]?)([!*]*)$/.exec(tk);if(!r)throw Error('bad note '+tk);
- const x={ms:r[1]=='R'?[]:r[1].split('+').map(N),d:{'':1,',':.5,';':.25,'-':.75,'.':1.5,'_':2,'~':3,'=':4}[r[2]],loud:r[3].includes('!'),tr:r[3].includes('*')};
+ const r=/^([A-G][#b]?\d(?:\+[A-G][#b]?\d)*|R)([,;\-._~=]|@\d+(?:\/\d+)?)?([!*]*)$/.exec(tk);if(!r)throw Error('bad note '+tk);
+ const x={ms:r[1]=='R'?[]:r[1].split('+').map(N),d:r[2]?.[0]=='@'?r[2].slice(1).split('/').reduce((a,b)=>a/b):{'':1,',':.5,';':.25,'-':.75,'.':1.5,'_':2,'~':3,'=':4}[r[2]||''],loud:r[3].includes('!'),tr:r[3].includes('*')};
  if(dy){x.dy=dy;dy=null}if(hp){x.hp=hp;hp=null}st.push(x)});if(dy||hp)throw Error('a loudness mark with no note after it');dynV(st);return st}
 /* loudness: how hard each step is played. A hairpin (< or >) runs from its note to the next loudness mark */
 const DYV={pp:.3,p:.42,mp:.56,mf:.7,f:.84,ff:1},DYO=Object.keys(DYV),DYW={pp:'very soft',p:'soft',mp:'medium soft',mf:'medium loud',f:'loud',ff:'very loud'};
@@ -1623,12 +1676,35 @@ function dynV(st){let lv=DYV.mf,k=0;const tb=[];let t=0;st.forEach(x=>{tb.push(t
 /* bars: beats a bar (4 if not given), a pick-up (up), and the time signature shown when it is not beats/4 */
 const META={row:{beats:3,ts:'6/8'},saints:{up:3},bday:{beats:3,up:1},minuet:{beats:3},lullaby:{beats:3,up:1},morning:{beats:3,ts:'6/8'},surprise:{beats:2},turkish:{beats:2,up:1}};
 TUNE_SRC.forEach(o=>Object.assign(o,META[o.id]||{}));
-const TUNES=TUNE_SRC.map(o=>{const st=tune(o.n);if(o.lv>1)arrLH(st,o);const all=st.flatMap(kz);return{...o,st,min:Math.min(...all),max:Math.max(...all)}});
+/* a song for both hands as steps: a step at every moment a key goes down in either hand, every rest and every bar line.
+   ms and md are the right hand's keys and how long they sound, lh and ld the left hand's; rr and lr are rests (in beats)
+   that start there, split at the bar lines. opt.lo and opt.hi move notes outside a keyboard by octaves onto it; opt.hand
+   'r' or 'l' keeps only that hand (the other one rests). */
+function h2st(o,opt={}){const B=o.beats||4,up=o.up||0,bar=t=>t<up-1e-6?up:up+Math.ceil((t-up)/B-1e-9)*B,nb=t=>{let b=bar(t);if(b<=t+1e-6)b+=B;return b};
+ const V=[o.r,o.l].map((src,h)=>{const ev=[],tt=[];let t=0;const raw=tune(src);raw.forEach(x=>{tt.push(t);t+=x.d});tt.push(t);t=0;
+  raw.forEach(x=>{let ms=opt.hand&&opt.hand!=(h?'l':'r')?[]:x.ms;if(opt.lo!=null)ms=[...new Set(ms.map(m=>{while(m<opt.lo)m+=12;while(m>opt.hi)m-=12;return m}))].sort((a,b)=>a-b);
+   const mk={dy:x.dy,hp:x.hp,het:x.hp?tt[x.he]:undefined,v:x.v};
+   if(ms.length)ev.push({...x,...mk,ms,t});else{let d=x.d,u=t,first=true;while(d>1e-6){const q=Math.min(d,nb(u)-u),p=ev.at(-1);
+     if(p&&!p.ms.length&&bar(p.t+1e-6)==bar(u+1e-6)&&p.t+p.d>u-1e-6&&!(first&&(x.dy||x.hp)))p.d+=q;else ev.push({ms:[],d:q,t:u,v:x.v,...(first?mk:{})});u+=q;d-=q;first=false}}
+   t+=x.d});return ev});
+ const T=[...new Set(V.flatMap(v=>v.map(e=>+e.t.toFixed(6))))].sort((a,b)=>a-b),end=Math.max(...V.map(v=>v.length?v.at(-1).t+v.at(-1).d:0)),at=t=>T.indexOf(+t.toFixed(6));
+ const st=T.map((t,k)=>({ms:[],lh:[],d:(T[k+1]??end)-t,loud:false}));
+ V[0].forEach(e=>{const x=st[at(e.t)];if(e.ms.length){x.ms=e.ms;x.md=e.d;x.loud=!!e.loud;if(e.tr)x.tr=true}else x.rr=e.d;if(e.dy)x.dy=e.dy;if(e.hp){x.hp=e.hp;const k=e.het==null?-1:at(e.het);x.he=k<0?st.length:k}x.v=e.v});
+ V[1].forEach(e=>{const x=st[at(e.t)];if(e.ms.length){x.lh=e.ms.filter(m=>!x.ms.includes(m));if(x.lh.length)x.ld=e.d}else x.lr=e.d;if(x.v==null)x.v=e.v});
+ let lv=.7;st.forEach(x=>{if(x.v==null)x.v=lv;lv=x.v});return st}
+/* a song for both hands made to fit the keyboard on the screen (32, 44, 49 or 88 keys: the notes it lacks move by octaves),
+   and for one hand when the player picks one (SPHD: b both, r right, l left; a hand has its own id, so its own stars) */
+let SPHD='b';const TFIT=new Map();
+function tFor(o){if(!o?.hands)return o;const lo=KLO[FP.kn]??21,hi=lo+(FP.kn||88)-1,h=SPHD,fits=o.min>=lo&&o.max<=hi;if(h=='b'&&fits)return o;
+ const key=o.id+h+(fits?0:FP.kn);if(TFIT.has(key))return TFIT.get(key);
+ const st=h2st(o,{...(fits?{}:{lo,hi}),...(h=='b'?{}:{hand:h})}),all=st.flatMap(kz),x={...o,pg:null,id:h=='b'?o.id:o.id+'-'+h,t:o.t+(h=='r'?' (right hand)':h=='l'?' (left hand)':''),st,min:Math.min(...all),max:Math.max(...all),fitk:fits?0:FP.kn,hand:h,base:o.id};
+ TFIT.set(key,x);return x}
+const TUNES=TUNE_SRC.map(o=>{const st=o.hands?h2st(o):tune(o.n);if(o.lv>1&&!o.hands)arrLH(st,o);const all=st.flatMap(kz);return{...o,st,min:Math.min(...all),max:Math.max(...all)}});
 /* a tune as timed events, the same shape as a recording: [ms, 'd', key, loudness] [ms, 'u', key] [ms, 'p', 0, pedal 1/0] */
-function tuneEv(o){const b=60000/o.bpm,ev=[],pcs=new Set(o.st.flatMap(x=>x.ms.map(pc)));let t=0;o.st.forEach(x=>{const d=x.d*b;x.ms.forEach(m=>{const v0=x.v??o.v??.7,v=x.loud?Math.min(1,v0+.25):v0;
+function tuneEv(o){const b=60000/o.bpm,ev=[],pcs=new Set(o.st.flatMap(x=>x.ms.map(pc)));let t=0;o.st.forEach(x=>{const d=x.d*b,dn=(x.md??x.d)*b;x.ms.forEach(m=>{const v0=x.v??o.v??.7,v=x.loud?Math.min(1,v0+.25):v0;
   /* a trill: the note and the one above it in turn, quickly, ending on the note */
-  if(x.tr){const u=pcs.has(pc(m+1))&&!pcs.has(pc(m+2))?m+1:m+2,q=Math.max(70,Math.min(110,b/4));let tt=0,k=0;while(tt+q<d*.85){const n=k%2?u:m;ev.push([Math.round(t+tt),'d',n,v*.85]);ev.push([Math.round(t+tt+q*.9),'u',n]);tt+=q;k++}ev.push([Math.round(t+tt),'d',m,v]);ev.push([Math.round(t+d*.88),'u',m]);return}
-  ev.push([Math.round(t),'d',m,v]);ev.push([Math.round(t+d*.88),'u',m])});(x.lh||[]).forEach(m=>{ev.push([Math.round(t),'d',m,(x.v??o.v??.7)*.75]);ev.push([Math.round(t+x.ld*b*.95),'u',m])});t+=d});
+  if(x.tr){const u=pcs.has(pc(m+1))&&!pcs.has(pc(m+2))?m+1:m+2,q=Math.max(70,Math.min(110,b/4));let tt=0,k=0;while(tt+q<dn*.85){const n=k%2?u:m;ev.push([Math.round(t+tt),'d',n,v*.85]);ev.push([Math.round(t+tt+q*.9),'u',n]);tt+=q;k++}ev.push([Math.round(t+tt),'d',m,v]);ev.push([Math.round(t+dn*.88),'u',m]);return}
+  ev.push([Math.round(t),'d',m,v]);ev.push([Math.round(t+dn*.88),'u',m])});(x.lh||[]).forEach(m=>{ev.push([Math.round(t),'d',m,(x.v??o.v??.7)*.75]);ev.push([Math.round(t+x.ld*b*.95),'u',m])});t+=d});
  return ev.sort((a,b)=>a[0]-b[0]||(a[1]=='u'?-1:1))}
 const mmss=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
@@ -1708,13 +1784,19 @@ function fingers(its){const run=(list,get,set)=>{let i=0;while(i<list.length){le
 /* page width in staff units: narrower on a phone held upright, so the music is drawn bigger (fewer bars a line) */
 const PGW=()=>document.body.classList.contains('port')?420:FPW;
 function pgPrep(o){if(o.pg&&o.pg.pw===PGW())return o.pg;const B=o.beats||4,up=o.up||0,its=[];let t=0;
- o.st.forEach((x,k)=>{its.push({k,b:t,d:x.d,ms:[...x.ms].sort((a,b)=>a-b),lh:x.lh||[],acc:x.loud,tr:x.tr,dy:x.dy,hp:x.hp,he:x.he});t+=x.d});fingers(its);
- const notes=its.filter(i=>i.ms.length),minD=Math.min(...notes.map(i=>i.d)),W=PGW()-PGX-16;let bpl=B>=4?2:B>=3?3:4,la=B;
+ o.st.forEach((x,k)=>{its.push({k,b:t,d:x.d,md:x.md,ld:x.ld,rr:x.rr,lr:x.lr,ms:[...x.ms].sort((a,b)=>a-b),lh:x.lh||[],acc:x.loud,tr:x.tr,dy:x.dy,hp:x.hp,he:x.he});t+=x.d});fingers(its);
+ const notes=its.filter(i=>i.ms.length||i.lh.length),minD=Math.min(...notes.map(i=>i.d)),W=PGW()-PGX-16;let bpl=B>=4?2:B>=3?3:4,la=B;
  const fit=()=>W/(bpl*B+la)*minD;while(bpl>1&&fit()<24)bpl--;if(fit()<24)la=Math.max(1,B/2);
  const lines=[];let s=0;while(s<t-1e-6){const e=s==0?up+bpl*B:s+bpl*B;lines.push([s,Math.min(e,t)]);s=e}
- let y0=60,y1=196;its.forEach(i=>[...i.ms,...i.lh].forEach(m=>{const y=ny(m);y0=Math.min(y0,y);y1=Math.max(y1,y)}));const marks=its.some(i=>i.acc||i.tr),dyn=its.some(i=>i.dy||i.hp);
+ let y0=60,y1=196;its.forEach(i=>o.hands?pgGrp({hands:1},i).forEach(g=>g.ns.forEach(m=>{const y=(g.tr?108:196)-(dia(m)-(g.tr?30:18))*6;y0=Math.min(y0,y);y1=Math.max(y1,y)})):[...i.ms,...i.lh].forEach(m=>{const y=ny(m);y0=Math.min(y0,y);y1=Math.max(y1,y)}));const marks=its.some(i=>i.acc||i.tr),dyn=its.some(i=>i.dy||i.hp);
  const starts=new Set(its.map(i=>+i.b.toFixed(3)));starts.add(+t.toFixed(3));
- return o.pg={pw:PGW(),B,up,its,len:t,bpl,la,lines,ts:o.ts||`${B}/4`,y0,y1,marks,dyn,starts,key:o.key}}
+ return o.pg={pw:PGW(),hands:!!o.hands,B,up,its,len:t,bpl,la,lines,ts:o.ts||`${B}/4`,y0,y1,marks,dyn,starts,key:o.key}}
+/* the notes of one step as they are drawn: for a song for both hands, the right hand on the treble staff and the left
+   on the bass (a hand that goes far over to the other side is drawn on that staff), each with its own length; for the
+   others, Middle C and up on the treble staff */
+const pgGrp=(P_,i)=>{if(!P_.hands){const a=[...i.ms,...i.lh];return[{ns:a.filter(m=>m>=60),tr:true,d:i.d},{ns:a.filter(m=>m<60),tr:false,d:i.d}]}
+ const rd=i.md??i.d,ld=i.ld??i.d;return[{ns:i.ms.filter(m=>m>=53),tr:true,d:rd},{ns:i.lh.filter(m=>m>=67),tr:true,d:ld},{ns:i.ms.filter(m=>m<53),tr:false,d:rd},{ns:i.lh.filter(m=>m<67),tr:false,d:ld}]};
+const rstG=(d,B)=>d>=B-1e-6||d>=4?'𝄻':d>=2?'𝄼':d>=1?'𝄽':d>=.5?'𝄾':'𝄿',rstY=(d,B)=>d>=B-1e-6||d>=4?80:d>=2?86:92;
 /* spelling in a key: G major's F♯ and F major's B♭ are in the key signature (B♭ sits on the B line); other black keys are sharps */
 const spD=(m,k)=>k=='F'&&pc(m)==10?dia(m)+1:dia(m),spA=(m,k)=>!isB(m)||(k=='G'&&pc(m)==6)||(k=='F'&&pc(m)==10)?'':'♯',spN=(m,k)=>k=='F'&&pc(m)==10?'B♭':letter(m)+(isB(m)?'♯':'');
 function pgOn(o,opt){if(!SR.L&&FP.kn!=88&&(o.min<FP.lo||o.max>kHi())){FP.lo=Math.max(21,Math.min(109-FP.kn,o.min-pc(o.min)));fpKeys()}
@@ -1746,21 +1828,22 @@ function pgSys(P_,a,b,W,la,sp,now){const its=P_.its,ppb=(W-PGX-16)/(b-a+sp),X=bt
   const open=o?x1:x0,shut=o?x0:x1;s+=`<path class="hpn" d="M${open} ${DY-9} L${shut} ${DY} L${open} ${DY+9}"/>`});
  its.forEach(i=>{if(i.b<a-1e-6||i.b>=b+la-1e-6)return;const x=X(i.b),past=now!=null?i.b+i.d<=now+1e-6:PG.cur>=0&&i.k<PG.cur,cur=now!=null?now>=i.b&&now<i.b+i.d:i.k==PG.cur,ahead=i.b>=b-1e-6;
   const rp=PG.rep?.[i.k];let t=`<g class="it${past?' ps':cur?' cu':ahead?' la':''}" data-b="${i.b}">`;
+  if(P_.hands){if(i.rr)t+=`<text class="rst" x="${x}" y="${rstY(i.rr,P_.B)}">${rstG(i.rr,P_.B)}</text>`;if(i.lr)t+=`<text class="rst" x="${x}" y="${rstY(i.lr,P_.B)+88}">${rstG(i.lr,P_.B)}</text>`;if(!i.ms.length&&!i.lh.length){s+=t+'</g>';return}}
   if(!i.ms.length&&!i.lh.length){t+=`<text class="rst" x="${x}" y="${i.d>=4?80:i.d>=2?86:92}">${i.d>=4?'𝄻':i.d>=2?'𝄼':i.d>=1?'𝄽':i.d>=.5?'𝄾':'𝄿'}</text></g>`;s+=t;return}
   let top=999,bot=-999;
-  for(const grp of[[...i.ms,...i.lh].filter(m=>m>=60),[...i.ms,...i.lh].filter(m=>m<60)]){if(!grp.length)continue;const tr=grp[0]>=60,ys=grp.map(m=>(tr?108:196)-(spD(m,P_.key)-(tr?30:18))*6),mid=tr?84:172,upS=ys.reduce((p,q)=>p+q,0)/ys.length>mid;let pm=null;
+  for(const G_ of pgGrp(P_,i)){const grp=G_.ns,D=G_.d;if(!grp.length)continue;const tr=G_.tr,ys=grp.map(m=>(tr?108:196)-(spD(m,P_.key)-(tr?30:18))*6),mid=tr?84:172,upS=ys.reduce((p,q)=>p+q,0)/ys.length>mid;let pm=null;
    grp.forEach((m,q)=>{const y=ys[q],by=tr?108:196,off=spD(m,P_.key)-(tr?30:18),side=pm!=null&&spD(m,P_.key)-spD(pm,P_.key)==1,xx=x+(side?(upS?20:-20):0);pm=side?null:m;
     for(let e=-2;e>=off;e-=2)t+=`<line class="lg" x1="${xx-16}" x2="${xx+16}" y1="${by-e*6}" y2="${by-e*6}"/>`;
     for(let e=10;e<=off;e+=2)t+=`<line class="lg" x1="${xx-16}" x2="${xx+16}" y1="${by-e*6}" y2="${by-e*6}"/>`;
     if(spA(m,P_.key))t+=`<text class="clef acc" x="${xx-28}" y="${y+7}">${spA(m,P_.key)}</text>`;
     if(LAND.has(m))t+=`<ellipse class="lmr" cx="${xx}" cy="${y}" rx="15.5" ry="11.5" transform="rotate(-12 ${xx} ${y})"/>`;
     if(rp?.w)t+=`<ellipse class="${rp.w=='wrong'?'rwr':rp.w=='right'?'rgr':'rmr'}" cx="${xx}" cy="${y}" rx="17" ry="13" transform="rotate(-12 ${xx} ${y})"/>`;
-    const ho=i.d>=2;t+=`<ellipse class="nh${ho?' ho':''}${rp?.w=='right'?' gr':''}" style="--h:${hueOf(m)}" cx="${xx}" cy="${y}" rx="11" ry="7.6" transform="rotate(-12 ${xx} ${y})"/>`;
-    if([.75,1.5,3].includes(i.d))t+=`<circle class="dt" cx="${xx+17}" cy="${y-3}" r="2.6"/>`;
+    const ho=D>=2;t+=`<ellipse class="nh${ho?' ho':''}${rp?.w=='right'?' gr':''}" style="--h:${hueOf(m)}" cx="${xx}" cy="${y}" rx="11" ry="7.6" transform="rotate(-12 ${xx} ${y})"/>`;
+    if([.375,.75,1.5,3].includes(+D.toFixed(4)))t+=`<circle class="dt" cx="${xx+17}" cy="${y-3}" r="2.6"/>`;
     if(pgName(m))t+=`<text class="nl${isB(m)?' sh':''}${ho?' ho':''}" x="${xx}" y="${y+4.2}">${spN(m,P_.key)}</text>`;
     const f=FP.fing&&(i.ms.includes(m)?i.f?.[m]:i.fl?.[m]);if(f){const fy=i.ms.includes(m)&&m>=60?Math.min(...ys)-(upS?44:18):Math.max(...ys)+(upS?24:44);t+=`<text class="fg" x="${xx}" y="${fy}">${f}</text>`}});
-   if(i.d<4){const sx=upS?x+10:x-10,y1=upS?Math.min(...ys)-34:Math.max(...ys)+34,y2=upS?Math.max(...ys):Math.min(...ys);t+=`<line class="stm" x1="${sx}" x2="${sx}" y1="${y2}" y2="${y1}"/>`;
-    const nf=i.d<=.25?2:i.d<1?1:0;for(let q=0;q<nf;q++){const fy=y1+(upS?q*8:-q*8);t+=`<path class="fl" d="M${sx} ${fy} c 9 ${upS?6:-6} 11 ${upS?13:-13} 5 ${upS?21:-21}"/>`}}
+   if(D<4){const sx=upS?x+10:x-10,y1=upS?Math.min(...ys)-34:Math.max(...ys)+34,y2=upS?Math.max(...ys):Math.min(...ys);t+=`<line class="stm" x1="${sx}" x2="${sx}" y1="${y2}" y2="${y1}"/>`;
+    const nf=D<.15?3:D<.45?2:D<1?1:0;for(let q=0;q<nf;q++){const fy=y1+(upS?q*8:-q*8);t+=`<path class="fl" d="M${sx} ${fy} c 9 ${upS?6:-6} 11 ${upS?13:-13} 5 ${upS?21:-21}"/>`}}
    top=Math.min(top,...ys,upS?Math.min(...ys)-34:top);bot=Math.max(bot,...ys)}
   /* the key that was played instead, as a faded red note where it sits on the staff */
   if(rp?.w=='wrong')rp.got.forEach(g=>{const tg=g>=60,by=tg?108:196,off=spD(g,P_.key)-(tg?30:18),gy=by-off*6,gx=x+32;
@@ -1823,7 +1906,7 @@ function lsStart(o){pbStop();fwStop();recStop();lsStop();
  coach(`Let's learn ${o.t}! It has ${LRN.ph.length} short parts. For each part: listen, tap its rhythm, then play it. Listen to part 1.`);lsListen(1500)}
 function lsListen(wait,back){lsClear();const o=LRN.o;LRN.st='listen';LRN.show=false;lsMark();
  LRN.tm=setTimeout(()=>{if(LRN.o!==o)return;const ks=back=='final'||back=='rhythm'?lsAll():lsCur(),rg=lsRange(ks),bpm=spd(o),P_=pgPrep(o);
-  pbPlay(tuneEv({...o,bpm,st:rg.map(k=>o.st[k]).map(x=>x.lh?{...x,ld:Math.min(x.ld,x.d)}:x)}),o.t,()=>{if(LRN.o!==o)return;if(PG.o)PG.tl=null;
+  pbPlay(tuneEv({...o,bpm,st:rg.map(k=>o.st[k]).map(x=>x.lh&&!o.hands?{...x,ld:Math.min(x.ld,x.d)}:x)}),o.t,()=>{if(LRN.o!==o)return;if(PG.o)PG.tl=null;
    LRN.tm=setTimeout(()=>{if(LRN.o!==o)return;if(back)return back=='rhythm'?lsRhythm():lsTurn(back,true);lsTap()},500)},400);
   pgTime(ks,bpm,ac().currentTime+.4,P_.its[rg[0]].b)},wait)}
 function lsHear(){if(!LRN.o||LRN.drill||!['guided','solo','final'].includes(LRN.st))return;lsListen(200,LRN.st)}
@@ -2403,7 +2486,7 @@ function modeEnd(c){const box=$('.stf.fpst');if(!box||!G?.free)return;const d=do
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a=='go')return modeGo();if(b.dataset.a=='done')return modeStop();modeCardOff();alt[+b.dataset.i].go()};
  modeCard({...c,el:d});box.append(d);document.body.classList.toggle('mdfull',!c.strip);modeTitle();$('#fsong').textContent='■ Stop song';if(SR.L)srMark()}
 /* after a song: the next one on its shelf (in the same version), or this one again; retry puts "again" first */
-function songNext(o){const A=TUNES.filter(x=>x.k==o.k&&(x.lv||1)==1),n=A[A.findIndex(x=>songKey(x)==songKey(o))+1];return n?n.g&&TUNES.find(x=>x.g==n.g&&x.lv==(o.lv||1))||n:null}
+function songNext(o){const k=[o.k,o.k2].includes(SPK)?SPK:o.k,A=TUNES.filter(x=>(x.k==k||x.k2==k)&&(x.lv||1)==1),n=A[A.findIndex(x=>songKey(x)==songKey(o))+1];return tFor(n?n.g&&TUNES.find(x=>x.g==n.g&&x.lv==(o.lv||1))||n:null)}
 function songEnd(o,start,title,text,opt={}){const nx=songNext(o),go=x=>{SPO=songKey(x);if(x.g)SPL[x.g]=x.lv;spdNew('song:'+x.id);start(x)},A={lab:'Play again',go:opt.again||(()=>go(o))},N_=nx&&{lab:'Next song: '+nx.t,go:()=>go(nx)};
  modeEnd({mode:o.t,strip:opt.strip,title,text:[text,nx?'':`That was the last song in ${SPG.find(g=>g[0]==o.k)?.[1]||'this group'}.`].filter(Boolean).join(' '),...(N_&&!opt.retry?N_:A),alt:N_?[opt.retry?N_:A]:[],menu:'Pick another song'})}
 
@@ -2423,16 +2506,16 @@ const SPG=[['beg','First songs'],['holiday','Holiday'],['fun','Fun'],['pop','Pop
 const drRow=()=>{const dr=drGet();return `<h3>Today's drill</h3><div class="sgl">${spRow("Today's drill",`A new short tune each time, from the notes you know: ${DRT[dr.tier].n}. Scored on keeping going, not on every note.${dr.n?` Today: ${dr.n} played, best ${dr.best}%.`:''}`,`<button class="pl" data-a="drill">▶ Start drill</button>`)}</div>`};
 const songKey=o=>o.g||o.id;
 function renderSongs(){MD.open='songs';$('#spt').textContent='Songs';const mine=recList(),row=spRow,lr=lrGet(),l2=nlGet(),rc=rtGet();
- const btns=o=>`<button class="pl" data-a="listen" data-id="${o.id}">▶ Listen</button><button class="lrn" data-a="learn" data-id="${o.id}">Learn</button><button data-a="recital" data-id="${o.id}">Recital</button><button data-a="sheet" data-id="${o.id}">Sheet music</button>${OLDM()?`<button data-a="along" data-id="${o.id}">Play along</button><button data-a="learnc" data-id="${o.id}">Cascading learn</button>`:''}`,
-  kfit=o=>{const lo=o.min-pc(o.min);return o.min>=48&&o.max<=79?'home':o.max<=lo+31?'shift':o.min>=36&&o.max<=79?'k44':o.min>=36&&o.max<=84?'k49':'full'},kN=f=>f=='full'?88:f=='k49'?49:f=='k44'?44:32,kok=(o,n)=>o.min>=KLO[n]&&o.max<=KLO[n]+n-1||n==32&&kfit(o)=='shift',kbl=o=>{const f=kfit(o);return `<span class="kfit ${f}${kN(f)>FP.kn?' big':''}" title="Notes ${nn(o.min)} to ${nn(o.max)}. Plays on: ${[32,49,88].filter(n=>kok(o,n)).join(', ')}-key keyboards">${[32,49,88].map(n=>`<b class="kz${kok(o,n)?'':' no'}">${kok(o,n)?'✓':'✗'} ${n}</b>`).join('')} keys · ${nn(o.min)}–${nn(o.max)}${f=='shift'?` (32: OCTAVE ${o.min<48?'down':'up'})`:''}${f=='full'?' · needs a full piano':''}</span>`},
-  star=o=>(NEWS.has(o.g||o.id)?' <span class="nwt">New</span>':'')+(l2[o.id]?.n>=90?` <span class="lst" title="Learn: ${l2[o.id].t>=90?'notes and tempo':'notes'} mastered">${l2[o.id].t>=90?'★★':'★'}</span>`:'')+(OLDM()&&lr[o.id]?` <span class="lst">${'★'.repeat(lr[o.id].s||0)}${lr[o.id].r>=70?' ♪':''}</span>`:''),
-  lvb=(x,o)=>`<button class="lv${x===o?' on':''}" data-a="lv" data-g="${x.g}" data-lv="${x.lv}" title="${LVN[x.lv]}: ${kfit(x)=='full'?'needs a full 88-key piano':`fits the ${kN(kfit(x))}-key keyboard`}, ${nn(x.min)} to ${nn(x.max)}">${LVN[x.lv]}${kN(kfit(x))>32?' · '+kN(kfit(x)):''}</button>`;
+ const btns=o=>`<button class="pl" data-a="listen" data-id="${o.base||o.id}">▶ Listen</button><button class="lrn" data-a="learn" data-id="${o.base||o.id}">Learn</button><button data-a="recital" data-id="${o.base||o.id}">Recital</button><button data-a="sheet" data-id="${o.base||o.id}">Sheet music</button>${OLDM()?`<button data-a="along" data-id="${o.base||o.id}">Play along</button><button data-a="learnc" data-id="${o.base||o.id}">Cascading learn</button>`:''}`,
+  kfit=o=>{const lo=o.min-pc(o.min);return o.min>=48&&o.max<=79?'home':o.max<=lo+31?'shift':o.min>=36&&o.max<=79?'k44':o.min>=36&&o.max<=84?'k49':'full'},kN=f=>f=='full'?88:f=='k49'?49:f=='k44'?44:32,kok=(o,n)=>o.min>=KLO[n]&&o.max<=KLO[n]+n-1||n==32&&kfit(o)=='shift',kbl=o=>{if(o.hands)return `<span class="kfit home" title="Notes ${nn(o.min)} to ${nn(o.max)}">🎹 ${o.fitk?`Made for your ${o.fitk} keys: the notes it does not have move up or down an octave`:`As written, on your ${FP.kn} keys`} · ${nn(o.min)}–${nn(o.max)} · plays on 32, 49 and 88 keys</span>`;const f=kfit(o);return `<span class="kfit ${f}${kN(f)>FP.kn?' big':''}" title="Notes ${nn(o.min)} to ${nn(o.max)}. Plays on: ${[32,49,88].filter(n=>kok(o,n)).join(', ')}-key keyboards">${[32,49,88].map(n=>`<b class="kz${kok(o,n)?'':' no'}">${kok(o,n)?'✓':'✗'} ${n}</b>`).join('')} keys · ${nn(o.min)}–${nn(o.max)}${f=='shift'?` (32: OCTAVE ${o.min<48?'down':'up'})`:''}${f=='full'?' · needs a full piano':''}</span>`},
+  star=o=>(o.hands?' <span class="nwt bh">Both hands</span>':NEWS.has(o.g||o.id)?' <span class="nwt">New</span>':'')+(l2[o.id]?.n>=90?` <span class="lst" title="Learn: ${l2[o.id].t>=90?'notes and tempo':'notes'} mastered">${l2[o.id].t>=90?'★★':'★'}</span>`:'')+(OLDM()&&lr[o.id]?` <span class="lst">${'★'.repeat(lr[o.id].s||0)}${lr[o.id].r>=70?' ♪':''}</span>`:''),
+  lvb=(x,o)=>x.hands?`<button class="lv${x.lv===o.lv?' on':''}" data-a="lv" data-g="${x.g}" data-lv="${x.lv}" title="${LVH[x.lv]}: ${x.d}">${LVH[x.lv]}</button>`:`<button class="lv${x===o?' on':''}" data-a="lv" data-g="${x.g}" data-lv="${x.lv}" title="${LVN[x.lv]}: ${kfit(x)=='full'?'needs a full 88-key piano':`fits the ${kN(kfit(x))}-key keyboard`}, ${nn(x.min)} to ${nn(x.max)}">${LVN[x.lv]}${kN(kfit(x))>32?' · '+kN(kfit(x)):''}</button>`;
  let h=`<div class="sgk" role="tablist">${SPG.map(([k,t])=>`<button class="sgt${k==SPK?' on':''}" data-a="grp" data-k="${k}" role="tab" aria-selected="${k==SPK}">${t}</button>`).join('')}<button class="sgt hlp${SPH?' on':''}" data-a="help" aria-pressed="${SPH}" title="How Learn, Recital and Sheet music work">?</button></div>`;
  if(SPH)h+=`<div class="sghelp"><p><b>Learn</b> works from the music, two lines at a time, with only the song's keys lit. First the notes: take your time; a wrong key shows in red and the music waits for the right one; tap any note, or use the arrow keys, to move around the song (★ at 90% right the first time). Then the tempo, with the metronome; it still waits for a wrong note, but only notes in time count (★★ at 90% right and on time).</p><p><b>Recital</b> is a performance: play from the music, line by line, with no help and no word until the end of each line; then see the wrong or missed notes and the timing. <b>Sheet music</b> just puts the music up: no help and no marks; the page turns when you get to the end of it (or use Back and Next page). Speed: <b>${SPD?`${tName(SPD)} ♩=${SPD}`:'as written'}</b> (change it with the Speed button).</p><p>🎹 Each song says which keyboard it fits: <b>32 keys</b> means the small USB keyboard (Keystation Mini 32, C3 to G5) plays all of it at its usual octave; <b>88 keys</b> means it needs a full piano.</p></div>`;
  if(SPK=='mine')h+=mine.length?`<div class="sgl">${mine.map(s=>row(s.n,`${mmss(s.ev.at(-1)?.[0]||0)} · ${new Date(s.at).toLocaleDateString()}`,`<button class="pl" data-a="mine" data-id="${s.id}">▶ Play</button><button data-a="del" data-id="${s.id}">Delete</button>`)).join('')}</div>`
   :'<p class="note">Press <b>● Record</b>, play your song, then <b>Stop recording</b>. Your songs are kept on this device.</p>';
- else h+=`<div class="sgl2">${TUNES.filter(o=>o.k==SPK&&(o.lv||1)==1).map(o0=>{const key=songKey(o0),vs=o0.g?TUNES.filter(x=>x.g==o0.g):[o0],o=vs.find(x=>x.lv==(SPL[o0.g]||1))||o0,op=SPO==key,f=kfit(o),big=kN(f)>FP.kn;
-  return `<div class="sg2${op?' open':''}" data-key="${key}"><button class="sgn" data-a="open" data-id="${key}" aria-expanded="${op}"><b>${o.t}${star(o)}</b><small>${o.by}${big?` · <span class="kbig">needs ${f=='full'?'a full piano':kN(f)+' keys'}</span>`:''}</small></button>${op?`<div class="sga"><div class="sg">${o0.g?`<span class="lvs">${vs.map(x=>lvb(x,o)).join('')}</span>`:''}<div>${btns(o)}</div></div><small class="sgm">${tName(o.bpm)}${o.g?` · ${LVN[o.lv]}: ${LVD[o.lv]}`:''}${rc[o.id]!=null?` · recital best ${rc[o.id]}%`:''}</small>${kbl(o)}</div>`:''}</div>`}).join('')}</div>`;
+ else h+=`<div class="sgl2">${TUNES.filter(o=>(o.k==SPK||o.k2==SPK)&&(o.lv||1)==1).map(o0=>{const key=songKey(o0),vs=o0.g?TUNES.filter(x=>x.g==o0.g):[o0],o=tFor(vs.find(x=>x.lv==(SPL[o0.g]||1))||o0),op=SPO==key,f=kfit(o),big=!o.hands&&kN(f)>FP.kn;
+  return `<div class="sg2${op?' open':''}" data-key="${key}"><button class="sgn" data-a="open" data-id="${key}" aria-expanded="${op}"><b>${o.t}${star(o)}</b><small>${o.by}${big?` · <span class="kbig">needs ${f=='full'?'a full piano':kN(f)+' keys'}</span>`:''}</small></button>${op?`<div class="sga"><div class="sg">${o0.g?`<span class="lvs">${vs.map(x=>lvb(x,o)).join('')}</span>${o.hands?`<span class="lvs hds">${[['b','Both hands'],['r','Right hand'],['l','Left hand']].map(([h,n])=>`<button class="lv${SPHD==h?' on':''}" data-a="hand" data-h="${h}" aria-pressed="${SPHD==h}">${n}</button>`).join('')}</span>`:''}`:''}<div>${btns(o)}</div></div><small class="sgm">${tName(o.bpm)}${o.g?` · ${o.hands?LVH[o.lv]+': '+o.d:LVN[o.lv]+': '+LVD[o.lv]}`:''}${rc[o.id]!=null?` · recital best ${rc[o.id]}%`:''}</small>${kbl(o)}</div>`:''}</div>`}).join('')}</div>`;
  $('#spb').innerHTML=`<div class="tps">${h}</div>`}
 $('#spx').onclick=()=>$('#sp').close();
 /* the Lessons button (Free play): both courses, Cascade, Weak notes and the placement check, moved here from the Songs shelf (14.2) */
@@ -2441,11 +2524,12 @@ $('#spb').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;co
  if(a=='del'){b.textContent='Delete it?';b.dataset.a='del2';return}
  if(a=='del2'){recSave(recList().filter(s=>s.id!=id));return renderSongs()}
  if(a=='lv'){SPL[b.dataset.g]=+b.dataset.lv;return renderSongs()}
+ if(a=='hand'){SPHD=b.dataset.h;return renderSongs()}
  if(a=='grp'){SPK=b.dataset.k;SPO=null;renderSongs();$('#sp').scrollTop=0;return}
  if(a=='open'){SPO=SPO==id?null:id;return renderSongs()}
  if(a=='help'){SPH=!SPH;return renderSongs()}
  MD.from=MD.open;$('#sp').close();modeStopAll();if(a=='cascade')return csStart();if(a=='sr')return srGo();if(a=='rh')return rhGo();if(a=='srplace')return srPlace();if(a=='srweak')return srWarm(true);if(a=='srl')return srLesson(id);if(a=='drill')return OLDM()?drStart():0;if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)recPlay(s);return}
- const o=TUNES.find(o=>o.id==id);if(!o)return;spdNew('song:'+o.id);if(a=='listen')songListen(o);else if(a=='learn')nlStart(o);else if(a=='learnc'&&OLDM())lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else if(a=='along'&&OLDM())fwStart(o)};
+ const o=tFor(TUNES.find(o=>o.id==id));if(!o)return;spdNew('song:'+o.id);if(a=='listen')songListen(o);else if(a=='learn')nlStart(o);else if(a=='learnc'&&OLDM())lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else if(a=='along'&&OLDM())fwStart(o)};
 /* the Speed button: as written, or a tempo by name; the Fingering button shows the finger numbers on the page */
 /* the speed slider: slow on the left, quick on the right, named the way musicians name speeds (it clicks onto each name);
    "As written" puts it back to the song's own speed */
