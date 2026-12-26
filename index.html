@@ -15,8 +15,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='21.0';</script>
-<script>window.PP_BUILD='2026-12-26 18:00';</script>
+window.PP_VERSION='21.1';</script>
+<script>window.PP_BUILD='2026-12-26 18:10';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1503,12 +1503,13 @@ function fpRange(){const t=$('#fprange');if(t)t.textContent=`Keys ${nn(FP.lo)} t
    a song; bigger pictures move only when a note falls outside them; 88 never moves. Sight reading never moves it. */
 /* 20.7, Middle C in the middle (Yan 12/26: "Middle C should really be in a consistent position in the middle of the keyboard
    unless the notes that need to be played are really high or really low and it's not possible based on the keyboard being
-   used currently"). Each size has a home with Middle C in the middle of its white keys: 32 keys A2 to E5, 44 keys E2 to B5,
-   49 keys C2 to C6, 88 the whole piano (a USB mini keyboard's own first key wins, so the screen matches it). A song or the
+   used currently"). Each size has a home: since 21.1 the keys of that real piano (Yan: "Match the selected piano"): 32 keys
+   C3 to G5 like a Keystation Mini 32, 44 keys C2 to G5, 49 keys C2 to C6, 88 the whole piano (a USB mini keyboard's own first
+   key wins, so the screen matches it). 20.7 had A2 to E5 and E2 to B5, Middle C in the exact middle. A song or the
    Cascade that needs keys outside the home moves the keyboard only as far as it must, and it goes home when it ends; a song
    wider than the keyboard keeps the home and has its outside notes moved by octaves. Before 20.7 the 32 keys were C3 to G5
    and a song that did not fit moved the keyboard to the C under its lowest note. */
-const KSZ=[32,44,49,88],KLO={32:45,44:40,49:36,88:21},kHi=()=>FP.lo+FP.kn-1;
+const KSZ=[32,44,49,88],KLO={32:48,44:36,49:36,88:21},kHi=()=>FP.lo+FP.kn-1;
 /* the lowest key of the keyboard nearest home (h) that shows every key from lo0 to hi0 (home itself when they do not fit) */
 function kWin(lo0,hi0,h=kLo()){const N=FP.kn-1;if(hi0-lo0>N)return h;return Math.max(21,Math.min(108-N,Math.min(lo0,Math.max(hi0-N,h))))}
 function kHome(){if(PG.o||SR.L||CS.on||!G?.free||FP.kn==88)return;const lo=kLo();if(FP.lo!=lo){FP.lo=lo;fpKeys()}}

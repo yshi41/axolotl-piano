@@ -657,7 +657,7 @@ if (MIC) {      /* the sound check listens */
   /* how many keys the piano on the screen shows (in Free play) */
   const ks_look = () => page.evaluate(() => ({ n: document.querySelectorAll('#kb [data-m]').length, lo: Math.min(...[...document.querySelectorAll('#kb [data-m]')].map(e => +e.dataset.m)), b: document.querySelector('#fkeys').textContent, ls: localStorage.getItem('apond.keys') }));
   const ks = []; for (let q = 0; q < 4; q++) { await more(); await page.click('#fkeys'); await sleep(450); ks.push(await ks_look()); }
-  check('the keys button picks 44, 49, 88, then 32 keys, kept on this device', ks.map((k, q) => k.n + '@' + (q < 3 ? k.lo : '') + ':' + k.b + ':' + k.ls).join() === '44@40:44 keys:44,49@36:49 keys:49,88@21:88 keys:88,32@:32 keys:32', JSON.stringify(ks));
+  check('the keys button picks 44, 49, 88, then 32 keys, kept on this device', ks.map((k, q) => k.n + '@' + (q < 3 ? k.lo : '') + ':' + k.b + ':' + k.ls).join() === '44@36:44 keys:44,49@36:49 keys:49,88@21:88 keys:88,32@:32 keys:32', JSON.stringify(ks));
   /* the metronome */
   await page.click('#fmet'); const mt0 = await page.evaluate(() => ({ on: __t.MT.on, k: __t.MT.k, p: document.querySelector('#fmet').getAttribute('aria-pressed') })); await sleep(1600);
   const mt1 = await page.evaluate(() => __t.MT.k); await page.click('#fmet'); const mt2 = await page.evaluate(() => ({ on: __t.MT.on, k: __t.MT.k })); await sleep(700); const mt3 = await page.evaluate(() => __t.MT.k);
@@ -687,7 +687,7 @@ if (MIC) {      /* the sound check listens */
   check('a second pass masters the lesson: stars, the next lesson named, a day streak; the miss is kept for review; letters fade on the second run', sr6.st === 'done' && sr6s.e.pass === 2 && /Lesson mastered! ★★★/.test(sr6.raw) && /Next: 1.2/.test(sr6.raw) && sr6s.streak === 1 && sr6s.miss[sr_w] === 1 && sr6s.rec[sr_w]?.b === 1 && sr6s.rec[sr_w].n >= 10 && /Next lesson/.test(sr6.next[1]) && sr6a.lit.length === 2, JSON.stringify([sr6, sr6s]));
   /* steps and skips: short patterns read at the player's pace, the next one straight after (no playback pause, Yan 12/24) */
   await send([0x90, 36, 80]); await sleep(60); await send([0x80, 36, 0]); await sleep(60); const srOct = await page.evaluate(() => ({ lo: __t.FP.lo, n: document.querySelectorAll('#kb [data-m]').length }));
-  check('sight reading never moves the piano on the screen, even for a key outside it (Middle C in the middle: E2 to B4 on 32 keys, 20.7)', srOct.lo === 45 && srOct.n === 32, JSON.stringify(srOct));
+  check('sight reading never moves the piano on the screen, even for a key outside it (the selected piano: C3 to G5 on 32 keys, 21.1)', srOct.lo === 48 && srOct.n === 32, JSON.stringify(srOct));
   await page.evaluate(() => __t.srLesson('2.1', true)); await sleep(150);
   const sr7 = await sr_look(), p21 = [53, 59, 60, 62, 64, 65, 67], srD1 = sr7.cards.slice(0, Math.round(sr7.cards.length / 3));
   check('2.1 E and F: the run first drills the two new notes against the note next to them, then mixes in all seven notes learned so far', srD1.every(m => [62, 64, 65].includes(m)) && srD1.filter(m => m === 64 || m === 65).length >= srD1.length / 2 && sr7.cards.every(m => p21.includes(m)) && new Set(sr7.cards.slice(srD1.length)).size >= 5 && sr7.lit.length === 7 && /New notes: E \(treble\) and F \(treble\)/.test(sr7.raw), JSON.stringify([sr7.cards, sr7.raw]));
@@ -1018,9 +1018,9 @@ async function phone(browser, url) {
   check('phone: the panel fits and scrolls', await page.evaluate(() => { const r = document.querySelector('#ip').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1; }));
   await page.click('#ipx'); await page.click('#back'); await T.until(() => __t.SCREEN === 'map');
   await page.click('#goJam'); await T.until(() => __t.G && __t.G.free);
-  for (const m of [45, 48, 52, 55, 60, 64, 67, 72, 76]) { const b = await page.locator(`#kb [data-m="${m}"]`).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.85); await sleep(160); }
+  for (const m of [48, 52, 55, 60, 64, 67, 72, 76, 79]) { const b = await page.locator(`#kb [data-m="${m}"]`).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.85); await sleep(160); }
   await sleep(400); await T.shot('phone-free');
-  check('phone: free play shows 32 keys, the staff and its buttons on screen', await page.evaluate(() => document.querySelectorAll('#kb [data-m]').length === 32) && await fits('#fpsvg') && await fits('#fped') && await fits('#kb [data-m="45"]') && await fits('#kb [data-m="76"]'));      /* A2 to E5, Middle C in the middle (20.7) */
+  check('phone: free play shows 32 keys, the staff and its buttons on screen', await page.evaluate(() => document.querySelectorAll('#kb [data-m]').length === 32) && await fits('#fpsvg') && await fits('#fped') && await fits('#kb [data-m="48"]') && await fits('#kb [data-m="79"]'));      /* C3 to G5, the selected 32-key piano (21.1) */
   /* the phone turned upright (Yan 12/24): no "turn your phone" cover, the music drawn on a narrower page, everything on screen */
   await page.setViewportSize({ width: 412, height: 915 }); await sleep(500); await T.shot('phone-portrait-free');
   const pt = await page.evaluate(() => ({ port: document.body.classList.contains('port'), rot: document.body.classList.contains('rot'), vb: document.querySelector('#fpsvg')?.getAttribute('viewBox'), sw: document.documentElement.scrollWidth, w: innerWidth }));

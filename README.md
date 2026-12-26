@@ -61,7 +61,7 @@ Tested only with a stand-in keyboard in a test browser (test/midi.test.mjs, and 
 
 Yan, 12/26: "Middle C should really be in a consistent position in the middle of the keyboard unless the notes that need to be played are really high or really low and it's not possible based on the keyboard being used currently."
 
-- Each keyboard size has a **home** with Middle C in the middle of its white keys: **32 keys A2 to E5** (was C3 to G5), **44 keys E2 to B5** (was C2 to G5), 49 keys C2 to C6, 88 the whole piano. A USB mini keyboard's own first key still wins, so the screen matches the keys under the child's hands.
+- Each keyboard size has a **home**: since 21.1 the keys of that real piano (Yan: "Match the selected piano"): **32 keys C3 to G5** (a Keystation Mini 32), **44 keys C2 to G5**, 49 keys C2 to C6, 88 the whole piano. (20.7 put Middle C in the exact middle, 32 keys A2 to E5 and 44 keys E2 to B5; the screen then no longer matched the piano under the child's hands.) A USB mini keyboard's own first key still wins, so the screen matches the keys under the child's hands.
 - A song (Listen, Sheet music, Learn, Play along, Recital) or the Cascade that needs keys outside the home moves the keyboard **only as far as it must**, never in the middle of the song, and the keyboard goes home when the song ends. A song wider than the keyboard keeps the home and has its outside notes moved by octaves, as before. Sight reading always uses the home.
 - The levels keep their two-octave keyboards. Those whose notes fit around Middle C now show C3 to C5, Middle C in the middle: the four song levels (they showed C4 to C6, Middle C at the left end) and Tap the rhythm. The treble levels show F3 to F5 (was C4 to C6) and the bass levels F2 to F4 or G2 to G4 (was C2 to C4), as far as their notes need. Still moved (their notes do not fit around Middle C in two octaves, or the keyboard is only a picture there): G, F and D major and Building chords (C4 to C6), and the quiz levels that name their own keyboard.
 
@@ -368,6 +368,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 20.7 | 12/26 | Middle C in the middle of the keyboard (Yan: "Middle C should really be in a consistent position in the middle of the keyboard"): each keyboard size has a home with Middle C in the middle (32 keys A2 to E5, 44 keys E2 to B5); a song or the Cascade moves it only as far as its notes need and it goes home after; the song levels and the treble and bass levels move less |
 | 20.8 | 12/26 | Fingering by least effort over each song (Yan: "Go through all the fingering as well and make sure that it's correct"): five-finger positions, a finger change on a repeated key or a thumb crossing instead of the same finger twice in a row; checked against published fingerings where they exist (list in Done so far) |
 | 21.0 | 12/26 | Day look (Yan: "Create a light mode version"): Night pond or Day pond in How do you play? and the closet, kept per device; every screen turned light by rule from the night rules; sheet music paper and black keys unchanged |
+| 21.1 | 12/26 | The keyboard on the screen matches the selected piano (Yan: "Match the selected piano"): 32 keys C3 to G5 again (44 keys C2 to G5), staying there in every song and mode and moving only as far as a song's notes need when they do not fit |
 
 ## Publishing
 
