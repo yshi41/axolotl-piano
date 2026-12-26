@@ -14,8 +14,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='20.1';</script>
-<script>window.PP_BUILD='2026-12-26 15:20';</script>
+window.PP_VERSION='20.2';</script>
+<script>window.PP_BUILD='2026-12-26 14:53';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1539,12 +1539,12 @@ const TUNE_SRC=[
  {id:'prelude',k:'classic',t:'Prelude in C',by:'J. S. Bach, 1722',bpm:60,n:'mp C4; E4; G4; C5; E5; G4; C5; E5; C4; E4; G4; C5; E5; G4; C5; E5; C4; D4; A4; D5; F5; A4; D5; F5; C4; D4; A4; D5; F5; A4; D5; F5; B3; D4; G4; D5; F5; G4; D5; F5; B3; D4; G4; D5; F5; G4; D5; F5; C4; E4; G4; C5; E5; G4; C5; E5; C4; E4; G4; C5; E5; G4; C5; E5; C4+E4+G4+C5='},
  {id:'entert',k:'classic',t:'The Entertainer',by:'Scott Joplin, 1902',bpm:76,beats:2,up:.5,n:'mf D4; D#4; E4; C5, E4; C5, E4, C5 R; C5; D5; D#5; E5; C5; D5; E5, B4; D5, C5. D4; D#4; E4; C5, E4; C5, E4, C5 R; A4; G4; F#4; A4; C5; E5, D5; C5; A4, D5. D4; D#4; E4; C5, E4; C5, E4, C5 R; C5; D5; D#5; E5; C5; D5; E5, B4; D5, C5_'},
  {id:'fifth',k:'classic',t:'Symphony No. 5',by:'Beethoven, 1808',bpm:120,beats:2,n:'ff R, G4,! G4,! G4,! Eb4_ R, F4,! F4,! F4,! D4_ D4_ p R, G4, G4, G4, Eb4, Ab4, Ab4, Ab4, G4, Eb5, Eb5, Eb5, C5_ R, G4, G4, G4, D4, Ab4, Ab4, Ab4, G4, F5, F5, F5, D5_ ff R, G4,! G4,! G4,! Eb4_ R, F4,! F4,! F4,! D4_ C4+Eb4+G4_!'},
- {id:'green',k:'folk',t:'Greensleeves',by:'English folk song, 1580s',bpm:110,beats:3,up:1,n:'mp A4 C5_ D5 E5. F5, E5 D5_ B4 G4. A4, B4 C5_ A4 A4. G#4, A4 B4_ G#4 E4_ A4 C5_ D5 E5. F5, E5 D5_ B4 G4. A4, B4 C5. B4, A4 G#4. F#4, G#4 A4~ mf G5~ G5. F#5, E5 D5_ B4 G4. A4, B4 C5_ A4 A4. G#4, A4 B4_ G#4 E4~ G5~ G5. F#5, E5 D5_ B4 G4. A4, B4 C5. B4, A4 G#4. F#4, G#4 A4~'},
- {id:'grace',k:'folk',t:'Amazing Grace',by:'American hymn tune, 1829',bpm:90,beats:3,up:1,n:'mp G4 C5_ E5, C5, E5_ D5 C5_ A4 G4_ G4 C5_ E5, C5, E5_ D5 G5~ G5_ E5 G5. E5, C5 E5_ D5 C5_ A4 G4_ G4 C5_ E5, C5, E5_ D5 C5~'},
- {id:'bonnie',k:'folk',t:'My Bonnie Lies Over the Ocean',by:'Scottish folk song',bpm:140,beats:3,up:1,n:'mf G4 E5. D5, C5 D5 C5 A4 G4 E4_ R_ G4 E5. D5, C5 C5 B4 C5 D5~ R_ G4 E5. D5, C5 D5 C5 A4 G4 E4_ R_ G4 A4 D5 C5 B4 A4 B4 C5~'},
- {id:'sakura',k:'folk',t:'Sakura, Sakura',by:'Japanese folk song',bpm:80,n:'p A4 A4 B4_ A4 A4 B4_ A4 B4 C5 B4 A4 B4, A4, F4_ E4 C4 E4 F4 E4 E4, C4, B3_ A4 B4 C5 B4 A4 B4, A4, F4_ E4 C4 E4 F4 E4 E4, C4, B3_ A4 A4 B4_ A4 A4 B4_ E4 F4 B4, A4, F4 E4='},
- {id:'susanna',k:'folk',t:'Oh! Susanna',by:'Stephen Foster, 1848',bpm:120,up:1,n:'mf C4, D4, E4 G4 G4. A4, G4 E4 C4. D4, E4 E4 D4 C4 D4~ C4, D4, E4 G4 G4. A4, G4 E4 C4. D4, E4 E4 D4 D4 C4='},
- {id:'camp',k:'folk',t:'Camptown Races',by:'Stephen Foster, 1850',bpm:150,n:'f G4 G4 E4 G4 A4 G4 E4_ E4 D4_ R E4 D4_ R G4 G4 E4 G4 A4 G4 E4_ D4_ E4 D4 C4='},
+ {ph:'green'},
+ {ph:'grace'},
+ {ph:'bonnie'},
+ {ph:'sakura'},
+ {ph:'susanna'},
+ {ph:'camp'},
  {ph:'weasel'},
  {ph:'spider'},
  {id:'turkish',k:'classic',t:'Turkish March',by:'Mozart, 1783',bpm:110,n:'p E4; D4; C#4; D4; F4, R, G4; F4; E4; F4; A4, R, < A#4; A4; G#4; A4; f E5;! D5; C#5; D5; E5; D5; C#5; D5; F5_!'},
@@ -1555,12 +1555,12 @@ const TUNE_SRC=[
  {ph:'cuckoo'},
  {ph:'alouette'},
  {ph:'chop'},
- {id:'clem',k:'folk',t:'Clementine',by:'American folk song, 1880s',bpm:120,beats:3,up:1,n:'mf C4, C4, C4. G3, E4, E4, E4. C4, C4, E4, G4. G4, F4, E4, D4_ D4, E4, F4. F4, E4, D4, E4. C4, C4, E4, D4. G3, B3, D4, C4_'},
- {id:'michael',k:'folk',t:'Michael, Row the Boat Ashore',by:'African American spiritual',bpm:100,up:2,n:'mp C4 E4 G4. E4, G4 A4 G4_ E4 G4 A4= G4_ E4 G4 G4. E4, F4 E4 D4_ C4 D4 E4_ D4_ C4_'},
- {id:'jasmine',k:'folk',t:'Jasmine Flower (Mò Lì Huā)',by:'Chinese folk song',bpm:72,n:'mp E4 E4, G4, A4, C5, C5, A4, G4 G4, A4, G4 R E4 E4, G4, A4, C5, C5, A4, G4 G4, A4, G4 R G4 G4 G4 E4, G4, A4 A4 G4_ E4 D4, E4, G4 E4, D4, C4 C4, D4, C4_ E4, D4, C4, E4, D4. E4, G4 A4, C5, G4_ D4 E4, G4, D4, E4, C4, A3, G3_ A3 C4 D4. E4, C4, D4, C4, A3, G3_ R_'},
- {id:'arirang',k:'folk',t:'Arirang',by:'Korean folk song',bpm:90,beats:4.5,ts:'9/8',n:'mp C4~ D4, C4 F4~ G4, F4 A4. G4, A4, G4, F4 D4, C4~ D4, C4, D4, F4~ G4, F4 A4 G4, F4 D4, C4 D4, F4~ G4, F4 F4~ R. mf C5~ C5. C5. A4. G4. A4. G4 A4, F4 D4, C4~ D4, C4, D4, mp F4~ G4, F4 A4 G4, F4 D4, C4 D4, F4~ G4, F4 F4~ R.'},
- {id:'cuca',k:'folk',t:'La Cucaracha',by:'Mexican folk song',bpm:150,beats:3,up:1.5,n:'f C4, C4, C4, F4 A4, C4, C4, C4, F4 A4_ F4, F4, E4, E4, D4, D4, C4. C4, C4, C4, E4 G4, C4, C4, C4, E4 G4_ C5, D5, C5, Bb4, A4, G4, F4~ mf C4, C4, F4, F4, A4, A4, C5 A4_ C5, D5, C5, Bb4, A4, C5, Bb4 G4_ C4, C4, E4, E4, G4, G4, Bb4 G4_ C5, D5, C5, Bb4, A4, G4, A4 F4_'},
- {id:'korob',k:'folk',t:'Korobeiniki',by:'Russian folk song, 1861',bpm:130,n:'f B3. D#4, F#4 D#4, B3, E4. G4, B4 A4, G4, F#4. G4, A4 B4 G4 E4 E4_ C5. D5, E5 D5, C5, B4. C5, B4 A4, G4, F#4. G4, A4 B4 G4 E4 E4_ p C5. D5, E5 D5, C5, B4. C5, B4 A4, G4, F#4. G4, A4 B4 G4 E4 E4_'}];
+ {ph:'clem'},
+ {ph:'michael'},
+ {ph:'jasmine'},
+ {ph:'arirang'},
+ {ph:'cuca'},
+ {ph:'korob'}];
 /* Songs in three versions, easy to hard: Easy is the tune alone (right hand, a little slower), Medium adds one left-hand
    note on each chord, Hard a left-hand chord (struck again halfway through a long bar). ch gives the chords bar by bar
    (C, Am, G7; two in a bar as C/G); up is the length of a pick-up before the first bar; beats is beats a bar (4).
@@ -1693,7 +1693,7 @@ function a3chords(o,len){const B=o.beats||4,up=o.up||0,bars=o.ch.trim().split(/\
  bars.forEach((b,i)=>{const p=b.split('/'),t0=up+i*B;p.forEach((c,j)=>{const t=t0+j*B/p.length,l=Math.min(B/p.length,len-t);if(l<=1e-6)return;
   if(c=='x'){ev.push({t,len:l,x:true});return}const r=/^([A-G][#b]?)(m7|maj7|m|7|dim|aug|sus4)?$/.exec(c);if(!r)throw Error(o.t+': bad chord '+c);
   const root=(a3midi(r[1]+'4')%12+12)%12,iv={undefined:[0,4,7],m:[0,3,7],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],dim:[0,3,6],aug:[0,4,8],sus4:[0,5,7]}[r[2]];
-  const p2=ev.at(-1);if(p2&&!p2.x&&p2.root==root&&p2.c==c&&Math.abs(p2.t+p2.len-t)<1e-6&&j>0)p2.len+=l;else ev.push({t,len:l,root,iv,c,fl:/b/.test(r[1])||/^(F|Bb|Eb|Ab|Db|Dm|Gm|Cm|Fm)$/.test(c)})})});return ev}
+  const p2=ev.at(-1);if(p2&&!p2.x&&p2.root==root&&p2.c==c&&Math.abs(p2.t+p2.len-t)<1e-6&&j>0)p2.len+=l;else ev.push({t,len:l,root,iv,c,fl:!!o.fl||/b/.test(r[1])||/^(F|Bb|Eb|Ab|Db|Dm|Gm|Cm|Fm)$/.test(c)})})});return ev}
 /* the lowest tune note sounding while a chord is played */
 function a3low(tk,t0,t1){let t=0,lo=999;tk.forEach(x=>{if(x.p!='R'&&t<t1-1e-6&&t+x.d>t0+1e-6)x.p.split('+').forEach(n=>lo=Math.min(lo,a3midi(n)));t+=x.d});return lo}
 function a3plain(tk,o){const B=o.beats||4,up=o.up||0,cmp=/\/8$/.test(o.ts||''),bar=t=>Math.floor((t-up)/B+1e-6),out=[];let t=0;
@@ -1780,7 +1780,32 @@ const ARR3=[
  {id:'alouette',ids:['alouette1','alouette','alouette3'],k:'fun',t:'Alouette',by:'French-Canadian folk song',bpm:120,ch:'G D/G G/G/G/Em Am/D7/G/G G D/G D D D7 G D/G G/G/G/Em Am/D7/G/G',src:'Wikipedia score, with its chords (chorus, one verse, chorus)',
   n:'f G4. A4, B4 B4 A4, G4, A4, B4, G4 D4 G4. A4, B4 B4 A4, G4, A4, B4, G4_ mf G4, G4, G4, G4, G4, B4, D5 D5, E5, D5, C5, B4, A4, G4 D5, D5, D5 D4, D4, D4 D5, D5, D5 D4, D4, D4 D5 C5 B4 A4 f G4. A4, B4 B4 A4, G4, A4, B4, G4 D4 G4. A4, B4 B4 A4, G4, A4, B4, G4_'},
  {id:'chop',ids:['chop1','chop','chop3'],k:'fun',t:'Chopsticks',by:'Euphemia Allen, 1877',bpm:150,beats:3,ch:'G7 G7 C C G7 G7 C C G7 G7 C C G7 G7 C C',src:'not checked: only page scans of the 1877 edition could be found; the well-known tune',
-  n:'f F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 C4+C5 C4+C5 C4+C5 C4+C5 B3+D5 A3+E5 F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 C4+C5 C4+C5 C4+C5 C4+C5~'}];
+  n:'f F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 C4+C5 C4+C5 C4+C5 C4+C5 B3+D5 A3+E5 F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 F4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 E4+G4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 D4+B4 C4+C5 C4+C5 C4+C5 C4+C5~'},
+ /* the Folk shelf (20.2) */
+ {id:'green',ids:['green1','green','green3'],k:'folk',t:'Greensleeves',by:'English folk song, 1580s',bpm:110,beats:3,up:1,ch:'Am Am G G Am Am E E Am Am G G Am E Am Am C C G G Am Am E E C C G G Am E Am',src:'Hungarian and Breton Wikipedia scores (6/8 in G minor; here in A minor, each 6/8 bar as two bars of 3); the long note at the end of the verse held its full length',
+  n:'mp A4 C5_ D5 E5. F5, E5 D5_ B4 G4. A4, B4 C5_ A4 A4. G#4, A4 B4_ G#4 E4_ A4 C5_ D5 E5. F5, E5 D5_ B4 G4. A4, B4 C5. B4, A4 G#4. F#4, G#4 A4~ R~ mf G5~ G5. F#5, E5 D5_ B4 G4. A4, B4 C5_ A4 A4. G#4, A4 B4_ G#4 E4~ G5~ G5. F#5, E5 D5_ B4 G4. A4, B4 C5. B4, A4 G#4. F#4, G#4 A4~'},
+ {id:'grace',ids:['grace1','grace','grace3'],k:'folk',t:'Amazing Grace',by:'American hymn tune, 1829',bpm:90,beats:3,up:1,ch:'C C/C/G7 Am/Am/F C C C/C/G7 C C C F C Am/Am/C C/C/G7 C',src:'Wikipedia score, with its harmony (in G; here in C); "I once was lost" put right',
+  n:'mp G4 C5_ E5, C5, E5_ D5 C5_ A4 G4_ G4 C5_ E5, C5, E5_ D5 G5_ E5 G5. E5, G5, E5, C5_ G4 A4. C5, C5, A4, G4_ G4 C5_ E5, C5, E5_ D5 C5~'},
+ {id:'bonnie',ids:['bonnie1','bonnie','bonnie3'],k:'folk',t:'My Bonnie Lies Over the Ocean',by:'Scottish folk song',bpm:140,beats:3,up:1,ch:'C F C C C D7 G7 G7 C F C C F G7 C C C C7 F D7 G7 G7 C C C C7 F D7 G7 G7 C',src:'Wikipedia score, with its chords (in G; here in C); the chorus is new, a held note across a bar line is played once',
+  n:'mf G4 E5 D5 C5 D5 C5 A4 G4 E4_ R_ G4 E5 D5 C5 C5 B4 C5 D5~ R_ G4 E5 D5 C5 D5 C5 A4 G4 E4_ R_ G4 A4 D5 C5 B4 A4 B4 C5~ C5_ R f G4~ C5~ A4~ D5~ B4 B4 B4 B4 A4 B4 C5_ D5 E5~ G4~ C5~ A4~ D5~ B4 B4 B4 B4 A4 B4 C5~'},
+ {id:'sakura',ids:['sakura1','sakura','sakura3'],k:'folk',t:'Sakura, Sakura',by:'Japanese folk song',bpm:80,ch:'Am Am Am Am/Dm Am Am/E Am Am/Dm Am Am/E Am Am Am/Dm E',src:'Korean and Chinese Wikipedia scores',
+  n:'p A4 A4 B4_ A4 A4 B4_ A4 B4 C5 B4 A4 B4, A4, F4_ E4 C4 E4 F4 E4 E4, C4, B3_ A4 B4 C5 B4 A4 B4, A4, F4_ E4 C4 E4 F4 E4 E4, C4, B3_ A4 A4 B4_ A4 A4 B4_ E4 F4 B4, A4, F4 E4='},
+ {id:'susanna',ids:['susanna1','susanna','susanna3'],k:'folk',t:'Oh! Susanna',by:'Stephen Foster, 1848',bpm:120,up:1,ch:'C C C/D7 G C C C/G7 C C C C/D7 G C C/F#dim C/G7 C F F C G7 C C C/G7 C',src:'French Wikipedia score, with its piano part (2/4 in G; here in C, in 4/4); the whole verse and the chorus are new',
+  n:'mf C4, D4, E4 G4 G4 A4 G4 E4 C4. D4, E4 E4 D4 C4 D4~ C4, D4, E4 G4 G4 A4 G4 E4 C4. D4, E4 E4 D4 D4 C4_ R C4, D4, E4 G4 G4. A4, G4 E4 C4. D4, E4 E4 D4 C4 D4_ R C4, D4, E4 G4 G4 A4 G4 E4 C4. D4, E4, E4. D4. D4, C4_ R_ f F4_ F4_ A4 A4_ A4 G4 G4 E4 C4 D4_ R C4, D4, E4 G4 G4 A4 G4 E4 C4 D4 E4 E4 D4 D4 C4_ R_'},
+ {id:'camp',ids:['camp1','camp','camp3'],k:'folk',t:'Camptown Races',by:'Stephen Foster, 1850',bpm:150,up:1,ch:'C C C/G/G/G C/G/G/G C C G C C C F C C C G C',src:'John Chambers\' ABC collection, with its chords (in D; here in C); the chorus is new',
+  n:'f G4 G4 G4 E4 G4 A4 G4 E4_ E4 D4_ R E4 D4_ G4 G4 G4 E4 G4 A4 G4 E4_ D4_ E4 D4 C4= C4. C4, E4 G4 C5= A4. A4, C5 A4 G4~ E4 G4 G4 E4, E4, G4, G4, A4 G4 E4_ D4 E4, F4, E4 D4, D4, C4='},
+ {id:'clem',ids:['clem1','clem','clem3'],k:'folk',t:'Clementine',by:'American folk song, 1880s',bpm:120,beats:3,up:1,ch:'C C C/G7 G7 G7 C G7 C',src:'Hungarian Wikipedia score',
+  n:'mf C4, C4, C4. G3, E4, E4, E4. C4, C4, E4, G4. G4, F4, E4, D4_ D4, E4, F4. F4, E4, D4, E4. C4, C4, E4, D4. G3, B3, D4, C4_'},
+ {id:'michael',ids:['michael1','michael','michael3'],k:'folk',t:'Michael, Row the Boat Ashore',by:'African American spiritual',bpm:100,up:2,ch:'C C F C C/Dm G7 C/G7 C',src:'Wikipedia score',
+  n:'mp C4 E4 G4. E4, G4 A4 G4_ E4 G4 A4= G4_ E4 G4 G4. E4, F4 E4 D4_ C4 D4 E4_ D4_ C4_'},
+ {id:'jasmine',ids:['jasmine1','jasmine','jasmine3'],k:'folk',t:'Jasmine Flower (Mò Lì Huā)',by:'Chinese folk song',bpm:72,ch:'C/F C C/F C C F/C C C C/G C G/Am C/F G/Am C',src:'Wikipedia score (14 bars); the second half put right',
+  n:'mp E4 E4, G4, A4, C5, C5, A4, G4 G4, A4, G4 R E4 E4, G4, A4, C5, C5, A4, G4 G4, A4, G4 R G4 G4 G4 E4, G4, A4 A4 G4_ E4 D4, E4, G4 E4, D4, C4 C4, D4, C4_ E4, D4, C4, E4, D4. E4, G4 A4, C5, G4_ D4 E4, G4, D4, E4, C4, A3, G3_ A3 C4 D4. E4, C4, D4, C4, A3, G3_ R_'},
+ {id:'arirang',ids:['arirang1','arirang','arirang3'],k:'folk',t:'Arirang',by:'Korean folk song',bpm:90,beats:4.5,ts:'9/8',fl:1,ch:'F F F/F/Dm C F F/Dm/C F F F F/F/C F/F/Dm C F F/Dm/C F F',src:'Wikipedia score in 9/8; its long notes put right',
+  n:'mp C4@5/2 D4, C4 D4, F4@5/2 G4, F4 G4, A4. G4, A4, G4, F4 D4, C4@5/2 D4, C4, D4, R, F4@5/2 G4, F4 G4, A4 G4, F4 D4, C4 D4, F4@5/2 G4, F4. F4~ R. mf C5~ C5. C5. A4. G4. A4. G4 A4, F4 D4, C4@5/2 D4, C4, D4, R, mp F4@5/2 G4, F4 G4, A4 G4, F4 D4, C4 D4, F4@5/2 G4, F4. F4~ R.'},
+ {id:'cuca',ids:['cuca1','cuca','cuca3'],k:'folk',t:'La Cucaracha',by:'Mexican folk song',bpm:150,beats:3,up:1.5,fl:1,ch:'F F C7 C7 C7 C7 C7 F F F F C7 C7 C7 C7 F F F C7 C7 C7 C7 C7 F',src:'Wikipedia score (chorus, verse, chorus again); simpler chords, as the score\'s own are doubted',
+  n:'f C4, C4, C4, F4 A4, C4, C4, C4, F4 A4_ F4, F4, E4, E4, D4, D4, C4. C4, C4, C4, E4 G4, C4, C4, C4, E4 G4_ C5, D5, C5, Bb4, A4, G4, F4~ mf C4, C4, F4, F4, A4, A4, C5 A4_ C5, D5, C5, Bb4, A4, C5, Bb4 G4_ C4, C4, E4, E4, G4, G4, Bb4 G4_ C5, D5, C5, Bb4, A4, G4, A4 F4, f C4, C4, C4, F4 A4, C4, C4, C4, F4 A4_ F4, F4, E4, E4, D4, D4, C4. C4, C4, C4, E4 G4, C4, C4, C4, E4 G4_ C5, D5, C5, Bb4, A4, G4, F4~'},
+ {id:'korob',ids:['korob1','korob','korob3'],k:'folk',t:'Korobeiniki',by:'Russian folk song, 1861',bpm:130,ch:'B7 Em B7 Em Am Em B7 Em Am Em B7 Em',src:'Wikipedia score',
+  n:'f B3. D#4, F#4 D#4, B3, E4. G4, B4 A4, G4, F#4. G4, A4 B4 G4 E4 E4_ C5. D5, E5 D5, C5, B4. C5, B4 A4, G4, F#4. G4, A4 B4 G4 E4 E4_ p C5. D5, E5 D5, C5, B4. C5, B4 A4, G4, F#4. G4, A4 B4 G4 E4 E4_'}];
 /* each in its old place on the shelf: where its old one-hand copy stood ({ph:id}), or before the song named in at */
 ARR3.forEach(a=>{const o=arr3(a),p=TUNE_SRC.findIndex(x=>x.ph==a.id),k=p>=0?p:TUNE_SRC.findIndex(x=>x.id==a.at);TUNE_SRC.splice(k<0?TUNE_SRC.length:k,p>=0?1:0,...o.v.map((v,n)=>({...o,v:undefined,at:undefined,...v,lv:n+1,hands:true})))});
 /* the keys of one step of a tune: the tune's notes and any left-hand notes */
