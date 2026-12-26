@@ -6,6 +6,7 @@
 <title>Axolotl Piano Pond</title>
 <meta name="claude:search" content="A piano learning game for children set in an underwater pond, led by a pet axolotl that hatches from an egg, grows as you play and reads the lessons, questions and hints aloud in a cartoon voice. Players press keys on an on-screen piano or a computer keyboard, or plug in a USB piano keyboard, to learn high and low, black key groups, note names, the treble and bass staff, rhythm, dynamics, sharps and flats, scales, chords and simple songs. It looks like a zany 1990s slapstick cartoon, with thick ink outlines, a studio lot and water tower, title cards and falling anvils, plus stars, shells, colors and hats to unlock.">
 <meta name="theme-color" content="#4fb2bc">
+<script>try{localStorage.getItem('apond.look')=='day'&&document.documentElement.classList.add('lite')}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,8 +15,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='20.8';</script>
-<script>window.PP_BUILD='2026-12-26 17:50';</script>
+window.PP_VERSION='21.0';</script>
+<script>window.PP_BUILD='2026-12-26 18:00';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -641,6 +642,11 @@ svg .accp line,svg .accp path{stroke:currentColor}
 .nbst b{position:absolute;left:-24px;top:-38px;width:48px;text-align:center;font:800 15px/1 'Baloo 2',sans-serif;color:#e0149a;animation:nbl .85s ease-out forwards}
 @keyframes nbr{from{transform:scale(.7);opacity:.75}to{transform:scale(1.9);opacity:0}}@keyframes nbl{0%{opacity:0;transform:translateY(5px)}25%{opacity:.95}70%{opacity:.8}100%{opacity:0;transform:translateY(-7px)}}
 @media (prefers-reduced-motion:reduce){.nbst i{animation:none;opacity:0}}
+/* 21.0 day look (Yan 12/26: "Create a light mode version"): a daytime pond. The colours here; every night rule above is turned
+   light by rule when the look is on (liteCss), so all screens follow, and so do rules added later */
+:root.lite{color-scheme:light;--w1:#c4f1f1;--w2:#86cfdb;--hd:#123a47;--hs:rgba(255,255,255,.55);--card:#ffffff;--card2:#f2f4ff;--ink:#1c1633;--soft:#4a4f6e;--line:#c4c9e6;
+ --pink:#cc1478;--pinkd:#9c0f5c;--lily:#1d944f;--lilyd:#14703b;--sun:#f2b100;--good:#16884a;--bad:#d22f4e;--cy:#087f93;
+ --ol:0 1px 0 rgba(255,255,255,.7);--glo:0 2px 8px rgba(28,22,51,.12)}
 </style>
 </head>
 <body>
@@ -1207,7 +1213,7 @@ function meter(){const i=$('#ipm');if(!i||!EL)return;i.style.width=Math.max(0,Ma
 const tipText=()=>(EAR?'Tip: you can answer on a real piano or a USB piano keyboard. Tap Real piano to set it up. ':KEYS?.supported?'Tip: you can answer on a USB piano keyboard. Tap USB keyboard to connect it. ':'Tip: ')+'A computer keyboard works too (A S D F … for white keys from Middle C, W E T Y U for black keys; Z and X move them an octave).'+(USB.length?' Your USB keyboard is connected, so you can play on it.':'')+(EAR?.state=='on'?' I am listening to your piano.':'');
 function inPaint(){const on=EAR?.state=='on',b=$('#inb');b.setAttribute('aria-pressed',on||USB.length>0);b.classList.toggle('live',on);b.classList.toggle('shh',on&&TALK);if($('#ip').open)renderIn();const t=$('#mtip');if(t)t.textContent=tipText()}
 function renderIn(){const es=EAR?EAR.state:'',ks=KEYS?KEYS.state:'',on=es=='on',B=(a,t,c='',v='')=>`<button data-a="${a}" data-v="${esc(v)}" ${c}>${t}</button>`,pr=b=>`aria-pressed="${!!b}"`;
- let h='<div class="tps"><h3>On the screen</h3><p class="note">Tap the keys in the picture. On a computer the letter keys work too: A S D F for white keys, W E T Y U for black keys. In Free play A is Middle C; Z and X move the letter keys down or up an octave.</p></div><div class="tps"><h3>A real piano</h3>';
+ let h='<div class="tps"><h3>Look</h3><div class="tpr">'+B('look','Night pond (glowing)',pr(!LITE),'night')+B('look','Day pond (light)',pr(LITE),'day')+'</div></div><div class="tps"><h3>On the screen</h3><p class="note">Tap the keys in the picture. On a computer the letter keys work too: A S D F for white keys, W E T Y U for black keys. In Free play A is Middle C; Z and X move the letter keys down or up an octave.</p></div><div class="tps"><h3>A real piano</h3>';
  if(!EAR||!EAR.supported)h+='<p class="note">This browser cannot use the microphone here.</p>';
  else{h+='<p class="note">I listen through the microphone and work out which key you played. Play one key at a time.</p><div class="tpr">'+B('mic',on||es=='paused'?'I am listening':es=='asking'?'Starting…':'Listen to my piano',pr(on||es=='paused'))+(on?B('chk',CHK?'Stop the sound check':'Sound check'):'')+'</div>';
   const why={asking:'Say yes when the browser asks to use the microphone.',denied:'The microphone is blocked. A grown-up can allow it for this page in the browser settings. Then tap again.',nomic:'I cannot find a microphone on this device.',error:'The microphone did not start. Tap to try again.'}[es];if(why)h+=`<p class="note warn">${why}</p>`;
@@ -1243,7 +1249,7 @@ async function sample(){if(REC||EAR?.state!='on')return;REC=true;CHKT='Recording
  try{const b=await EAR.record(30),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='piano-pond-sample.wav';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);CHKT='Saved piano-pond-sample.wav with this device\'s downloads.'}catch{CHKT='The recording did not work.'}
  REC=false;if($('#ip').open)renderIn()}
 $('#goIn').onclick=$('#inb').onclick=()=>{ac();renderIn();const d=$('#ip');if(!d.open)d.show();d.scrollTop=0};$('#ipx').onclick=()=>$('#ip').close();
-$('#ipb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v,d=USB.find(x=>x.id==v);ac();
+$('#ipb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v,d=USB.find(x=>x.id==v);if(a=='look'){setLook(v=='day');return renderIn()}ac();
  if(a=='mic'){if(['on','paused','asking'].includes(EAR.state)){IN.mic=false;inSave();return earOff()}IN.mic=true;inSave();return earOn()}
  if(a=='chk'){if(CHK){CHK.stop=true;return}return soundCheck()}
  if(a=='rec')return sample();
@@ -1332,6 +1338,42 @@ const PRAISE=['Ker-PLINK! Perfect!','Totally bonkers! I love it!','Fin-tastic!',
 let MOT=null;try{MOT=localStorage.getItem('apond.motion')}catch{}
 function still(){return MOT?MOT=='off':matchMedia('(prefers-reduced-motion: reduce)').matches}
 const setCalm=()=>document.documentElement.classList.toggle('calm',still());setCalm();
+/* 21.0 day look: kept per device (apond.look = day or night). liteCss reads the night rules (everything from the night :root on)
+   and writes each colour again for a light page: a dark background or shape goes pale, light or glowing ink goes deep, glows
+   become soft shadows. The paper (20.5) is the same in both looks, and black keys stay black. Its sheet comes after the
+   game's own, so its keyframes replace the night ones while it is on */
+let LITE=document.documentElement.classList.contains('lite');
+function liteCss(){const sh=[...document.styleSheets].find(x=>x.ownerNode?.tagName=='STYLE'&&x.ownerNode.id!='litecss');if(!sh)return '';
+ const top=[...sh.cssRules],i0=top.findIndex(r=>r.selectorText==':root'&&r.style.getPropertyValue('--cy'));if(i0<0)return '';
+ const hs=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!=mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=(mx==r?(g-b)/d+(g<b?6:0):mx==g?(b-r)/d+2:(r-g)/d+4)*60}return[h,s,l]},
+  out=(h,s,l,a)=>`hsl(${Math.round(h)} ${Math.round(s*100)}% ${Math.round(l*100)}%${a<1?' / '+(+a.toFixed(3)):''})`,
+  pale=(h,s,l,a)=>out(h,s*.35,.975-l*.3,a),
+  one=(k,r,g,b,a)=>{const [h,s,l]=hs(r,g,b);
+   if(k=='bg')return l<.4?pale(h,s,l,a):out(h,s,l,a);                                       /* a dark ground goes pale */
+   if(k=='fill'&&l<.3||k=='stroke'&&l<.15)return pale(h,s,l,a);                            /* a dark shape, or a dark outline round glowing ink */
+   if(k=='sh')return out(h,s*.6,Math.min(l,.3),a*.3);                                       /* a glow: a faint shadow */
+   if(l>.55)return s<.18?out(250,.4,.16,a):h>=38&&h<=72?out(h-8,Math.min(1,s),.3,a):out(h,Math.min(1,s*.95),Math.max(.26,Math.min(.4,l-.32)),a);   /* light ink goes deep */
+   return out(h,s,l,a)},
+  col=(k,v)=>v.replace(/rgba?\(\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|\b(white|black)\b/g,(m,r,g,b,a,n)=>n?one(k,...(n=='white'?[255,255,255]:[0,0,0]),1):one(k,+r,+g,+b,a==null?1:+a)),
+  kind=p=>/^background/.test(p)?'bg':/shadow/.test(p)||p=='filter'?'sh':p=='fill'||p=='stroke'?p:/^(color|caret-color|outline-color|text-decoration-color|column-rule-color|-webkit-text-stroke-color|text-emphasis-color)$|^border.*color$/.test(p)?'fg':null,
+  has=v=>/rgba?\(|\b(white|black)\b/.test(v),
+  paper=/^(#fpsvg|#pgcur|#nlcur|body\.fp \.stf\.fpst|\.nbst|svg \.accp)/,
+  sel=t=>{const ps=[];let d=0,c='';for(const ch of t){if(ch=='('||ch=='[')d++;if(ch==')'||ch==']')d--;if(ch==','&&!d){ps.push(c);c=''}else c+=ch}ps.push(c);
+   return ps.map(p=>{p=p.trim();return /^:root/.test(p)?p.replace(':root',':root.lite'):/^html/.test(p)?p.replace(/^html/,'html.lite'):':root.lite '+p}).join(',')},
+  decl=(st,all,blk)=>{let o='';for(let j=0;j<st.length;j++){const p=st[j];if(p.startsWith('--'))continue;const v=st.getPropertyValue(p),k=kind(p),imp=st.getPropertyPriority(p)?' !important':'';
+   if(p=='filter'&&/brightness\(/.test(v)&&!has(v)){o+=`filter:${v.replace(/brightness\(([\d.]+)\)/g,(m,b)=>`brightness(${b<1?+(1-(1-b)*.4).toFixed(2):b})`)}${imp};`;continue}      /* a key dimmed in the dark is dimmed less in the day */
+   if(k&&has(v)&&!(blk&&k=='bg'))o+=`${p}:${p=='text-shadow'?'0 1px 0 rgba(255,255,255,.5)':col(k,v)}${imp};`;else if(all)o+=`${p}:${v}${imp};`}return o},
+  walk=rs=>rs.map(r=>{if(r instanceof CSSStyleRule){const t=r.selectorText;if(t==':root'||t.split(',').every(x=>paper.test(x.trim())))return '';
+    const d=decl(r.style,false,/\.bk\b/.test(t)&&!/\.wk\b/.test(t));return d?`${sel(t)}{${d}}`:''}
+   if(r instanceof CSSMediaRule){const w=walk([...r.cssRules]);return w?`@media ${r.conditionText}{${w}}`:''}
+   if(r instanceof CSSKeyframesRule){if(![...r.cssRules].some(f=>has(f.style.cssText)))return '';return `@keyframes ${r.name}{${[...r.cssRules].map(f=>`${f.keyText}{${decl(f.style,true)}}`).join('')}}`}
+   return ''}).join('\n');
+ return walk(top.slice(i0+1))+'\n:root.lite .bk span{color:#e3f0ff}'}
+function applyLook(){const D=document.documentElement;D.classList.toggle('lite',LITE);let st=document.getElementById('litecss');
+ if(LITE&&!st){st=document.createElement('style');st.id='litecss';st.textContent=liteCss();document.head.appendChild(st)}else if(!LITE&&st)st.remove();
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=LITE?'#c4f1f1':'#0b0628'}
+function setLook(day){LITE=!!day;try{localStorage.setItem('apond.look',LITE?'day':'night')}catch{}applyLook()}
+applyLook();
 /* every fourth right answer in a row drops an anvil on the axolotl, who is fine */
 function gag(){const c=$('#coach');if(still()||c.classList.contains('bonk'))return;const a=document.createElement('div'),w=document.createElement('div');a.className='anvil';a.innerHTML='<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M4 8H116V24Q88 26 80 40Q80 50 96 54V66H24V54Q40 50 40 40Q34 28 4 20Z" fill="#59606e" stroke="#141414" stroke-width="5" stroke-linejoin="round"/><path d="M14 14H104" stroke="#a9b2c3" stroke-width="5" stroke-linecap="round"/></svg>';w.className='pow';w.textContent=R(['BONK!','KLONK!','KER-BLAM!','SPLAT!']);c.append(a,w);c.classList.add('bonk');sfx.bonk();setTimeout(()=>{a.remove();w.remove();c.classList.remove('bonk')},1500)}
 function titleCard(L){$('#tc')?.remove();if(still())return;const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('i');d.id='tc';d.setAttribute('aria-hidden','true');s.textContent=WORLDS[L.w].n+' presents';b.textContent=L.t;d.append(s,b);document.body.append(d);sfx.slam();setTimeout(()=>d.remove(),1400)}
@@ -3008,12 +3050,13 @@ function renderClo(){const st=stageOf(P.xp);
  <div class="sec card"><h2>Colors</h2><div class="items">${MORPHS.map(m=>item('m',m,P.owned.includes(m.id),P.morph==m.id,lotl({morph:m.id,stage:Math.max(2,st)}))).join('')}</div></div>
  <div class="sec card"><h2>Outfits</h2><div class="items">${ACCS.map(a=>item('a',a,P.owned.includes(a.id),P.acc==a.id,lotl({morph:P.morph,stage:Math.max(2,st),acc:a.id}))).join('')}</div></div>
  <div class="sec card"><h2>Badges</h2><div class="bdgs">${WORLDS.map((W,w)=>`<span class="${P.badges.includes(w)?'got':''}">${medalSVG}${W.b}</span>`).join('')}</div><p class="note">Finish every level in a world to earn its badge.</p></div>
- <div class="sec card"><h2>For grown-ups</h2><p class="note" style="margin-top:0">Each level opens with a short lesson, then 6 to 10 rounds. Stars count first-try answers, and hints light up after two misses. Already reading music? You can open every level.</p><button class="btn sm alt" id="unl">${P.skip?'All levels are open':'Open all levels'}</button> <button class="btn sm alt" id="mot">Cartoon motion: ${still()?'off':'on'}</button>${inCloud(P.id)?'':` <button class="btn sm alt" id="del">${armed=='del'?'Tap again to delete '+esc(P.name):'Delete this player'}</button>`}</div></div></div>`;
+ <div class="sec card"><h2>For grown-ups</h2><p class="note" style="margin-top:0">Each level opens with a short lesson, then 6 to 10 rounds. Stars count first-try answers, and hints light up after two misses. Already reading music? You can open every level.</p><button class="btn sm alt" id="unl">${P.skip?'All levels are open':'Open all levels'}</button> <button class="btn sm alt" id="mot">Cartoon motion: ${still()?'off':'on'}</button> <button class="btn sm alt" id="look">Look: ${LITE?'day (light)':'night (glowing)'}</button>${inCloud(P.id)?'':` <button class="btn sm alt" id="del">${armed=='del'?'Tap again to delete '+esc(P.name):'Delete this player'}</button>`}</div></div></div>`;
  $('#cback').onclick=()=>show('map')}
 function item(k,x,own,on,pic){const can=P.shells>=x.cost;return `<button class="it ${on?'on':''} ${!own&&!can?'cant':''}" data-k="${k}" data-id="${x.id}">${pic}${x.n}<span class="c">${on?'Wearing':own?'Tap to wear':armed==x.id?'Tap again to buy':(shellSVG+x.cost)}</span></button>`}
 $('#clow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!P)return;
  if(b.id=='mot'){MOT=still()?'on':'off';try{localStorage.setItem('apond.motion',MOT)}catch{}setCalm();armed=null;return renderClo()}
  if(b.id=='unl'){P.skip=true;save();armed=null;return renderClo()}
+ if(b.id=='look'){setLook(!LITE);armed=null;return renderClo()}
  if(b.id=='del'){if(armed!='del'){armed='del';return renderClo()}armed=null;const id=P.id;delete PROFS[id];P=null;saveLocal();clearTimeout(ST[id]);if(DB)dbq=dbq.then(()=>DB.doc(`data/users/${UID}/${id}`).set({id,deleted:true,t:Date.now()})).catch(()=>{});return show('prof')}
  if(!b.classList.contains('it'))return;const k=b.dataset.k,id=b.dataset.id,x=(k=='m'?MORPHS:ACCS).find(z=>z.id==id);
  if(P.owned.includes(id)){if(k=='m')P.morph=id;else P.acc=id;armed=null;save();sfx.ping();return renderClo()}

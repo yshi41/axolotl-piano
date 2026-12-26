@@ -145,7 +145,7 @@ async function main(browser, url) {
   check('the USB keyboard button is on the map', await page.isVisible('#goIn') && (await page.textContent('#goIn')) === 'USB keyboard');
   if (!MIC) { await page.click('#goIn'); await T.until(() => document.querySelector('#ip').open);
     const ip = await page.evaluate(() => ({ h: [...document.querySelectorAll('#ipb h3')].map(h => h.textContent), mic: !!document.querySelector('#ipb [data-a="mic"]'), txt: document.querySelector('#ipb').textContent, ear: __t.EAR, tip: document.querySelector('#mtip')?.textContent }));
-    check('the microphone is switched off (15.1): no real-piano part in the panel, no listening, a saved "listen" setting changes nothing', ip.h.join('|') === 'On the screen|A USB piano keyboard' && !ip.mic && !/microphone/i.test(ip.txt) && ip.ear === null && !/real piano/i.test(ip.tip || ''), JSON.stringify(ip));
+    check('the microphone is switched off (15.1): no real-piano part in the panel, no listening, a saved "listen" setting changes nothing', ip.h.join('|') === 'Look|On the screen|A USB piano keyboard' && !ip.mic && !/microphone/i.test(ip.txt) && ip.ear === null && !/real piano/i.test(ip.tip || ''), JSON.stringify(ip));
     await page.click('#ipx'); }
   await T.shot('map');
 
@@ -1036,7 +1036,7 @@ async function phone(browser, url) {
   await T.until(() => __t.SCREEN === 'map'); await page.click('#goJam'); await T.until(() => !!__t.G?.picked);
   await page.click('#inb'); await T.until(() => document.querySelector('#ip').open); await T.shot('phone-portrait-usb');
   const pu = await page.evaluate(() => { const hs = [...document.querySelectorAll('#ipb h3')].map(h => h.textContent), b = document.querySelector('#ipb [data-a="usb"]'); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return { hs, h: Math.round(r.height), w: Math.round(r.width), on: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }; });
-  check('phone: the USB keyboard comes right after the on-screen keys, with a big Connect button on screen', pu.hs[1] === 'A USB piano keyboard' && pu.h >= 40 && pu.w >= 120 && pu.on, JSON.stringify(pu));
+  check('phone: the USB keyboard comes right after the on-screen keys, with a big Connect button on screen', pu.hs.indexOf('A USB piano keyboard') === pu.hs.indexOf('On the screen') + 1 && pu.h >= 40 && pu.w >= 120 && pu.on, JSON.stringify(pu));
   await page.click('#ipb [data-a="usb"]'); await T.until(() => __t.KEYS.state === 'waiting');
   check('phone: a tap asks for USB keyboards; with none plugged in it says what to check', await page.evaluate(() => __midi.asked) === 1 && /do not see a keyboard yet/.test(await page.textContent('#ipb')));
   await page.click('#ipx');
