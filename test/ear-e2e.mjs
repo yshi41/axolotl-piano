@@ -819,7 +819,7 @@ if (MIC) {      /* the sound check listens */
   check('piano keys work the menus (15.3): E and D move the highlight, B closes the menu, and the keys are shown in small print', mk1 && mk2 && mk1 !== mk2 && mk3 === mk1 && mk4 && /Middle C = OK/.test(mkh || ''), JSON.stringify([mk1, mk2, mk3, mk4, mkh]));
   /* 20.4: a black key presses a button straight away; each button that can be seen shows its key on a badge */
   await lessons(); await sleep(900);
-  const BKM = { 'C♯': 61, 'D♯': 63, 'F♯': 66, 'G♯': 68, 'A♯': 70, 'C♯↑': 73, 'D♯↑': 75, 'F♯↑': 78, 'G♯↑': 80, 'A♯↑': 82 };
+  const BKM = { 'C♯': 61, 'D♯': 63, 'F': 65, 'F♯': 66, 'G': 67, 'G♯': 68, 'A': 69, 'A♯': 70, 'B': 71, 'C↑': 72, 'C♯↑': 73, 'D↑': 74, 'D♯↑': 75, 'E↑': 76, 'F↑': 77, 'F♯↑': 78, 'G↑': 79 };      /* 21.4: white keys too, all on the 32-key piano */
   const bk0 = await page.evaluate(() => [...document.querySelectorAll('#sp [data-mk]')].map(b => ({ k: b.dataset.mk, id: b.id, a: b.dataset.a || '', t: b.textContent.trim().slice(0, 24), on: b.getAttribute('aria-selected') || b.className })));
   await T.shot('menu-black-keys');
   const bkX = bk0.find(x => x.id === 'spx');

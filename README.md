@@ -70,7 +70,7 @@ Yan, 12/26: "Middle C should really be in a consistent position in the middle of
 With a USB keyboard (or the microphone) on, the piano works the buttons whenever the game is waiting for a click, and never while it waits for notes (Yan 12/26: "The only time the keyboard should input into menu buttons is when the game is paused waiting for input from the player on the mouse"):
 
 - **Middle C** = OK (the highlighted button, else the main one), **the B below** = back or close, **D / E** = move the highlight (15.3).
-- **The black keys** press a button straight away (20.4). Each button you can see wears a small badge with its key: C♯, D♯, F♯, G♯, A♯ just above Middle C, then the same five an octave up (C♯↑ …), in reading order.
+- **The black keys** press a button straight away (20.4). Each button you can see wears a small badge with its key: C♯, D♯, F♯, G♯, A♯ just above Middle C, in reading order. Since 21.4 the white keys are shortcuts too: going up from Middle C every key but D and E, so C♯ D♯ F F♯ G G♯ A A♯ B, then on from the C above (C↑ C♯↑ D↑ … up to G↑, the top of the 32-key piano). Badges are large: white keys dark on white, black keys white on black, the same in both looks. On the map the avatar and the level pads take no key (Middle C plays the next level), so its nine buttons are Switch player C♯, Full screen D♯, Closet F, Free play F♯, Songs G, Sight reading G♯, Rhythm A, USB keyboard A♯, Test tools B. The Closet has keys too.
 - Where: menus and dialogs, the card at the end of a mode, the results after a level, the map, the player list, and in Free play when a lesson stops for a click (Learn's Next / Again between steps, the Recital review). A key within 0.6 s of a played note or of the menu appearing is ignored.
 
 ## Switching players
@@ -373,6 +373,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 21.1 | 12/26 | The keyboard on the screen matches the selected piano (Yan: "Match the selected piano"): 32 keys C3 to G5 again (44 keys C2 to G5), staying there in every song and mode and moving only as far as a song's notes need when they do not fit |
 | 21.2 | 12/26 | Batch 5, the Pop shelf for both hands in three levels (Glow Stick Party, Rocket Skates, Starlight Tonight, written for Piano Pond), Beginner/Intermediate/Expert under the old Easy/Medium/Hard names, so stars stay |
 | 21.3 | 12/26 | Batch 6, the Classical shelf for both hands in three levels (15 pieces, the old id now Intermediate; Canon in D under its Easy/Medium/Hard ids), each checked against a public-domain edition; corrected: Minuet in G's second half, Brahms' Lullaby in 3/4 and whole, the Prelude in C as written, The Entertainer with both strains, and others (list in Done so far). Every song is now for both hands in three levels |
+| 21.4 | 12/27 | Piano-key shortcuts: the white keys too (C♯ D♯ F F♯ G G♯ A A♯ B above Middle C, then C↑ … G↑), every one on the 32-key piano (the old A♯↑ and G♯↑ ran past its top key, G5, so Test tools and USB keyboard could not be reached); big badges, white keys dark on white and black keys white on black in both looks; the avatar and level pads on the map take no key; the Closet has keys, B goes back; no badges behind the open input panel; more room between wrapped map buttons; test/keys-e2e.mjs checks every badge on every screen |
 
 ## Publishing
 

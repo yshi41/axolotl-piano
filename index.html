@@ -15,8 +15,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='21.3';</script>
-<script>window.PP_BUILD='2026-12-26 18:30';</script>
+window.PP_VERSION='21.4';</script>
+<script>window.PP_BUILD='2026-12-27 12:52';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -471,7 +471,7 @@ body.csm #fpsvg{visibility:hidden}
 #csctl{position:absolute;right:10px;bottom:8px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;z-index:3}#csctl button{font:800 13px/1.5 'Baloo 2',sans-serif;color:#cfe9ff;background:rgba(6,14,36,.62);border:1.5px solid rgba(159,232,255,.45);border-radius:12px;padding:1px 9px;cursor:pointer}#csctl button[aria-pressed=true]{background:#1e7bff;color:#fff;border-color:#9fe8ff}#csctl #cssay{margin-left:6px}
 #csaxo .axb{animation:csbob 2.4s ease-in-out infinite}@keyframes csbob{50%{transform:translateY(-5px)}}
 #cshud{position:absolute;top:4px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 22px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45);pointer-events:none}
-.kfocus{outline:3px solid #ffe14d!important;outline-offset:3px}.mkrel{position:relative}[data-mk]::after{content:attr(data-mk);position:absolute;top:-7px;right:-5px;z-index:3;font:800 11px/1 'Baloo 2',system-ui,sans-serif;letter-spacing:0;padding:2px 4px 1px;border-radius:7px;background:#1b1340;color:#fff;border:1px solid #fff8;pointer-events:none;white-space:nowrap}.mkh{font-size:12px;opacity:.7;margin:8px 0 0;text-align:center}#csend .mkh{margin:2px 0 0}@media (max-height:500px){#csend .mkh,#mend .mkh{display:none}}#vtag{position:fixed;top:1px;right:6px;z-index:60;font:700 10px/1.2 'Baloo 2',sans-serif;color:#9fe8ff;opacity:.6;pointer-events:none}body.csm .fwp{display:none}body.csm #ans>:not(#fsong){display:none!important}
+.kfocus{outline:3px solid #ffe14d!important;outline-offset:3px}.mkrel{position:relative}[data-mk]::after{content:attr(data-mk);position:absolute;top:-15px;right:-9px;z-index:3;font:800 17px/1 'Baloo 2',system-ui,sans-serif;letter-spacing:0;padding:3px 7px 2px;min-width:12px;text-align:center;border-radius:6px;background:#fff;color:#111;border:2px solid #111;box-shadow:0 1px 4px #0009;pointer-events:none;white-space:nowrap}[data-mkc="b"]::after{background:#111;color:#fff;border-color:#fff}body.mkon .mnav{row-gap:18px;padding-top:6px}.mkh{font-size:12px;opacity:.7;margin:8px 0 0;text-align:center}#csend .mkh{margin:2px 0 0}@media (max-height:500px){#csend .mkh,#mend .mkh{display:none}}#vtag{position:fixed;top:1px;right:6px;z-index:60;font:700 10px/1.2 'Baloo 2',sans-serif;color:#9fe8ff;opacity:.6;pointer-events:none}body.csm .fwp{display:none}body.csm #ans>:not(#fsong){display:none!important}
 @container app (max-height:520px){body.csm #ans{position:absolute;top:4px;right:8px;z-index:9;width:auto}#cshud{font-size:17px}#cstop,#csstreak{font-size:14px}}#cshud b{font-weight:800}#csstreak{color:#ffe14d;font-style:normal;font-size:18px}#cstop{font-size:16px;opacity:.85}
 #csend{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#fff;background:rgba(6,14,36,.66);border-radius:22px;font-family:'Baloo 2',sans-serif;animation:csin .4s ease-out}
 #csend b{font-size:clamp(22px,5vmin,34px);line-height:1.1}#csend .cse-s{font:800 clamp(36px,9vmin,64px)/1 'Baloo 2',sans-serif;color:#ffe14d}#csend .cse-nb{color:#ff8ae6;font-weight:800;font-size:22px;line-height:1.1}
@@ -1140,16 +1140,26 @@ addEventListener('blur',()=>{if(!G?.free)return;[...FP.held].forEach(fpUp);fpPed
    20.4 (Yan 12/26: "Put piano key shortcuts for the menu buttons or anything that needs immediate interaction" / "The only
    time the keyboard should input into menu buttons is when the game is paused waiting for input from the player on the
    mouse"): the black keys press a button straight away. Each button that can be seen gets a small badge with its key: C#, D#,
-   F#, G#, A# just above Middle C, then the same five an octave up (marked ↑), in reading order; shown only while a USB
+   F#, G#, A# just above Middle C (21.4: and the white keys F, G, A, B, then on from the C above, marked ↑), in reading order; shown only while a USB
    keyboard or the microphone is on. Also in Free play when a lesson stops for a click (Learn's Next / Again between steps,
-   the Recital review), never while it waits for notes. */
+   the Recital review), never while it waits for notes.
+   21.4 (Yan 12/27: "keyboard shortcuts are too small also double check A# actually check all the shortcuts" / "I don't get
+   the A# at the very right side of the screen under test tools" / "do the white and black keys as shortcuts, they are also
+   hard to read"): the white keys are shortcuts too. Going up from Middle C, every key but D and E (which move the highlight):
+   C♯ D♯ F F♯ G G♯ A A♯ B, nine names with no octave mark; more buttons go on from the C above (C↑ C♯↑ D↑ … G↑, the top of the
+   32-key piano). The old second five (C♯5 to A♯5, "↑") ran past G5, the top key of the 32-key and 44-key pianos, so Test
+   tools and the USB keyboard on the map had keys those pianos do not have. Badges are big, white keys dark on white, black
+   keys white on black, the same in both looks. The avatar and the level pads on the map take no key (the avatar opens the
+   Closet like the Closet button; Middle C plays the next level), so the map's nine buttons need no octave mark. The Closet has
+   keys now too (B goes back to the map). */
 let MK={c:null,at:0,sc:[]},LASTPLAY=0;
-const MKB=[61,63,66,68,70,73,75,78,80,82],MKN=['C♯','D♯','F♯','G♯','A♯','C♯↑','D♯↑','F♯↑','G♯↑','A♯↑'];
+const MKB=[61,63,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79],MKN=MKB.map(m=>SH[pc(m)].replace('#','♯')+(m>71?'↑':''));
 /* a lesson in Free play that has stopped for a click: its buttons on the button row */
 function mkPause(){if(SCREEN!='play'||!G?.free)return null;return NL.o&&['ndone','tdone','trep'].includes(NL.st)||RT.o&&RT.st=='rev'?$('#ans'):null}
-function mkBox(){const ds=[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!='ip');if(ds.length)return ds.at(-1);
- if(MD.card?.el.id=='mend')return MD.card.el;if(CS.on&&CS.end)return $('#csend');if(SCREEN=='res')return $('#resc');if(SCREEN=='map')return $('#s-map');if(SCREEN=='prof')return $('#s-prof');return mkPause()}
-const mkBtns=c=>[...c.querySelectorAll(c.id=='ans'?'#fnext,#fagain,#fhear,#fsback,#fsnext':'button,.pad,.pc')].filter(b=>!b.disabled&&!b.hidden&&b.offsetParent!==null&&!b.classList.contains('lock')&&!b.classList.contains('mkh'));
+function mkBox(){if($('#ip').open)return null;      /* the input panel keeps its own keys: no badges behind it (21.4) */
+ const ds=[...document.querySelectorAll('dialog[open]')];if(ds.length)return ds.at(-1);
+ if(MD.card?.el.id=='mend')return MD.card.el;if(CS.on&&CS.end)return $('#csend');if(SCREEN=='res')return $('#resc');if(SCREEN=='map')return $('#s-map');if(SCREEN=='prof')return $('#s-prof');if(SCREEN=='clo')return $('#s-clo');return mkPause()}
+const mkBtns=c=>[...c.querySelectorAll(c.id=='ans'?'#fnext,#fagain,#fhear,#fsback,#fsnext':'button,.pad,.pc')].filter(b=>!b.disabled&&!b.hidden&&b.offsetParent!==null&&!b.classList.contains('lock')&&!b.classList.contains('mkh')&&b.id!='mav'&&!(c.id=='s-map'&&b.classList.contains('pad')));
 /* the buttons that can be seen now, in reading order (not scrolled away or covered); a lesson's few buttons always */
 function mkVis(c){if(c.id=='ans')return mkBtns(c);return mkBtns(c).filter(b=>{const r=b.getBoundingClientRect();if(r.width<2||r.height<2)return false;const x=Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)),y=Math.min(innerHeight-1,Math.max(0,r.top+r.height/2));if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return false;const e=document.elementFromPoint(x,y);return !!e&&(b.contains(e)||e.contains(b))})}
 function mkKey(m){const bk=MKB.indexOf(m);if(![59,60,62,64].includes(m)&&bk<0)return false;const c=mkBox();if(!c)return false;const now=performance.now();if(now-LASTPLAY<600||now-MK.at<600||c!==MK.c)return true;
@@ -1158,11 +1168,11 @@ function mkKey(m){const bk=MKB.indexOf(m);if(![59,60,62,64].includes(m)&&bk<0)re
  if(m==62){hi(i<0?bs.length-1:i-1);return true}if(m==64){hi(i<0?0:i+1);return true}
  if(m==60){const d=i>=0?bs[i]:['.mdgo','[data-a="again"]','#rnext','#ragain','.pad.cur','#fnext','#fagain'].map(q=>c.querySelector(q)).find(b=>b&&b.offsetParent!==null);
   if(!d){hi(0);return true}d.classList.remove('kfocus');d.click();if(c.tagName=='DIALOG'&&i>=0)setTimeout(()=>{if(c.open&&mkBox()===c)hi(i)},60);return true}
- const back=['[data-a="done"]','#rmap','#spx','#tpx'].map(q=>c.querySelector(q)).find(Boolean);if(back)back.click();else if(c.tagName=='DIALOG')c.close();return true}
+ const back=['[data-a="done"]','#rmap','#spx','#tpx','#cback'].map(q=>c.querySelector(q)).find(Boolean);if(back)back.click();else if(c.tagName=='DIALOG')c.close();return true}
 setInterval(()=>{const c=mkBox();if(c!==MK.c){MK.c=c;MK.at=performance.now()}
- const sc=c&&(MIDI||IN.mic)?mkVis(c).slice(0,MKB.length):[];document.querySelectorAll('[data-mk]').forEach(b=>{if(!sc.includes(b)){delete b.dataset.mk;b.classList.remove('mkrel')}});
- sc.forEach((b,k)=>{if(b.dataset.mk!==MKN[k])b.dataset.mk=MKN[k];if(!b.classList.contains('mkrel')&&getComputedStyle(b).position=='static')b.classList.add('mkrel')});MK.sc=sc;
- if(c&&(c.tagName=='DIALOG'||c.id=='csend'||c.id=='resc'||c.id=='mend'&&!c.classList.contains('strip'))&&!c.querySelector('.mkh')){const h=document.createElement('p');h.className='mkh';h.textContent='Piano keys: Middle C = OK · B = back · D / E = move · a black key = the button with its badge';c.append(h)}},150);
+ const sc=c&&(MIDI||IN.mic)?mkVis(c).slice(0,MKB.length):[];document.querySelectorAll('[data-mk]').forEach(b=>{if(!sc.includes(b)){delete b.dataset.mk;delete b.dataset.mkc;b.classList.remove('mkrel')}});
+ document.body.classList.toggle('mkon',sc.length>0);sc.forEach((b,k)=>{if(b.dataset.mk!==MKN[k]){b.dataset.mk=MKN[k];b.dataset.mkc=isB(MKB[k])?'b':'w'}if(!b.classList.contains('mkrel')&&getComputedStyle(b).position=='static')b.classList.add('mkrel')});MK.sc=sc;
+ if(c&&(c.tagName=='DIALOG'||c.id=='csend'||c.id=='resc'||c.id=='mend'&&!c.classList.contains('strip'))&&!c.querySelector('.mkh')){const h=document.createElement('p');h.className='mkh';h.textContent='Piano keys: Middle C = OK · B = back · D / E = move · the key on a badge presses that button (↑ = in the octave above)';c.append(h)}},150);
 function press(m,src,x){if(mkKey(m))return;if(SCREEN!='play'||!G)return;LASTPLAY=performance.now();if(G.free)return fpDown(m,src,x||{});neTap(m);if(G.L?.mode=='rhythm'&&G.phase=='play'){MODES.rhythm.tap(src,x);return}
  const live=!G.free&&G.phase=='play'&&!G.lock&&!!MODES[G.L.mode].key;let near=0;
  if(src&&live&&!wants(m)){if(x.pair!=null&&wants(x.pair))m=x.pair;      /* two neighbours struck together: either may be the answer */
@@ -1357,7 +1367,7 @@ function liteCss(){const sh=[...document.styleSheets].find(x=>x.ownerNode?.tagNa
   col=(k,v)=>v.replace(/rgba?\(\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|\b(white|black)\b/g,(m,r,g,b,a,n)=>n?one(k,...(n=='white'?[255,255,255]:[0,0,0]),1):one(k,+r,+g,+b,a==null?1:+a)),
   kind=p=>/^background/.test(p)?'bg':/shadow/.test(p)||p=='filter'?'sh':p=='fill'||p=='stroke'?p:/^(color|caret-color|outline-color|text-decoration-color|column-rule-color|-webkit-text-stroke-color|text-emphasis-color)$|^border.*color$/.test(p)?'fg':null,
   has=v=>/rgba?\(|\b(white|black)\b/.test(v),
-  paper=/^(#fpsvg|#pgcur|#nlcur|body\.fp \.stf\.fpst|\.nbst|svg \.accp)/,
+  paper=/^(#fpsvg|#pgcur|#nlcur|body\.fp \.stf\.fpst|\.nbst|svg \.accp|\[data-mk)/,
   sel=t=>{const ps=[];let d=0,c='';for(const ch of t){if(ch=='('||ch=='[')d++;if(ch==')'||ch==']')d--;if(ch==','&&!d){ps.push(c);c=''}else c+=ch}ps.push(c);
    return ps.map(p=>{p=p.trim();return /^:root/.test(p)?p.replace(':root',':root.lite'):/^html/.test(p)?p.replace(/^html/,'html.lite'):':root.lite '+p}).join(',')},
   decl=(st,all,blk)=>{let o='';for(let j=0;j<st.length;j++){const p=st[j];if(p.startsWith('--'))continue;const v=st.getPropertyValue(p),k=kind(p),imp=st.getPropertyPriority(p)?' !important':'';
