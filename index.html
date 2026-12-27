@@ -15,8 +15,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='22.2';</script>
-<script>window.PP_BUILD='2026-12-27 17:45';</script>
+window.PP_VERSION='22.3';</script>
+<script>window.PP_BUILD='2026-12-27 18:20';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -354,7 +354,7 @@ svg.lotl .eyes{animation:blink 4.6s infinite;transform-box:fill-box;transform-or
  .clo{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}.clo .prev{position:sticky}
 }
 /* full screen button */
-.fsb svg,.lkb svg{width:22px;height:22px}.lkb .moon,.lkb[aria-pressed=true] .sun{display:none}.lkb[aria-pressed=true] .moon{display:inline}.fsb .on,.fsb[aria-pressed=true] .off{display:none}.fsb[aria-pressed=true] .on{display:block}.pfs{margin-top:14px}
+.fsb svg,.lkb svg{width:22px;height:22px}#fpsvg .dur .dtk{fill:rgba(30,123,255,.1);stroke:rgba(30,123,255,.55);stroke-width:1.2}#fpsvg .dur .dfl{fill:rgba(30,123,255,.55)}#fpsvg .dur.over .dtk{stroke:#e8890c}#fpsvg .dur.over .dfl{fill:rgba(232,137,12,.6)}#fpsvg .dur.up{opacity:.7}#fpsvg .dur{pointer-events:none}.lkb .moon,.lkb[aria-pressed=true] .sun{display:none}.lkb[aria-pressed=true] .moon{display:inline}.fsb .on,.fsb[aria-pressed=true] .off{display:none}.fsb[aria-pressed=true] .on{display:block}.pfs{margin-top:14px}
 @container app (max-height:520px){.hero>div:first-child{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}.pfs{margin-top:0}}
 /* phone sideways inside the Claude app, very short: the lesson bubble moves up beside the Map button, so the staff keeps its room */
 @container app (max-height:360px){
@@ -1505,7 +1505,7 @@ function fpDown(m,src,x){const now=AC?AC.currentTime:0,vel=src=='play'?(x.v||.7)
   if(FP.v.size>24){const k=FP.v.keys().next().value;FP.v.get(k).stop();FP.v.delete(k)}}
  if(src=='mic')flashK(m,'on',450);else{FP.held.add(m);keyOn(m,'on')}
  neDown(m,vel,src);if(src!='play')recEv('d',m,vel,src);fpCol(m,src=='play');if(src!='play'){fwHit(m);lsHit(m,src,x);rtHit(m,src,x);shHit(m);nlHit(m,src,x);srHit(m);csHit(m)}fpShow()}
-function fpUp(m,src){if(!G?.free||!FP.held.has(m))return;neUp(m);if(src!='play'){recEv('u',m);rtUp(m)}FP.held.delete(m);keyOff(m,'on');if(!pedOn()){FP.v.get(m)?.stop();FP.v.delete(m)}fpStaff();fpShow()}
+function fpUp(m,src){nlUp(m);if(!G?.free||!FP.held.has(m))return;neUp(m);if(src!='play'){recEv('u',m);rtUp(m)}FP.held.delete(m);keyOff(m,'on');if(!pedOn()){FP.v.get(m)?.stop();FP.v.delete(m)}fpStaff();fpShow()}
 function fpPedal(k,on){FP.ped[k]=on;if(k!='pb')recEv('p',0,pedOn()?1:0);if(!pedOn())FP.v.forEach((v,m)=>{if(!FP.held.has(m)){v.stop();FP.v.delete(m)}});const b=$('#fped');if(b){b.setAttribute('aria-pressed',pedOn());b.textContent=pedOn()?'Sustain on':'Sustain'}fpStaff()}
 function fpAll(){FP.v.forEach(v=>v.stop());FP.v.clear();FP.held.clear();FP.ped.cc=FP.ped.sp=FP.ped.pb=false;PTR.clear()}
 /* the 32 keys in the picture: where the Keystation is, or moved by octaves to take in the key just played */
@@ -2202,7 +2202,7 @@ function pgSys(P_,a,b,W,la,sp,now){const its=P_.its,ppb=(W-PGX-16)/(b-a+sp),X=bt
     if(spA(m,P_.key))t+=`${accP(spA(m,P_.key),xx-19,y)}`;
     if(LAND.has(m))t+=`<ellipse class="lmr" cx="${xx}" cy="${y}" rx="15.5" ry="11.5" transform="rotate(-12 ${xx} ${y})"/>`;
     if(rp?.w)t+=`<ellipse class="${rp.w=='wrong'?'rwr':rp.w=='right'?'rgr':'rmr'}" cx="${xx}" cy="${y}" rx="17" ry="13" transform="rotate(-12 ${xx} ${y})"/>`;
-    const ho=D>=2;t+=`<ellipse class="nh${ho?' ho':''}${rp?.w=='right'?' gr':''}" style="--h:${hueOf(m)}" cx="${xx}" cy="${y}" rx="11" ry="7.6" transform="rotate(-12 ${xx} ${y})"/>`;
+    const ho=D>=2;t+=`<ellipse class="nh${ho?' ho':''}${rp?.w=='right'?' gr':''}" data-m="${m}" data-d="${D}" style="--h:${hueOf(m)}" cx="${xx}" cy="${y}" rx="11" ry="7.6" transform="rotate(-12 ${xx} ${y})"/>`;
     if([.375,.75,1.5,3].includes(+D.toFixed(4)))t+=`<circle class="dt" cx="${xx+17}" cy="${y-3}" r="2.6"/>`;
     if(pgName(m))t+=`<text class="nl${isB(m)?' sh':''}${ho?' ho':''}" x="${xx}" y="${y+4.2}">${spN(m,P_.key)}</text>`;
     const f=FP.fing&&(i.f?.[m]??i.fl?.[m]);if(f){const fy=i.f?.[m]&&m>=60?Math.min(...ys)-(upS?44:18):Math.max(...ys)+(upS?24:44);t+=`<text class="fg" x="${xx}" y="${fy}">${f}</text>`}});
@@ -2924,8 +2924,9 @@ function nlNotes(){modeCardOff();nlClear();Object.assign(NL,{st:'notes',i:0,got:
 function nlFocus(){const k=NL.ks[NL.i],b=pgPrep(NL.o).its[k].b,{lines}=nlLay();NL.L=Math.max(0,lines.findIndex(([a,c])=>b<c-1e-6));PG.cur=k;pgDraw();nlMark()}
 function nlHit(m,src,x){if(!NL.o||m==null)return;
  if(NL.st=='tplay'){const c=ac();if(NL.any)m=kz(NL.o.st[NL.win.ks[0]])[0];const tt=src=='mic'&&x?.when?x.when-micLat(c):(src=='midi'&&x?.when?x.when:c.currentTime)-NL.win.lat;
+  {const w=NL.win,P_=pgPrep(NL.o),te=tt-(NL.off||0);let bk=null,bd=9;for(const k of w.ks)if(kz(NL.o.st[k]).includes(m)){const d=Math.abs(w.start+(P_.its[k].b-w.s0)*w.spb-te);if(d<bd){bd=d;bk=k}}if(bk!=null&&bd<=Math.max(.6,1.5*w.spb))nlDn(m,bk)}
   if(!NL.sr&&nlWait(m,tt))return;if(NL.sr)nlBurst(m,tt);NL.notes.push({m,t:tt-(NL.off||0)});NL.lastT=c.currentTime;return}
- if(NL.st!='notes')return;const k=NL.ks[NL.i],want=kz(NL.o.st[k]);
+ if(NL.st!='notes')return;const k=NL.ks[NL.i],want=kz(NL.o.st[k]);if(want.includes(m))nlDn(m,k);
  if(!want.includes(m)){NL.bad.add(k);PG.rep[k]={w:'wrong',got:[m]};pgDraw();const oc=want.find(n=>pc(n)==pc(m));if((NL.sr&&++NL.wr>=2)||oc!=null)want.forEach(n=>keyOn(n,'next'));if(oc!=null)return coach(octMsg(m,oc));return coach(R(['Not that one. Look at the note again.','Oops! Check the note and try again.','Nearly! Read the note once more.']))}
  NL.got.add(m);if(!want.every(n=>NL.got.has(n)))return;NL.got.clear();if(!NL.bad.has(k))NL.okk.add(k);NL.wr=0;kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));if(PG.rep[k]){delete PG.rep[k];coach("That's it!")}NL.i++;if(NL.i>=NL.ks.length)return nlNotesDone();nlFocus()}
 const octMsg=(m,w)=>`Right letter, wrong octave! That ${SH[pc(m)]} is too ${m<w?'low':'high'}: play the ${SH[pc(w)]} ${m<w?'higher up':'lower down'}${w==60?' (Middle C)':''}. It's lit up.`;
@@ -2985,7 +2986,23 @@ function nlAgain(){if(!NL.o)return;if(NL.st=='ndone')return nlNotes();if(NL.st==
 function nlTempoDone(){const o=NL.o,rs=NL.res.filter(Boolean),n=rs.reduce((q,r)=>q+r.nE,0),on=rs.reduce((q,r)=>q+r.on,0),pct=n?Math.round(100*on/n):0,ok=pct>=90;nlPut(o.id,{t:pct});NL.st='tdone';PG.rep={};pgDraw();nlMark();if(ok){neParty();songEnd(o,nlStart,`You learned ${o.t}! ★★`,`${pct}% of the notes right and on time.`,{strip:true,again:()=>nlTempo()})}
  else modeEnd({mode:o.t,strip:true,title:'Nearly! The tempo once more',text:`${pct}% of the notes right and on time. 90% masters it.`,auto:8,lab:'Tempo again',go:()=>nlTempo(),menu:'Pick another song'});
  coach(ok?`Tempo mastered! ${pct}% of the notes right and on time. ★★ You learned ${o.t}!`:`${pct}% of the notes right and on time. The tempo is mastered at 90%. Tap ↺ Tempo again, or slow it down with the Speed slider first.`,ok?'yay':null)}
-function nlStop(){if(!NL.o)return;nlClear();const o=NL.o;NL.o=null;NL.st='';NL.lay=null;NL.sr=null;kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));if(!SM.o)document.body.classList.remove('smv');document.body.classList.remove('nlk','nlnav');kbEl.querySelectorAll('.insong').forEach(e=>e.classList.remove('insong'));
+/* ---- 22.3 (Yan 12/27: "for the learn mode show the note durations as they are being played"): when a key of the note being
+   learned goes down, a thin bar runs right from that note's head to where the note ends (the next note or rest at that beat), and
+   fills from the left while the key is held, at the song's tempo, full when the note has lasted its length. Let go early and the
+   fill stops there; held on past its length plus half a beat, the bar turns amber. Every key of a chord, and each hand, has its
+   own bar. It only shows: Learn still waits for the right keys and moves on as before, and nothing is scored. A bar fades two
+   seconds after its key comes up. Both steps (the notes and the tempo); not in the course's lessons. ---- */
+function nlDn(m,k){if(!NL.o||NL.sr||k==null)return;const it=pgPrep(NL.o).its[k];if(!it)return;NL.du=NL.du||new Map();NL.du.set(m,{b:it.b,t0:ac().currentTime,t1:null});if(!NL.draf)NL.draf=requestAnimationFrame(nlDur)}
+function nlUp(m){const e=NL.du?.get(m);if(e&&e.t1==null)e.t1=ac().currentTime}
+function nlDur(){NL.draf=0;const sv=$('#fpsvg');sv?.querySelectorAll('.dur').forEach(g=>g.remove());if(!NL.o||!NL.du?.size||!sv)return;const now=ac().currentTime,spb=60/spd(NL.o);
+ for(const [m,e] of NL.du){if(e.t1!=null&&now-e.t1>2){NL.du.delete(m);continue}
+  const it=[...sv.querySelectorAll('.it')].find(g=>Math.abs(+g.dataset.b-e.b)<1e-6),hd=it?.querySelector(`.nh[data-m="${m}"]`);if(!hd)continue;
+  const sys=it.closest('.sys'),D=+hd.dataset.d||1,x0=+hd.getAttribute('cx')+12,y=+hd.getAttribute('cy'),nx=[...sys.querySelectorAll('.it')].filter(g=>+g.dataset.b>=e.b+D-1e-6).sort((a,c)=>a.dataset.b-c.dataset.b)[0];
+  let x1=nx?nx.getBBox().x-6:+(sv.getAttribute('viewBox')||'0 0 0').split(' ')[2]-8;if(x1<x0+14)x1=x0+14;
+  const held=((e.t1??now)-e.t0)/spb,f=Math.max(0,Math.min(1,held/D)),over=held>D+.5,g=svgN('g');g.setAttribute('class','dur'+(over?' over':'')+(e.t1!=null?' up':''));g.dataset.m=m;
+  g.innerHTML=`<rect class="dtk" x="${x0}" y="${y-3.5}" width="${(x1-x0).toFixed(1)}" height="7" rx="3.5"/><rect class="dfl" x="${x0}" y="${y-3.5}" width="${((x1-x0)*f).toFixed(1)}" height="7" rx="3.5"/>`;sys.append(g)}
+ if(NL.du.size)NL.draf=requestAnimationFrame(nlDur)}
+function nlStop(){if(!NL.o)return;NL.du?.clear();nlClear();const o=NL.o;NL.o=null;NL.st='';NL.lay=null;NL.sr=null;kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'));if(!SM.o)document.body.classList.remove('smv');document.body.classList.remove('nlk','nlnav');kbEl.querySelectorAll('.insong').forEach(e=>e.classList.remove('insong'));
  if(PG.o===o)pgOff();else fpRestore();nlMark();songBtn()}
 function nlMark(){const p=$('#fwp'),o=NL.o,n=$('#fnext'),g=$('#fagain');if(NL.sr&&NL.st!='trep')return srMark();if(!o){if(SR.L)return srMark();if(!RT.o){if(n)n.hidden=true;if(g)g.hidden=true}return}const st=NL.st,y=nlLay(),last=NL.L+y.n>=y.lines.length;
  if(n){n.hidden=!(st=='ndone'&&NL.ok||st=='trep');n.textContent=st=='ndone'?'Tempo ▶':last?'Finish ✓':'Next ▶'}
