@@ -15,8 +15,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='22.0';</script>
-<script>window.PP_BUILD='2026-12-27 16:40';</script>
+window.PP_VERSION='22.1';</script>
+<script>window.PP_BUILD='2026-12-27 17:05';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -2711,7 +2711,7 @@ const csFall=()=>Math.max(3.4,Math.min(9,170/CS.npm)),csMul=()=>1+Math.min(3,Mat
 /* the pond: water, lily pads, sand and weeds, fireflies and fish that wait for a good run, the friends, the bubbles, the axolotl */
 function csLay(){const box=$('.stf.fpst');if(!box)return;let pd=$('#cspond');if(!pd){pd=document.createElement('div');pd.id='cspond';box.append(pd)}
  const r=box.getBoundingClientRect(),bw=Math.max(200,r.width),bh=Math.max(140,r.height),sc=Math.min(1.5,Math.max(.6,bh/400)),W=CS.W=Math.round(bw/sc),H=CS.H=Math.round(bh/sc);
- const sh=H<360,axS=CS.axS=sh?66:104;CS.floor=Math.min(H-axS-(sh?4:18),H-CS_R+(sh?14:6));CS.y0=CS_R+(sh?18:34);CS.ax=CS.ax==null||CS.ax>W?W/2:CS.ax;CS.axT=CS.axT==null||CS.axT>W?W/2:CS.axT;const A=CS.A||{},rn=i=>((Math.sin(i*91.7+W*.013)+1)/2);
+ const sh=H<360,axS=CS.axS=sh?66:104;CS.floor=Math.min(H-axS-(sh?4:18),H-CS_R+(sh?14:6));CS.y0=CS_R+(sh?18:34);CS.yS=-CS_R-12;CS.ax=CS.ax==null||CS.ax>W?W/2:CS.ax;CS.axT=CS.axT==null||CS.axT>W?W/2:CS.axT;const A=CS.A||{},rn=i=>((Math.sin(i*91.7+W*.013)+1)/2);
  let lil='';for(let i=0,n=Math.max(3,Math.round(W/170));i<n;i++){const x=(i+.5)*W/n+(rn(i)-.5)*40,rx=34+rn(i+7)*14;const ry=rx*.34,P=a=>`${(rx*Math.cos(a)).toFixed(1)} ${(ry*Math.sin(a)).toFixed(1)}`;lil+=`<g transform="translate(${x.toFixed(0)} ${(6+rn(i+3)*8).toFixed(0)})"><path class="pad" d="M0 0L${P(-.32)}A${rx} ${ry.toFixed(1)} 0 1 0 ${P(.32)}Z" transform="rotate(${(rn(i+5)*20-10).toFixed(0)})"/>${i%2?'':`<g class="lf"><circle r="9" fill="#ff8ae6"/><circle r="4" fill="#ffe14d"/></g>`}</g>`}
  let weeds='';for(let i=0,n=Math.round(W/60);i<n;i++){const x=(i+rn(i+11))*W/n,h=30+rn(i+2)*40;weeds+=`<path class="weed" style="animation-delay:-${(rn(i)*4).toFixed(1)}s" d="M${x.toFixed(0)} ${H}q${(rn(i+4)*16-8).toFixed(0)} -${(h/2).toFixed(0)} 0 -${h.toFixed(0)}"/>`}
  let ff='';for(let i=0;i<9;i++)ff+=`<circle class="ff" r="2.6" cx="${(rn(i+20)*W).toFixed(0)}" cy="${(40+rn(i+30)*(H-200)).toFixed(0)}" style="animation-delay:-${(rn(i+9)*6).toFixed(1)}s"/>`;
@@ -2780,28 +2780,31 @@ function csPick(){if(CS.force!=null){const m=CS.force;CS.force=null;return m}con
  let kk=k.filter(m=>!(p2.length==2&&p2[0]===m&&p2[1]===m));if(!kk.length)kk=k;const ws=kk.map(m=>[m,(CS.hold>0&&m===CS.newM?3:1)*(1+2*(wk[m]||0))*near(m)*(csLearned(m)?1:2.5)]);let s=ws.reduce((a,x)=>a+x[1],0)*Math.random();for(const [m,w] of ws)if((s-=w)<=0)return m;return ws.at(-1)[0]}
 /* a new bubble at the top, away from the last two so they never sit in a column */
 function csAdd(){CS.re=0;let m=csPick();const ch=CS.re?null:csChord(),ms=ch||[m];m=ms[0];const lo=CS_R+8,hi=Math.max(lo+1,CS.W-CS_R-8-(CS.xr||0)),live=CS.notes.filter(n=>n.st=='live'),l2=live.slice(-2).map(n=>n.x);
- /* 21.5: the bubbles are bigger, so a new one goes where it is furthest from every bubble still near the top (never on one), and still away from the last two */
- const room=x=>Math.min(9e9,...live.map(n=>Math.hypot(n.x-x,Math.max(0,n.y-CS.y0)))),side=x=>l2.every(q=>Math.abs(q-x)>=CS_R*1.7);let x=lo+Math.random()*(hi-lo),best=-1;
- for(let i=0;i<16;i++){const c=i?lo+Math.random()*(hi-lo):x,r=Math.min(room(c),CS_R*2.3)+(side(c)?CS_R:0);if(r>best){best=r;x=c}}
- CS.sp++;const n={id:CS.nid++,m,ms,x,y:CS.y0,st:'live',bad:0,intro:false,re:CS.re,gold:CS.n>=10&&ms.length==1&&Math.random()<.05,born:CS.t,ph:Math.random()*6.3,tm:0,sh:0,tg:null};if(m===CS.newM&&ms.length==1&&CS.newSeen<3){CS.newSeen++;n.intro=true}CS.notes.push(n);CS.lastAdd=CS.t;return n}
+ /* 22.1 (Yan 12/27: "have the cascading numbers fall in the same spot instead of all over the screen"): every bubble falls down one
+    column in the middle of the pond. Into an empty pond a bubble comes whole, where it can be read at once; behind another it comes
+    in from above the top edge, never on it (csRoom), and when the one below goes it glides down into the reading place (csLoop) */
+ const x=CS.W/2;void lo;void hi;void l2;
+ CS.sp++;const n={id:CS.nid++,m,ms,x,y:live.length?CS.yS:CS.y0,st:'live',bad:0,intro:false,re:CS.re,gold:CS.n>=10&&ms.length==1&&Math.random()<.05,born:CS.t,ph:Math.random()*6.3,tm:0,sh:0,tg:null};if(m===CS.newM&&ms.length==1&&CS.newSeen<3){CS.newSeen++;n.intro=true}CS.notes.push(n);CS.lastAdd=CS.t;return n}
 /* a chord for the next bubble, once this hand has chords (A.ch 2 or 3): thirds and fifths, then triads, of known notes on one staff */
 function csChord(){const c=CS.A?.ch||0;if(c<2||CS.hold>0||Math.random()>=Math.min(.25,.08+(CS.A.chn||0)*.005))return null;const k=CS.known.filter(m=>m>=FP.lo&&m<=kHi()),K=new Set(k),two=[],three=[];
  for(const a of k){for(const d of [3,4,7])if(K.has(a+d)&&(a>=60)==(a+d>=60))two.push([a,a+d]);if(c>=3)for(const d of [3,4])if(K.has(a+d)&&K.has(a+7)&&(a>=60)==(a+7>=60))three.push([a,a+d,a+7])}
  const L=three.length&&Math.random()<.5?three:two.length?two:three;return L.length?L[Math.floor(Math.random()*L.length)]:null}
+const CS_CU=520,csRoom=l=>!l.length||Math.min(...l.map(n=>n.y))-CS.yS>=2*CS_R+14;      /* 22.1: one column: room for a bubble above the top one */
 const csTarget=()=>CS.notes.filter(n=>n.st=='live'&&CS.t-n.born>.12).sort((a,b)=>b.y-a.y)[0]||null;
 function csLoop(){if(!CS.on)return;const now=performance.now(),dt=dlg()?0:Math.min(.1,(now-CS.last)/1000);CS.last=now;CS.t+=dt;
  CS.npm+=(CS.tgt-CS.npm)*(1-Math.exp(-dt*CS.npm/60/4));const v=(CS.floor-CS.y0)/csFall(),gap=60/CS.npm,live=CS.notes.filter(n=>n.st=='live');
- if(!CS.end&&CS.sp<CS_ROUND&&CS.t>=CS.lead&&live.length<5&&(CS.t-CS.lastAdd>=gap||(!live.length&&CS.t-CS.lastAdd>=.3)))csAdd();
+ if(!CS.end&&CS.sp<CS_ROUND&&CS.t>=CS.lead&&live.length<5&&csRoom(live)&&(CS.t-CS.lastAdd>=gap||(!live.length&&CS.t-CS.lastAdd>=.3)))csAdd();
+ {const lw=CS.notes.filter(n=>n.st=='live');if(lw.length){const lo=Math.max(...lw.map(n=>n.y));if(lo<CS.y0){const d=Math.min(CS_CU*dt,CS.y0-lo);lw.forEach(n=>n.y+=d)}}}      /* 22.1: the next bubble glides down into the reading place */
  for(const n of CS.notes){if(n.st=='live'){n.y+=v*dt;if(n.sh>0)n.sh=Math.max(0,n.sh-dt);if(n.y>=CS.floor){n.st='miss';n.tm=0;csLetter(n);if(!n.bad){csRes(n,false);CS.rr.push(0)}if(n.ms.length==1)CS.again.push({m:n.m,at:CS.nid});else CS.A.chn=(CS.A.chn||0)+1;csLife(-3);csHud();if(!calmFX())sweep(520,260,0,.25,.05,'sine');kbEl.querySelectorAll('.next').forEach(e=>e.classList.remove('next'))}}else n.tm+=dt}
  for(let i=CS.notes.length-1;i>=0;i--){const n=CS.notes[i];if(n.st=='pop'&&n.tm>.4||(n.st=='miss'||n.st=='gone')&&n.tm>1.3){n.el?.remove();CS.notes.splice(i,1)}}
- {const tg=CS.tg=csTarget();if(tg&&tg.tg==null)tg.tg=CS.t;if(tg?.win&&CS.t>tg.win){tg.win=0;tg.keys=null;csWrong(tg,null)}}
+ {const tg=CS.tg=csTarget();if(tg&&tg.tg==null&&tg.y>=CS.y0-1)tg.tg=CS.t;if(tg?.win&&CS.t>tg.win){tg.win=0;tg.keys=null;csWrong(tg,null)}}
  for(let i=CS.fx.length-1;i>=0;i--){const f=CS.fx[i];f.l-=dt;if(f.l<=0){f.el.remove();CS.fx.splice(i,1);continue}f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=(f.g||0)*dt;f.el.setAttribute('transform',`translate(${f.x.toFixed(1)} ${f.y.toFixed(1)})`);f.el.setAttribute('opacity',Math.min(1,f.l/(f.l0*.6)).toFixed(2))}
  if(!CS.said&&CS.t>=CS.lead){CS.said=1;coach('Pop the lowest bubble (it has a ring): play its note as soon as you read it!')}CS.ax+=(CS.axT-CS.ax)*(1-Math.exp(-dt*7));if(CS.hop>0)CS.hop=Math.max(0,CS.hop-dt);
- if(CS.end&&!CS.fin&&CS.t-CS.endAt>MD_AUTO)csAgain();if(!CS.end&&CS.sp>=CS_ROUND&&!CS.notes.some(n=>n.st=='live')&&CS.t-CS.lastAdd>1)csEnd();csPaint();CS.raf=requestAnimationFrame(csLoop)}
+ if(!CS.end&&CS.sp>=CS_ROUND&&!CS.notes.some(n=>n.st=='live')&&CS.t-CS.lastAdd>1)csEnd();csPaint();CS.raf=requestAnimationFrame(csLoop)}
 function csPaint(){const g=$('#csn');if(!g)return csLay();const calm=calmFX();
  for(const n of CS.notes){if(!n.el){n.el=svgN('g');n.el.innerHTML=csSVG(n);g.append(n.el)}
-  const ag=CS.t-n.born;let x=n.x+(calm?0:Math.sin(CS.t*1.3+n.ph)*7),y=n.y,s=calm||ag>=.25?1:.3+.7*Math.sin(ag/.25*Math.PI/2),o=1;if(n.sh>0)x+=Math.sin(n.sh*60)*6*n.sh/.4;
-  if(n.st=='pop'){s=1+n.tm*1.2;o=Math.max(0,1-n.tm/.4)}else if(n.st=='miss'||n.st=='gone'){x+=n.tm*46*(n.x<CS.W/2?-1:1);y-=n.tm*18;o=Math.max(0,1-n.tm/1.3)}
+  const ag=CS.t-n.born;let x=n.x,y=n.y,s=calm||ag>=.25?1:.3+.7*Math.sin(ag/.25*Math.PI/2),o=1;if(n.sh>0)x+=Math.sin(n.sh*60)*6*n.sh/.4;
+  if(n.st=='pop'){s=1+n.tm*1.2;o=Math.max(0,1-n.tm/.4)}else if(n.st=='miss'||n.st=='gone'){x+=n.tm*240*(n.id%2?-1:1);y-=n.tm*18;o=Math.max(0,1-n.tm/1.3)}
   n.el.setAttribute('class',`csbb${n.gold?' gold':''}${n.st!='live'?' '+n.st:''}${n.bad?' bad':''}${n===CS.tg?' tgt':''}`);n.el.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`);n.el.setAttribute('opacity',o.toFixed(2))}
  for(const n of CS.notes)if(n.st=='live'&&n.intro&&CS.t-n.born>.12&&!keyEl(n.m)?.classList.contains('next'))keyOn(n.m,'next');
  const a=$('#csaxo');if(a)a.setAttribute('transform',`translate(${CS.ax.toFixed(1)} ${(CS.H-6-(CS.hop>0?Math.sin(Math.PI*CS.hop/.35)*16:0)).toFixed(1)})`);
@@ -2817,7 +2820,7 @@ function csEnd(){CS.end=true;CS.endAt=CS.t;try{csVs?.stop()}catch{}const A=csGet
  let chm='';if(csOrd().every(m=>CS.known.includes(m))&&pct>=.9&&rn>=10&&avg&&avg<=csFall()*.4){if(A.ch<2){A.ch=2;chm='Chords are coming: two notes at once!'}else if(A.ch==2&&A.chn>=30&&A.chok/A.chn>=.85){A.ch=3;chm='Now chords of three notes!'}}
  const blk=csBlock();A.nt=CS.A.nt;csPut(A);CS.A.top=A.top;CS.A.ch=A.ch;
  const fl=(CS.A.friends||[]).length,left=fl<CS_FRIENDS.length?Math.max(1,20+50*fl-CS.tot):0,d=document.createElement('div');d.id='csend';
- d.innerHTML=`<b>${CS.fin?'You know every note! Cascade finished!':pct>=.85?'Round done!':'Good try! The same notes again'}</b><div class="cse-s">★ ${CS.score}</div>${nb?'<div class="cse-nb">New best!</div>':''}<div class="cse-st">${'⭐'.repeat(st)}${'<span>⭐</span>'.repeat(3-st)}</div><p>${rk} of ${rn} read right the first time${avg?` · ${avg.toFixed(1)} s a note`:''} · best streak ${CS.rb||0}</p>${blk}${chm?`<p class="cse-f">${chm}</p>`:''}${left?`<p class="cse-f">${left} more bubble${left>1?'s':''} until a new pond friend</p>`:''}<div class="cse-b"><button class="btn" data-a="again">Play again</button><button class="btn alt" data-a="done">Pick another</button></div>${CS.fin?'':'<small>The next round starts by itself (Middle C: now)<i class="cse-t"></i></small>'}`;
+ d.innerHTML=`<b>${CS.fin?'You know every note! Cascade finished!':pct>=.85?'Round done!':'Good try! The same notes again'}</b><div class="cse-s">★ ${CS.score}</div>${nb?'<div class="cse-nb">New best!</div>':''}<div class="cse-st">${'⭐'.repeat(st)}${'<span>⭐</span>'.repeat(3-st)}</div><p>${rk} of ${rn} read right the first time${avg?` · ${avg.toFixed(1)} s a note`:''} · best streak ${CS.rb||0}</p>${blk}${chm?`<p class="cse-f">${chm}</p>`:''}${left?`<p class="cse-f">${left} more bubble${left>1?'s':''} until a new pond friend</p>`:''}<div class="cse-b"><button class="btn" data-a="again">Play again</button><button class="btn alt" data-a="done">Pick another</button></div>`;
  $('.stf.fpst')?.append(d);d.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a=='again')csAgain();else if(a=='done')modeStop()};
  [0,4,7,12,16].forEach((x,i)=>bell(72+x,i*.08,.08,.9));csMark()}
 function csAgain(){$('#csend')?.remove();Object.assign(CS,{said:1,end:false,fin:false,score:0,sp:0,r0n:CS.n,r0ok:CS.ok,rb:0,streak:0,lead:CS.t+1.6,rr:[],rt:[]});csLay();
