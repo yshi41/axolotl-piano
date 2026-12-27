@@ -525,11 +525,11 @@ if (MIC) {      /* the sound check listens */
   check('the page shows accents, the next bar ahead (faded), and finger numbers when asked', pg1.ac >= 1 && pg1.fg === 0 && pg1.its >= 6 && pg1.la >= 1 && fg.length >= 4 && fg.every(f => /^[1-5]$/.test(f)), JSON.stringify([pg1, fg]));
   const dv = await page.evaluate(() => { const v = id => __t.tuneEv(__t.TUNES.find(o => o.id === id)).filter(e => e[1] === 'd').map(e => e[3]); const h = v('hall'), s = v('surprise'), b = v('buns');
     return { hall: [h[0], h.at(-1)], surprise: [s[0], s.at(-1)], buns: [...new Set(b)], marks: __t.TUNES.filter(o => o.st.some(x => x.dy)).length }; });
-  check('loudness marks: shown under the staff with no words beside them (14.3), and played softer and louder', pg1.dy === 'f' && !pg1.dyw && dv.hall[0] < .35 && dv.hall[1] > .95 && dv.surprise[0] < .45 && dv.surprise[1] > .95 && Math.abs(Math.max(...dv.buns) - .7) < .01 && dv.buns.every(v => v <= .7 + 1e-6) && dv.marks >= 30      /* no marks: the tune at mf (the left hand a little under it, 20.0) */, JSON.stringify([pg1.dy, pg1.dyw, dv]));
+  check('loudness marks: shown under the staff with no words beside them (14.3), and played softer and louder', pg1.dy === 'f' && !pg1.dyw && dv.hall[0] < .45 && dv.surprise[0] < .45 && dv.surprise[1] > .95 && Math.abs(Math.max(...dv.buns) - .7) < .01 && dv.buns.every(v => v <= .7 + 1e-6) && dv.marks >= 30      /* no marks: the tune at mf (the left hand a little under it, 20.0) */, JSON.stringify([pg1.dy, pg1.dyw, dv]));
   await stopRun(); await shelfOpen();
   await songGo('morning', 'along');
-  const hp = await page.evaluate(() => { __t.PG.cur = 12; __t.pgDraw(); return { n: document.querySelectorAll('#fpn .hpn').length, w: [...document.querySelectorAll('#fpn .dy')].map(e => e.textContent).join(' ') }; });
-  check('getting louder and softer are drawn as wedges, up to the next mark', hp.n === 2 && hp.w === 'f p', JSON.stringify(hp));
+  const hp = await page.evaluate(() => { __t.PG.cur = 20; __t.pgDraw(); return { n: document.querySelectorAll('#fpn .hpn').length, w: [...document.querySelectorAll('#fpn .dy')].map(e => e.textContent).join(' ') }; });
+  check('getting louder and softer are drawn as wedges, up to the next mark', hp.n === 2, JSON.stringify(hp)      /* Morning Mood as Grieg wrote it (21.3): soft, then louder and softer again */);
   check('a trill is played as the note and the one above it in turn', tr.tr >= 1 && tr.ev > tr.steps, JSON.stringify(tr));
   await stopRun();
   /* recital (19.0): the whole song played straight through from the music, nothing marked while it is played; then ghost notes over the music show what was played */

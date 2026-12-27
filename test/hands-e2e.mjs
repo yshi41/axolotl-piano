@@ -30,7 +30,8 @@ const GROUPS = { star: 12, ode: 16, farm: 16, jingle: 32, elise: 0, /* 20.0, mad
   /* 20.1, the Fun shelf: */ row: 8, bridge: 8, frere: 8, oldman: 8, yankee: 16, saints: 15, bday: 8, boogie: 6, bubble: 5, parade: 8, weasel: 8, spider: 16, lune: 16, hickory: 8, farmer: 8, humpty: 8, cuckoo: 12, alouette: 13, chop: 16,
   /* 20.2, the Folk shelf: */ green: 31, grace: 14, bonnie: 31, sakura: 14, susanna: 24, camp: 16, clem: 8, michael: 8, jasmine: 14, arirang: 16, cuca: 24, korob: 12,
   /* 20.3, the Holiday shelf (old ids: <g>1, <g>2, <g>3): */ deck: 16, wish: 16, silent: 23, wenc: 17, faith: 20, auld: 16, joy: 20, tree: 12, manger: 16, hark: 20, angels: 21,
-  /* 21.2, the Pop shelf (old ids <g>1, <g>2, <g>3): */ glow: 8, rocket: 8, starl: 8 };
+  /* 21.2, the Pop shelf (old ids <g>1, <g>2, <g>3): */ glow: 8, rocket: 8, starl: 8,
+  /* 21.3, the Classical shelf (old id = Intermediate; Canon in D under canon1-3): */ minuet: 32, mozart: 10, lullaby: 16, morning: 4, hall: 21, cancan: 8, spring: 13, surprise: 16, swan: 8, home: 24, prelude: 19, entert: 36, fifth: 23, turkish: 24, canon: 9 };
 
 try {
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 760 } });
@@ -50,7 +51,7 @@ try {
       cross: o.st.some((x, k) => { const t0 = o.st.slice(0, k).reduce((a, y) => a + y.d, 0), b = q => q < up - 1e-6 ? up : up + Math.ceil((q - up) / B - 1e-9) * B; return (x.md && t0 + x.md > b(t0 + 1e-6) + 1e-6) || (x.ld && t0 + x.ld > b(t0 + 1e-6) + 1e-6) }) } }) } }), GROUPS);
   for (const { g, vs } of D) {
     check(`${g}: Beginner, Intermediate and Expert, all for both hands`, vs.length === 3 && vs.every((v, k) => v.lv === k + 1 && v.hands && v.d && /both hands/.test(v.d)), JSON.stringify(vs.map(v => [v.id, v.lv, v.hands])));
-    check(`${g}: every version has notes in both hands, some played together`, vs.every(v => v.rh > 4 && v.lh > 4 && v.both > 0), JSON.stringify(vs.map(v => [v.id, v.rh, v.lh, v.both])));
+    check(`${g}: every version has notes in both hands, some played together${g === 'prelude' ? ' (not in the Prelude in C: as Bach wrote it, the right hand comes in just after each left-hand note)' : ''}`, vs.every(v => v.rh > 4 && v.lh > 4 && (v.both > 0 || g === 'prelude')), JSON.stringify(vs.map(v => [v.id, v.rh, v.lh, v.both])));
     check(`${g}: the two hands last exactly as long as each other, in whole bars`, vs.every(v => Math.abs(v.lenR - v.lenL) < 1e-6 && Math.abs(v.len - v.lenR) < 1e-6 && (g === 'elise' || Math.abs(v.bars - Math.round(v.bars)) < 1e-6 || (v.up > 0 && Math.abs(v.len / v.B - Math.round(v.len / v.B)) < 1e-6))      /* with a pick-up the last bar is short by it */), JSON.stringify(vs.map(v => [v.id, v.lenR, v.lenL, v.bars])));
     check(`${g}: no note runs over a bar line`, vs.every(v => !v.cross), vs.filter(v => v.cross).map(v => v.id).join());
     if (GROUPS[g]) check(`${g}: the whole song at every level (${GROUPS[g]} bars)`, vs.every(v => Math.ceil(v.bars - 1e-6) === GROUPS[g]), vs.map(v => v.bars).join());
