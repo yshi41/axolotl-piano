@@ -259,6 +259,7 @@ The whole game is neon: a night-time backlot with glowing outlines, dark keys th
 
 Yan, 12/26: "Create a light mode version." A switch between the **Night pond** (the neon look, the default) and the **Day pond**: a light-blue pond, white cards, deep ink and pale scenery. It sits at the top of **How do you play?** (the piano button on the map and the play bar) and in the closet under For grown-ups, and is kept per device (`apond.look` = `day` or `night`, read in the page head so nothing flashes dark first).
 
+- **The sun / moon button** (22.2, Yan 12/27: "allow toggling between light and dark mode"): next to the full-screen button, on the map and on the play bar of every mode. One tap flips Night pond and Day pond at once, in the middle of a song or round without stopping it, and is kept on the device: the same setting as How do you play? and the closet, which always agree. It takes no piano-key badge, so the map keys stay as they were. `test/lookbtn-e2e.mjs` checks it.
 - **Every screen follows it, made by rule** (`liteCss`): when the Day pond is on, the game reads its own night rules (everything after the neon `:root`) and writes each colour again for a light page: a dark background or dark shape goes pale, light or glowing text and lines go deep in the same hue (yellow goes to a dark gold so it reads on white), glows become faint shadows, and a key dimmed in the dark is dimmed less. The result is one extra style sheet, built once and removed when the look goes back to night, so new night rules get a day version without more work. The day colours themselves (pond, cards, ink, pink, green, cyan) are set by hand in `:root.lite`.
 - **Kept as they are**: the sheet music paper (cream with dark ink since 20.6, the same in both looks), black keys (still black), and the coloured highlights on keys (lit, right, wrong, next).
 - Checked by screenshots of every screen in both looks on a computer and a phone: the start page, map, How do you play?, the levels, the Songs shelf, Learn, Free play, sight reading, Rhythm, Cascade and the closet.
@@ -314,6 +315,7 @@ node test/ear-e2e.mjs            the whole game in a real browser, answered by "
 node test/modes-e2e.mjs          ends every mode in every way; fails if Free play shows; Free play stands alone
 node test/hands-e2e.mjs          the songs for both hands: whole, three versions, both hands, every keyboard size, one hand or both
 node test/scan-e2e.mjs           the scanner: a picture and PDFs of Twinkle (drawn at test time) read, fixed, saved and played in the game
+node test/lookbtn-e2e.mjs        the Night / Day button on the map and in Cascade: flips at once, saved, no badge, the round goes on
 node test/offline-e2e.mjs        the game opened online, then the server shut down: it must load and play; then a new version is picked up
 ```
 
@@ -391,6 +393,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 21.5 | 12/27 | Cascade: both clefs on every bubble (the grand staff), the note's staff bold and the other faint; bigger bubbles that never overlap; on a phone the hand buttons stand in a column at the right and the bubbles keep clear of them |
 | 22.0 | 12/27 | Cascade drills until known: every answer timed and kept per note and hand; a note is learned at 4 of its last 5 right first time in 3 s or less; new notes only when all in play are learned; unlearned notes come up 2.5× as often; the end-of-block card shows each note's average time, faster or slower, and what is still to learn |
 | 22.1 | 12/27 | Cascade: every bubble falls down one column in the middle, the next gliding into place; the end-of-block card has no timer and waits for Play again |
+| 22.2 | 12/27 | A sun / moon button next to full screen (map and play bar) flips Night pond and Day pond at once, kept per device, no key badge |
 
 ## Publishing
 
