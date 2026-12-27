@@ -15,8 +15,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='21.4';</script>
-<script>window.PP_BUILD='2026-12-27 12:52';</script>
+window.PP_VERSION='21.5';</script>
+<script>window.PP_BUILD='2026-12-27 15:55';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -460,7 +460,7 @@ body.csm #fpsvg{visibility:hidden}
 #cssv .frd{font-size:24px;animation:csfrd 5s ease-in-out infinite alternate}#cssv .frd.sw{animation-duration:7s}
 @keyframes csfrd{from{transform:translateX(-10px)}to{transform:translateX(10px)}}
 #cssv .bw{stroke:rgba(190,245,255,.85);stroke-width:2.6}#cspond.l5 #cssv .bw{stroke:#e6fdff;stroke-width:3}#cssv .bd{fill:rgba(9,16,44,.78)}
-#cssv .sl{stroke:#dfe9ff;stroke-width:1.6;opacity:.9}#cssv .clef{fill:#dfe9ff}#cssv .lg{stroke:#dfe9ff;stroke-width:1.9}
+#cssv .sl{stroke:#dfe9ff;stroke-width:2.1;opacity:1}#cssv .clef{fill:#f4f7ff}#cssv .sl.off{stroke-width:1.1;opacity:.3}#cssv .clef.off{opacity:.3}#cssv .lg{stroke:#dfe9ff;stroke-width:1.9}
 #cssv .nh{fill:#f4f7ff}#cssv .stm{stroke:#f4f7ff;stroke-width:2.4}#cssv .hl{fill:none;stroke:rgba(255,255,255,.6);stroke-width:3;stroke-linecap:round}
 #cssv .rwr{display:none;fill:none;stroke:#ff6b6b;stroke-width:2.5}#cssv .bad .rwr{display:inline}
 #cssv .gold .bw{stroke:#ffd23c;stroke-width:3.4}#cssv .pop .nh{fill:#3dff8b}#cssv .miss .nh{fill:#9aa6c8}
@@ -468,7 +468,7 @@ body.csm #fpsvg{visibility:hidden}
 #cssv .csw{font:800 24px 'Baloo 2',sans-serif;fill:#ffe14d;text-anchor:middle;stroke:#0b071f;stroke-width:4;paint-order:stroke}#cssv .csw.neg{fill:#ff6b85}
 #cssv .tg{fill:none;stroke:#ffe14d;stroke-width:3.5;stroke-dasharray:11 7;opacity:0}#cssv .tgt .tg{opacity:.95;animation:cstg 1.4s linear infinite}@keyframes cstg{to{stroke-dashoffset:-36}}#cssv .pop .tg,#cssv .miss .tg,#cssv .gone .tg{opacity:0}
 #cssv .gone .nh{fill:#ff8f8f}#cssv .csl{font:800 46px 'Baloo 2',sans-serif;fill:#fff;text-anchor:middle;stroke:#0b071f;stroke-width:6;paint-order:stroke}
-#csctl{position:absolute;right:10px;bottom:8px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;z-index:3}#csctl button{font:800 13px/1.5 'Baloo 2',sans-serif;color:#cfe9ff;background:rgba(6,14,36,.62);border:1.5px solid rgba(159,232,255,.45);border-radius:12px;padding:1px 9px;cursor:pointer}#csctl button[aria-pressed=true]{background:#1e7bff;color:#fff;border-color:#9fe8ff}#csctl #cssay{margin-left:6px}
+#csctl{position:absolute;right:10px;bottom:8px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;z-index:3}#csctl button{font:800 13px/1.5 'Baloo 2',sans-serif;color:#cfe9ff;background:rgba(6,14,36,.62);border:1.5px solid rgba(159,232,255,.45);border-radius:12px;padding:1px 9px;cursor:pointer}#csctl button[aria-pressed=true]{background:#1e7bff;color:#fff;border-color:#9fe8ff}#csctl #cssay{margin-left:6px}#csctl i{font-style:normal}@container app (max-height:520px){#csctl{flex-direction:column;flex-wrap:nowrap;top:50%;bottom:auto;transform:translateY(-50%);right:6px}#csctl i{display:none}#csctl #cssay{margin-left:0;margin-top:4px}}
 #csaxo .axb{animation:csbob 2.4s ease-in-out infinite}@keyframes csbob{50%{transform:translateY(-5px)}}
 #cshud{position:absolute;top:4px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 22px 'Baloo 2',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45);pointer-events:none}
 .kfocus{outline:3px solid #ffe14d!important;outline-offset:3px}.mkrel{position:relative}[data-mk]::after{content:attr(data-mk);position:absolute;top:-15px;right:-9px;z-index:3;font:800 17px/1 'Baloo 2',system-ui,sans-serif;letter-spacing:0;padding:3px 7px 2px;min-width:12px;text-align:center;border-radius:6px;background:#fff;color:#111;border:2px solid #111;box-shadow:0 1px 4px #0009;pointer-events:none;white-space:nowrap}[data-mkc="b"]::after{background:#111;color:#fff;border-color:#fff}body.mkon .mnav{row-gap:18px;padding-top:6px}.mkh{font-size:12px;opacity:.7;margin:8px 0 0;text-align:center}#csend .mkh{margin:2px 0 0}@media (max-height:500px){#csend .mkh,#mend .mkh{display:none}}#vtag{position:fixed;top:1px;right:6px;z-index:60;font:700 10px/1.2 'Baloo 2',sans-serif;color:#9fe8ff;opacity:.6;pointer-events:none}body.csm .fwp{display:none}body.csm #ans>:not(#fsong){display:none!important}
@@ -2706,12 +2706,12 @@ function csStop(){if(!CS.on)return;CS.on=false;cancelAnimationFrame(CS.raf);try{
    it a step, never back to dark. Now and then a golden bubble (3x points), and a new friend moves into that player's pond
    for good after 20 bubbles, then every 50 more (counted across sessions). The pace rules are 14.0's (csRes): bubbles come every 60/npm s at most and take 170/npm s (3.4 to
    9 s) to sink. ---- */
-const CS_ROUND=30,CS_R=70,CS_LIFE=[5,12,20,30,45],CS_FRIENDS=[['🐌','A snail'],['🐟','A fish'],['🐸','A frog'],['🐢','A turtle'],['🦀','A crab'],['🦆','A duck'],['🐠','A rainbow fish'],['🦋','A butterfly'],['🐙','An octopus'],['🐳','A little whale'],['🦦','An otter'],['🐬','A dolphin']];
+const CS_ROUND=30,CS_R=96,CS_LIFE=[5,12,20,30,45],CS_FRIENDS=[['🐌','A snail'],['🐟','A fish'],['🐸','A frog'],['🐢','A turtle'],['🦀','A crab'],['🦆','A duck'],['🐠','A rainbow fish'],['🦋','A butterfly'],['🐙','An octopus'],['🐳','A little whale'],['🦦','An otter'],['🐬','A dolphin']];
 const csFall=()=>Math.max(3.4,Math.min(9,170/CS.npm)),csMul=()=>1+Math.min(3,Math.floor(CS.streak/10)),svgN=t=>document.createElementNS('http://www.w3.org/2000/svg',t);
 /* the pond: water, lily pads, sand and weeds, fireflies and fish that wait for a good run, the friends, the bubbles, the axolotl */
 function csLay(){const box=$('.stf.fpst');if(!box)return;let pd=$('#cspond');if(!pd){pd=document.createElement('div');pd.id='cspond';box.append(pd)}
  const r=box.getBoundingClientRect(),bw=Math.max(200,r.width),bh=Math.max(140,r.height),sc=Math.min(1.5,Math.max(.6,bh/400)),W=CS.W=Math.round(bw/sc),H=CS.H=Math.round(bh/sc);
- const sh=H<360,axS=CS.axS=sh?66:104;CS.floor=H-axS-(sh?4:18);CS.y0=CS_R+(sh?18:34);CS.ax=CS.ax==null||CS.ax>W?W/2:CS.ax;CS.axT=CS.axT==null||CS.axT>W?W/2:CS.axT;const A=CS.A||{},rn=i=>((Math.sin(i*91.7+W*.013)+1)/2);
+ const sh=H<360,axS=CS.axS=sh?66:104;CS.floor=Math.min(H-axS-(sh?4:18),H-CS_R+(sh?14:6));CS.y0=CS_R+(sh?18:34);CS.ax=CS.ax==null||CS.ax>W?W/2:CS.ax;CS.axT=CS.axT==null||CS.axT>W?W/2:CS.axT;const A=CS.A||{},rn=i=>((Math.sin(i*91.7+W*.013)+1)/2);
  let lil='';for(let i=0,n=Math.max(3,Math.round(W/170));i<n;i++){const x=(i+.5)*W/n+(rn(i)-.5)*40,rx=34+rn(i+7)*14;const ry=rx*.34,P=a=>`${(rx*Math.cos(a)).toFixed(1)} ${(ry*Math.sin(a)).toFixed(1)}`;lil+=`<g transform="translate(${x.toFixed(0)} ${(6+rn(i+3)*8).toFixed(0)})"><path class="pad" d="M0 0L${P(-.32)}A${rx} ${ry.toFixed(1)} 0 1 0 ${P(.32)}Z" transform="rotate(${(rn(i+5)*20-10).toFixed(0)})"/>${i%2?'':`<g class="lf"><circle r="9" fill="#ff8ae6"/><circle r="4" fill="#ffe14d"/></g>`}</g>`}
  let weeds='';for(let i=0,n=Math.round(W/60);i<n;i++){const x=(i+rn(i+11))*W/n,h=30+rn(i+2)*40;weeds+=`<path class="weed" style="animation-delay:-${(rn(i)*4).toFixed(1)}s" d="M${x.toFixed(0)} ${H}q${(rn(i+4)*16-8).toFixed(0)} -${(h/2).toFixed(0)} 0 -${h.toFixed(0)}"/>`}
  let ff='';for(let i=0;i<9;i++)ff+=`<circle class="ff" r="2.6" cx="${(rn(i+20)*W).toFixed(0)}" cy="${(40+rn(i+30)*(H-200)).toFixed(0)}" style="animation-delay:-${(rn(i+9)*6).toFixed(1)}s"/>`;
@@ -2724,15 +2724,20 @@ function csLay(){const box=$('.stf.fpst');if(!box)return;let pd=$('#cspond');if(
   <g id="csdeco">${ff}${fish(H*.35,11,'#ffb347')}${fish(H*.55,15,'#ff6fae')}<path class="sand" d="M0 ${H-26}Q${W*.25} ${H-40} ${W*.5} ${H-28}T${W} ${H-30}V${H}H0Z"/>${weeds}<g id="cslily">${lil}</g></g>
   <g id="csfr">${fr}</g><g id="csn"></g><g id="csfx"></g><g id="csaxo"><g class="axb">${ax}</g></g></svg>
   <div id="cshud"><span><b id="csscore">★ ${CS.score||0}</b> <i id="csstreak"></i></span><span id="cstop"></span></div><div id="csban"></div>
-  <div id="csctl">${['r','l','b'].map(k=>`<button data-h="${k}" aria-pressed="${csH()==k}">${CS_HANDS[k][0]}</button>`).join('')}<button id="cssay" aria-pressed="${CSAY}" title="Say the letter of each key you press">🔤 Say letters</button></div>`;
+  <div id="csctl">${['r','l','b'].map(k=>`<button data-h="${k}" aria-pressed="${csH()==k}" title="${CS_HANDS[k][0]}">${CS_HANDS[k][0].replace(' hand','<i> hand</i>')}</button>`).join('')}<button id="cssay" aria-pressed="${CSAY}" title="Say the letter of each key you press">🔤<i> Say letters</i></button></div>`;
  pd.querySelector('#csctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.blur();if(b.dataset.h){if(b.dataset.h!=csH())csStart(b.dataset.h)}else csSayT()};
+ {const c=pd.querySelector('#csctl').getBoundingClientRect(),q=c.left>r.left+r.width/2&&(c.top-r.top)/sc<CS.floor+CS_R*.9;CS.xr=q?Math.round((r.right-c.left)/sc)+4:0}      /* 21.5: bubbles keep out of the buttons' corner when the lowest one would reach them */
  CS.notes.forEach(n=>n.el=null);csLife(0);csHud()}
-/* a bubble: the water glass, a dark disc so the staff reads clearly, five lines, the clef and the note, nothing else */
-function csSVG(n){const ms=n.ms||[n.m],tr=ms[0]>=60,G=12.5,B=2*G,x=17,R=CS_R,L=e=>`<line class="lg" x1="${x-15}" x2="${x+15}" y1="${B-e*G/2}" y2="${B-e*G/2}"/>`;
- const off=ms.map(m=>dia(m)-(tr?30:18)),ys=off.map(o=>B-o*G/2),lo=Math.min(...off),hi=Math.max(...off),up=(Math.min(...ys)+Math.max(...ys))/2>0;
+/* a bubble: the water glass, a dark disc so the staves read clearly, and the grand staff (21.5, Yan 12/27: "on cascade mode make
+   it more obvious between treble clef and base clef, actually show both clefs on the cascading notes"): the treble staff with
+   its clef above, the bass staff with its clef below, three spaces apart, and the note on its own staff. The staff with the
+   note is drawn bold with a bright clef; the other is thin and faint, so which clef it is reads by weight as well as colour.
+   Nothing else on it: no brace, no letters. Same line spacing (G) as the one-staff bubbles before, so the notes are no smaller */
+function csSVG(n){const ms=n.ms||[n.m],tr=ms[0]>=60,G=12.5,x=17,R=CS_R,TB=-1.5*G,BB=5.5*G,base=tr?TB:BB,L=e=>`<line class="lg" x1="${x-15}" x2="${x+15}" y1="${base-e*G/2}" y2="${base-e*G/2}"/>`;
+ const off=ms.map(m=>dia(m)-(tr?30:18)),ys=off.map(o=>base-o*G/2),lo=Math.min(...off),hi=Math.max(...off),up=(Math.min(...ys)+Math.max(...ys))/2>base-2*G;
  let t=`<circle class="tg" r="${R+7}"/><circle class="bw" r="${R}" fill="url(#${n.gold?'csgold':'csbub'})"/><circle class="bd" r="${R-7}"/>`;
- for(let i=0;i<5;i++){const ly=B-i*G,hw=Math.sqrt((R-11)**2-ly*ly);t+=`<line class="sl" x1="${(-hw).toFixed(1)}" x2="${hw.toFixed(1)}" y1="${ly}" y2="${ly}"/>`}
- t+=tr?`<text class="clef" x="-52" y="${B+10.4}" font-size="58">𝄞</text>`:`<text class="clef" x="-51" y="${B-5.1}" font-size="46">𝄢</text>`;
+ for(const [b0,on] of [[TB,tr],[BB,!tr]])for(let i=0;i<5;i++){const ly=b0-i*G,hw=Math.sqrt((R-11)**2-ly*ly);t+=`<line class="sl${on?'':' off'}" x1="${(-hw).toFixed(1)}" x2="${hw.toFixed(1)}" y1="${ly}" y2="${ly}"/>`}
+ t+=`<text class="clef${tr?'':' off'}" x="-52" y="${TB+10.4}" font-size="58">𝄞</text><text class="clef${tr?' off':''}" x="-51" y="${BB-5.1}" font-size="46">𝄢</text>`;
  for(let e=-2;e>=lo;e-=2)t+=L(e);for(let e=10;e<=hi;e+=2)t+=L(e);
  for(const y of ys)t+=`<ellipse class="rwr" cx="${x}" cy="${y}" rx="15" ry="12" transform="rotate(-20 ${x} ${y})"/><ellipse class="nh" cx="${x}" cy="${y}" rx="9.8" ry="7.1" transform="rotate(-20 ${x} ${y})"/>`;
  const y0=up?Math.max(...ys):Math.min(...ys),y1=up?Math.min(...ys)-37:Math.max(...ys)+37;t+=`<line class="stm" x1="${up?x+9:x-9}" x2="${up?x+9:x-9}" y1="${y0}" y2="${y1}"/>`;
@@ -2742,8 +2747,10 @@ function csPick(){if(CS.force!=null){const m=CS.force;CS.force=null;return m}con
  const k0=[...CS.known].sort((a,b)=>a-b),kr=k0.filter(m=>m>=FP.lo&&m<=kHi()),k=kr.length?kr:k0,wk=srWeak(k),q=CS.notes.at(-1)?.m,p2=CS.notes.slice(-2).map(n=>n.m),near=m=>q==null?1:[.5,1,.8,.5,.3,.2][Math.min(5,Math.abs(k.indexOf(m)-k.indexOf(q)))];
  let kk=k.filter(m=>!(p2.length==2&&p2[0]===m&&p2[1]===m));if(!kk.length)kk=k;const ws=kk.map(m=>[m,(CS.hold>0&&m===CS.newM?3:1)*(1+2*(wk[m]||0))*near(m)]);let s=ws.reduce((a,x)=>a+x[1],0)*Math.random();for(const [m,w] of ws)if((s-=w)<=0)return m;return ws.at(-1)[0]}
 /* a new bubble at the top, away from the last two so they never sit in a column */
-function csAdd(){CS.re=0;let m=csPick();const ch=CS.re?null:csChord(),ms=ch||[m];m=ms[0];const lo=CS_R+8,hi=Math.max(lo+1,CS.W-CS_R-8),near=CS.notes.filter(n=>n.st=='live').slice(-2).map(n=>n.x);let x=lo+Math.random()*(hi-lo);
- for(let i=0;i<12&&near.some(q=>Math.abs(q-x)<CS_R*1.7);i++)x=lo+Math.random()*(hi-lo);
+function csAdd(){CS.re=0;let m=csPick();const ch=CS.re?null:csChord(),ms=ch||[m];m=ms[0];const lo=CS_R+8,hi=Math.max(lo+1,CS.W-CS_R-8-(CS.xr||0)),live=CS.notes.filter(n=>n.st=='live'),l2=live.slice(-2).map(n=>n.x);
+ /* 21.5: the bubbles are bigger, so a new one goes where it is furthest from every bubble still near the top (never on one), and still away from the last two */
+ const room=x=>Math.min(9e9,...live.map(n=>Math.hypot(n.x-x,Math.max(0,n.y-CS.y0)))),side=x=>l2.every(q=>Math.abs(q-x)>=CS_R*1.7);let x=lo+Math.random()*(hi-lo),best=-1;
+ for(let i=0;i<16;i++){const c=i?lo+Math.random()*(hi-lo):x,r=Math.min(room(c),CS_R*2.3)+(side(c)?CS_R:0);if(r>best){best=r;x=c}}
  CS.sp++;const n={id:CS.nid++,m,ms,x,y:CS.y0,st:'live',bad:0,intro:false,re:CS.re,gold:CS.n>=10&&ms.length==1&&Math.random()<.05,born:CS.t,ph:Math.random()*6.3,tm:0,sh:0,tg:null};if(m===CS.newM&&ms.length==1&&CS.newSeen<3){CS.newSeen++;n.intro=true}CS.notes.push(n);CS.lastAdd=CS.t;return n}
 /* a chord for the next bubble, once this hand has chords (A.ch 2 or 3): thirds and fifths, then triads, of known notes on one staff */
 function csChord(){const c=CS.A?.ch||0;if(c<2||CS.hold>0||Math.random()>=Math.min(.25,.08+(CS.A.chn||0)*.005))return null;const k=CS.known.filter(m=>m>=FP.lo&&m<=kHi()),K=new Set(k),two=[],three=[];
