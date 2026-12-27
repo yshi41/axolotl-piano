@@ -15,8 +15,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='21.1';</script>
-<script>window.PP_BUILD='2026-12-26 18:10';</script>
+window.PP_VERSION='21.2';</script>
+<script>window.PP_BUILD='2026-12-26 18:20';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -1688,12 +1688,9 @@ const ARR=[
  {ph:'auld'},
  {g:'canon',k:'classic',t:'Canon in D',by:'Pachelbel, 1680s (here in C)',bpm:66,ch:'C/G/Am/Em F/C/F/G C/G/Am/Em F/C/F/G C/G/Am/Em F/C/F/G C/G/Am/Em F/C/F/G C',
   n:'p E5 D5 C5 B4 A4 G4 A4 B4 C5 B4 A4 G4 F4 E4 F4 D4 mf C5, E5, G5, F5, E5, C5, E5, D5, C5, A4, C5, G4, F4, A4, G4, F4, p E5 D5 C5 B4 A4 G4 A4 B4 C5='},
- {g:'glow',k:'pop',t:'Glow Stick Party',by:'Written for Piano Pond',bpm:112,ch:'C G Am F C G Am G/C',
-  n:'E4, G4, G4 G4, A4, G4 D4, G4, G4 B4, A4, G4 C5, B4, A4 E4 A4 A4, G4, F4 G4_ f E4, G4, C5 C5, B4, C5 D5, C5, B4 G4 B4 C5, C5, E5 D5, C5, A4 D5_* C5_'},
- {g:'rocket',k:'pop',t:'Rocket Skates',by:'Written for Piano Pond',bpm:128,ch:'G D Em C G D Em D/G',
-  n:'f G4, G4, B4, D5, D5 B4 A4, A4, F#4, A4, D5 A4 B4, B4, G4, B4, E5 D5 C5 B4 A4_ G4, B4, D5 D5, E5, D5 C5 B4, A4, F#4 A4 G4, A4, B4 E5! D5 A4_ G4_!'},
- {g:'starl',k:'pop',t:'Starlight Tonight',by:'Written for Piano Pond',bpm:96,ch:'Am F C G Am F C G/C',
-  n:'p A4 A4, B4, C5 E5 D5 C5 A4_ G4 G4, A4, C5 E5 D5_ B4_ < A4 A4, B4, C5 A4 F5 E5 D5 mf C5 E5, D5, C5 G4 C5 D5_* C5_'},
+ {ph:'glow'},
+ {ph:'rocket'},
+ {ph:'starl'},
  {ph:'joy'},
  {ph:'tree'},
  {ph:'manger'},
@@ -1931,7 +1928,14 @@ const ARR3=[
  {id:'hark',ids:['hark1','hark2','hark3'],k:'holiday',t:'Hark! The Herald Angels Sing',by:'Mendelssohn, 1840',bpm:110,ch:'G/G/G/D G/G/G/D G/C G/D/G/G G/G/G/D Em/G/A7/A7 Bm/A/D/D G/A7/D/D D/D/D/G D7/G/G/D D/D/D/G D7/G/G/D C Am/E7/Am/Am D7/G G/D/G/G C Am/E7/Am/Am D7/G G/D7/G/G',src:'Wikipedia score (in F; here in G); chords from its harmony parts',
   n:'f D4 G4 G4. F#4, G4 B4 B4 A4 D5 D5 D5. C5, B4 A4 B4_ D4 G4 G4. F#4, G4 B4 B4 A4 D5 A4 A4. F#4, F#4 E4 D4_ D5 D5 D5 G4 C5 B4 B4 A4 D5 D5 D5 G4 C5 B4 B4 A4 E5 E5 E5 D5 C5 B4 C5_ A4 B4, C5, D5. G4, G4 A4 B4_ E5. E5, E5 D5 C5 B4 C5_ A4 B4, C5, D5. G4, G4 A4 G4_'},
  {id:'angels',ids:['angels1','angels2','angels3'],k:'holiday',fl:1,t:'Angels We Have Heard on High',by:'French carol, 1800s',bpm:110,ch:'F/Am Gsus4/C/F/F F/C/F/F F/C7/F/F F/Am Gsus4/C/F/F F/C/F/F F/C7/F/F F/Dm Gm/C F/Bb C F/C/F/Gm F/C F/Dm Gm/C F/Bb C F/C/F/Gm F/C7 F',src:'Wikipedia score (Barnes arrangement), in F as here; chords from its harmony parts',
-  n:'mf A4 A4 A4 C5 C5. Bb4, A4_ A4 G4 A4 C5 A4. G4, F4_ A4 A4 A4 C5 C5. Bb4, A4_ A4 G4 A4 C5 A4. G4, F4_ f C5_ D5, C5, Bb4, A4, Bb4_ C5, Bb4, A4, G4, A4_ Bb4, A4, G4, F4, G4. C4, C4_ F4 G4 A4 Bb4 A4_ G4_ C5_ D5, C5, Bb4, A4, Bb4_ C5, Bb4, A4, G4, A4_ Bb4, A4, G4, F4, G4. C4, C4_ F4 G4 A4 Bb4 A4_ G4_ F4='}];
+  n:'mf A4 A4 A4 C5 C5. Bb4, A4_ A4 G4 A4 C5 A4. G4, F4_ A4 A4 A4 C5 C5. Bb4, A4_ A4 G4 A4 C5 A4. G4, F4_ f C5_ D5, C5, Bb4, A4, Bb4_ C5, Bb4, A4, G4, A4_ Bb4, A4, G4, F4, G4. C4, C4_ F4 G4 A4 Bb4 A4_ G4_ C5_ D5, C5, Bb4, A4, Bb4_ C5, Bb4, A4, G4, A4_ Bb4, A4, G4, F4, G4. C4, C4_ F4 G4 A4 Bb4 A4_ G4_ F4='},
+ /* the Pop shelf (21.2), written for Piano Pond: old ids, so stars carry over */
+ {id:'glow',ids:['glow1','glow2','glow3'],k:'pop',t:'Glow Stick Party',by:'Written for Piano Pond',bpm:112,ch:'C G Am F C G Am G/C',src:'written for Piano Pond',
+  n:'E4, G4, G4 G4, A4, G4 D4, G4, G4 B4, A4, G4 C5, B4, A4 E4 A4 A4, G4, F4 G4_ f E4, G4, C5 C5, B4, C5 D5, C5, B4 G4 B4 C5, C5, E5 D5, C5, A4 D5_* C5_'},
+ {id:'rocket',ids:['rocket1','rocket2','rocket3'],k:'pop',t:'Rocket Skates',by:'Written for Piano Pond',bpm:128,ch:'G D Em C G D Em D/G',src:'written for Piano Pond',
+  n:'f G4, G4, B4, D5, D5 B4 A4, A4, F#4, A4, D5 A4 B4, B4, G4, B4, E5 D5 C5 B4 A4_ G4, B4, D5 D5, E5, D5 C5 B4, A4, F#4 A4 G4, A4, B4 E5! D5 A4_ G4_!'},
+ {id:'starl',ids:['starl1','starl2','starl3'],k:'pop',t:'Starlight Tonight',by:'Written for Piano Pond',bpm:96,ch:'Am F C G Am F C G/C',src:'written for Piano Pond',
+  n:'p A4 A4, B4, C5 E5 D5 C5 A4_ G4 G4, A4, C5 E5 D5_ B4_ < A4 A4, B4, C5 A4 F5 E5 D5 mf C5 E5, D5, C5 G4 C5 D5_* C5_'}];
 /* each in its old place on the shelf: where its old one-hand copy stood ({ph:id}), or before the song named in at */
 ARR3.forEach(a=>{const o=arr3(a),p=TUNE_SRC.findIndex(x=>x.ph==a.id),k=p>=0?p:TUNE_SRC.findIndex(x=>x.id==a.at);TUNE_SRC.splice(k<0?TUNE_SRC.length:k,p>=0?1:0,...o.v.map((v,n)=>({...o,v:undefined,at:undefined,...v,lv:n+1,hands:true})))});
 /* the keys of one step of a tune: the tune's notes and any left-hand notes */
