@@ -524,7 +524,7 @@ if (MIC) {      /* the sound check listens */
   const tr = await page.evaluate(() => { const o = __t.TUNES.find(o => o.id === 'minuet'); return { tr: o.st.filter(x => x.tr).length, ev: __t.tuneEv(o).filter(e => e[1] === 'd').length, steps: o.st.reduce((a, x) => a + x.ms.length, 0) }; });
   check('the page shows accents, the next bar ahead (faded), and finger numbers when asked', pg1.ac >= 1 && pg1.fg === 0 && pg1.its >= 6 && pg1.la >= 1 && fg.length >= 4 && fg.every(f => /^[1-5]$/.test(f)), JSON.stringify([pg1, fg]));
   const dv = await page.evaluate(() => { const v = id => __t.tuneEv(__t.TUNES.find(o => o.id === id)).filter(e => e[1] === 'd').map(e => e[3]); const h = v('hall'), s = v('surprise'), b = v('buns');
-    return { hall: [h[0], h.at(-1)], surprise: [s[0], s.at(-1)], buns: [...new Set(b)], marks: __t.TUNES.filter(o => o.st.some(x => x.dy)).length }; });
+    return { hall: [h[0], h.at(-1)], surprise: [s[0], Math.max(...s)] /* 22.5: the whole Andante ends very soft; its loudest note is the surprise */, buns: [...new Set(b)], marks: __t.TUNES.filter(o => o.st.some(x => x.dy)).length }; });
   check('loudness marks: shown under the staff with no words beside them (14.3), and played softer and louder', pg1.dy === 'f' && !pg1.dyw && dv.hall[0] < .45 && dv.surprise[0] < .45 && dv.surprise[1] > .95 && Math.abs(Math.max(...dv.buns) - .7) < .01 && dv.buns.every(v => v <= .7 + 1e-6) && dv.marks >= 30      /* no marks: the tune at mf (the left hand a little under it, 20.0) */, JSON.stringify([pg1.dy, pg1.dyw, dv]));
   await stopRun(); await shelfOpen();
   await songGo('morning', 'along');

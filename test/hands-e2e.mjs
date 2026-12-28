@@ -31,7 +31,7 @@ const GROUPS = { star: 12, ode: 16, farm: 16, jingle: 32, elise: 0, /* 20.0, mad
   /* 20.2, the Folk shelf: */ green: 32, grace: 16, bonnie: 32, sakura: 14, susanna: 24, camp: 16, clem: 8, michael: 8, jasmine: 14, arirang: 16, cuca: 24, korob: 12,
   /* 20.3, the Holiday shelf (old ids: <g>1, <g>2, <g>3): */ deck: 16, wish: 16, silent: 24, wenc: 17, faith: 20, auld: 16, joy: 20, tree: 12, manger: 16, hark: 20, angels: 21,
   /* 21.2, the Pop shelf (old ids <g>1, <g>2, <g>3): */ glow: 8, rocket: 8, starl: 8,
-  /* 21.3, the Classical shelf (old id = Intermediate; Canon in D under canon1-3); whole pieces since 22.x: */ minuet: 64, mozart: 192, lullaby: 18, morning: 87, hall: 88, cancan: 172, spring: 82, surprise: 16, swan: 70, home: 253, prelude: 35, entert: 152, fifth: 629, turkish: 223, canon: 57 };
+  /* 21.3, the Classical shelf (old id = Intermediate; Canon in D under canon1-3); whole pieces since 22.x: */ minuet: 64, mozart: 192, lullaby: 18, morning: 87, hall: 88, cancan: 172, spring: 82, surprise: 180, swan: 70, home: 253, prelude: 35, entert: 152, fifth: 629, turkish: 223, canon: 57 };
 
 try {
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 760 } });
