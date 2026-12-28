@@ -15,8 +15,8 @@
 <script>/* the version number (Yan 12/24: the same rules as YChat, for every app he makes): every change raises it. A fix, or an
    improvement to something the game already does, adds one after the point (12.0 → 12.1); a major new feature raises the
    number before it (12.4 → 13.0). The history is in README.md. tools/stamp.mjs copies it into version.json. */
-window.PP_VERSION='22.5';</script>
-<script>window.PP_BUILD='2026-12-27 19:19';</script>
+window.PP_VERSION='23.0';</script>
+<script>window.PP_BUILD='2026-12-28 14:20';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -587,7 +587,7 @@ body.nlnav #fpsvg .it{cursor:pointer}body.nlk #fpsvg .rpt{font-size:16px}body.nl
 body.port.fp #kb{height:170px}body.port.fp .btn{min-height:34px!important;padding:3px 12px!important;font-size:14px!important}body.port.fp .tsl{min-height:34px!important}
 .ver{margin:18px 0 6px;text-align:center;font-size:13px;opacity:.6}
 #offl{position:fixed;left:10px;bottom:10px;z-index:40;padding:4px 12px;border-radius:999px;background:rgba(10,8,40,.8);border:1.5px solid #8ff3ff;color:#8ff3ff;font:800 13px 'Baloo 2',sans-serif}#offl.ok{border-color:#7dff9b;color:#7dff9b}
-.nwt.bh{background:#2ef2ff;color:#0b0720}.lvs.hds{margin-left:8px}.nwt{display:inline-block;vertical-align:2px;margin-left:4px;padding:0 8px;border-radius:999px;background:#ff4fd8;color:#fff;font:800 12px 'Baloo 2',sans-serif}
+.nwt.bh{background:#2ef2ff;color:#0b0720}.lvs.hds{margin-left:8px}.sg .secs{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.sg .secs .sech{flex:1 1 100%;color:var(--soft);font:800 13px 'Baloo 2',sans-serif;margin:2px 0 -2px}.sg .secs button.sec{min-height:44px;padding:3px 10px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);text-align:left;line-height:1.1}.sg .secs button.sec small{display:block;font:700 11.5px 'Baloo 2',sans-serif;color:var(--soft)}.sg .secs button.sec b{display:block;font:800 14px/1.15 'Baloo 2',sans-serif}.sg .secs button.sec.on{background:#ffe14d;border-color:#ffe14d;color:#1a1030}.sg .secs button.sec.on small{color:#4a3a10}.sg .secs button.sec.on .lst{color:#1a1030;text-shadow:none}body.port .sg .secs button.sec{min-height:40px;padding:2px 8px}body.port .sg .secs button.sec b{font-size:13px}.nwt{display:inline-block;vertical-align:2px;margin-left:4px;padding:0 8px;border-radius:999px;background:#ff4fd8;color:#fff;font:800 12px 'Baloo 2',sans-serif}
 .kfit .kz{display:inline!important;font:inherit!important;font-weight:800!important;margin:0 6px 0 0!important;padding:0!important}.kfit .kz.no{opacity:.45;text-decoration:line-through}
 .kfit{display:inline-block;margin-top:3px;padding:1px 9px;border-radius:999px;font:800 12.5px 'Baloo 2',sans-serif;border:1.5px solid #8ff3ff;color:#8ff3ff}.kfit.full,.kfit.big{border-color:#ffb347;color:#ffb347}
 .sg button.lrn{border-color:#ffe14d;color:#ffe14d}.lst{color:#ffe14d;text-shadow:0 0 6px #ffb800;font-size:.9em;white-space:nowrap}
@@ -2150,7 +2150,7 @@ function fingers(its,sr){
 /* page width in staff units: narrower on a phone held upright, so the music is drawn bigger (fewer bars a line) */
 const PGW=()=>document.body.classList.contains('port')?420:FPW;
 function pgPrep(o){if(o.pg&&o.pg.pw===PGW())return o.pg;const B=o.beats||4,up=o.up||0,its=[];let t=0;
- o.st.forEach((x,k)=>{its.push({k,b:t,d:x.d,md:x.md,ld:x.ld,rr:x.rr,lr:x.lr,ms:[...x.ms].sort((a,b)=>a-b),lh:x.lh||[],acc:x.loud,tr:x.tr,dy:x.dy,hp:x.hp,he:x.he});t+=x.d});fingers(its,o.k=='sr');
+ o.st.forEach((x,k)=>{its.push({k,b:t,d:x.d,md:x.md,ld:x.ld,rr:x.rr,lr:x.lr,ms:[...x.ms].sort((a,b)=>a-b),lh:x.lh||[],acc:x.loud,tr:x.tr,dy:x.dy,hp:x.hp,he:x.he});t+=x.d});fingers(its,o.k=='sr');if(o.sec){const Q=pgPrep(o.sec.par).its;its.forEach(i=>{const q=Q[i.k+o.sec.k0];if(q){i.f={...q.f};i.fl={...q.fl}}})}
  const notes=its.filter(i=>i.ms.length||i.lh.length),minD=Math.min(...notes.map(i=>i.d)),W=PGW()-PGX-16;let bpl=B>=4?2:B>=3?3:4,la=B;
  const fit=()=>W/(bpl*B+la)*minD;while(bpl>1&&fit()<24)bpl--;if(fit()<24)la=Math.max(1,B/2);
  const lines=[];let s=0;while(s<t-1e-6){const e=s==0?up+bpl*B:s+bpl*B;lines.push([s,Math.min(e,t)]);s=e}
@@ -3055,9 +3055,75 @@ function modeEnd(c){const box=$('.stf.fpst');if(!box||!G?.free)return;const d=do
  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a=='go')return modeGo();if(b.dataset.a=='done')return modeStop();modeCardOff();alt[+b.dataset.i].go()};
  modeCard({...c,el:d});box.append(d);document.body.classList.toggle('mdfull',!c.strip);modeTitle();fsLook(true);if(SR.L)srMark()}
 /* after a song: the next one on its shelf (in the same version), or this one again; retry puts "again" first */
+/* ---- 23.0 (Yan 12/28: "Add start by section"): a long song (30 bars or more) can start from any of its sections, so a
+   part can be practised on its own. The song's card has a "Start at" row: Whole song (the default, no extra tap), then
+   each section by its bar number and name. The sections are the piece's own where its form is known (A, B, verse and
+   chorus, the theme and its variations, the trio, the coda), found from where the music repeats; a part over about 80
+   beats is split again at a phrase end near the middle (", part 2"). Through-composed pieces are split the same way into
+   Part 1, Part 2... Bar numbers count the bars as the game writes them, repeats written out (bar 1 is the first full bar).
+   A section starts on its own pickup: a phrase that begins in the beat before the bar line (or within the song's own
+   pickup), after a rest or a long note, starts there; the bar named is the first full bar. The same sections for all three levels and for either hand; the cut is made at the step of each version nearest
+   at or before the section's start. A section is the song from there to the next section, with the song's tempo, key
+   signature, hands, dynamics in force and the fingering it has in the whole song; Listen, Learn, Recital and Sheet music
+   (and the old modes) play it as a song, with their own count-in. Its Learn and Recital results are its own (the song's
+   stars are for the whole song); a section Learn has mastered shows its stars on its button. At its end the card offers
+   Play it again and the next section (after the last section, the next song); never Free play. ---- */
+const SECS={minuet:'1 A|17 A again|33 B|49 B again',
+ mozart:'1 A|28 B|56 A again|83 B again|111 Middle|131 A returns|154 B returns',
+ cancan:'1 A|17 B|28 C|44 D|59 E|67 F|99 C again|121 G|137 G again|164 Ending',
+ surprise:'1 Theme|33 Variation 1|65 Variation 2|97 Variation 3|129 Variation 4|161 Coda',
+ entert:'1 Intro and A|21 A again|37 B|53 B again|69 A|85 C (trio)|101 C again|117 D|137 D again',
+ fifth:'1 Theme|59 Horn call|125 Theme again|183 Horn call again|249 Middle|377 Theme returns|429 Horn call returns|503 Ending',
+ green:'1 Verse|17 Chorus',bonnie:'1 Verse|17 Chorus',jingle:'1 Verse|17 Chorus',
+ turkish:'1 A|17 A, middle|49 B|65 C|81 D|113 B again|129 A again|145 A, middle again|177 B, low|193 Ending',
+ chop:'1 A|17 B|33 C|49 B again|65 A again',
+ elise:'1 A|17 A, middle|31 A, middle again|45 B|60 A again|82 C|104 A, last time',
+ swan:'1 A|19 A again|34 B|48 A, last time',
+ hall:'1 Part 1|18 Part 2|34 Part 3|50 Part 4|66 Part 5|74 Ending',morning:'1 A|21 A, all together|33 B|56 A returns|66 Ending',canon:'1 Part 1|17 Part 2|33 Part 3|49 Part 4'};
+const SEC_BARS=30,SEC_MAX=80,SECB=new Map(),SECV=new WeakMap(),SECT=new WeakMap();let SPSEC={};
+/* the sections of a song by beat, from its fullest version (Expert, both hands); null for a short song */
+function secBeats(o){const g=o.g||o.base||o.id;if(SECB.has(g))return SECB.get(g);
+ const base=TUNES.find(x=>x.g==g&&x.lv==3)||TUNES.find(x=>x.id==(o.base||o.id))||o,B=base.beats||4,up=base.up||0,ev=[];let t=0;
+ base.st.forEach(x=>{if(x.ms.length||x.rr!=null)ev.push({b:t,n:x.ms.length>0});t+=x.d});const len=t,nb=Math.ceil((len-up)/B-1e-6);
+ if(nb<SEC_BARS||!ev.length){SECB.set(g,null);return null}
+ ev.forEach((e,k)=>e.g=(ev[k+1]?.b??len)-e.b);
+ const bb=j=>up+(j-1)*B,end=j=>{const a=ev.filter(e=>e.b>=bb(j)-B-1e-6&&e.b<bb(j)-1e-6);if(!a.length)return 1;const l=a.at(-1);return !l.n||l.g>=1?2:a.slice(-3).some(e=>!e.n||e.g>=1)?1:0};
+ const top=(SECS[g]||'1 ').split('|').map(s=>{const m=/^(\d+)\s*(.*)$/.exec(s.trim());return m&&{bar:+m[1],name:m[2]}}).filter(s=>s&&s.bar>=1&&s.bar<=nb);
+ if(!top.length||top[0].bar!=1)top.unshift({bar:1,name:''});
+ const out=[];top.forEach((s,q)=>{const a=s.bar,z=top[q+1]?.bar??nb+1,n=Math.max(1,Math.round((z-a)*B/SEC_MAX)),cuts=[a];
+  for(let k=1;k<n;k++){const id=a+Math.round(k*(z-a)/n),w=Math.max(2,Math.min(4,Math.floor((z-a)/n/3)));let best=id,bs=-1e9;
+   for(let c=id-w;c<=id+w;c++){if(c<=cuts.at(-1)+1||c>=z-1)continue;const r=c-a,sc=((r%8)?(r%4)?(r%2)?0:1:2:3)+end(c)*1.5-Math.abs(c-id)*.4;if(sc>bs){bs=sc;best=c}}
+   if(best>cuts.at(-1)&&best<z)cuts.push(best)}
+  cuts.forEach((c,k)=>out.push({bar:c,name:s.name?(k?`${s.name}, part ${k+1}`:s.name):''}))});
+ if(out.length<2){SECB.set(g,null);return null}
+ out.forEach((s,k)=>{if(!s.name)s.name='Part '+(k+1);if(s.bar==1){s.b=0;return}
+  /* its pickup: back from the bar line (at most a beat, or the song's own pickup), past short notes, to a rest or a long note */
+  const L=bb(s.bar),W=Math.max(up,Math.min(B/2,1)),a=ev.filter(e=>e.b>=L-W-1e-6&&e.b<L-1e-6);let st=null;
+  const lng=(e,nx)=>!e.n||e.g>=1||(nx&&e.g>=.5&&e.g>=2*nx.g-1e-6);for(let k=a.length-1;k>=0;k--){const e=a[k],nx=a[k+1];if(lng(e,nx)){st=nx?nx.b:L;break}}
+  if(st==null&&a.length){const pv=ev.filter(e=>e.b<a[0].b-1e-6).at(-1);if(pv&&lng(pv,a[0]))st=a[0].b}
+  if(st==null)st=up&&ev.some(e=>Math.abs(e.b-(L-up))<1e-6)?L-up:L;s.b=st});
+ SECB.set(g,out);return out}
+/* the sections of the version being played (a level, a hand, a keyboard): where each starts in its steps */
+function secList(o){if(!o||o.sec)return null;if(SECV.has(o))return SECV.get(o);const S=secBeats(o);if(!S){SECV.set(o,null);return null}
+ const bs=[];let t=0;o.st.forEach(x=>{bs.push(t);t+=x.d});const at=b=>{let k=0;while(k+1<bs.length&&bs[k+1]<=b+1e-6)k++;return k};
+ const r=[];S.forEach(s=>{const k=s.b?at(s.b):0;if(!r.length||k>r.at(-1).k0)r.push({bar:s.bar,name:s.name,k0:k})});
+ r.forEach((s,i)=>s.k1=r[i+1]?.k0??o.st.length);const v=r.length>1?r:null;SECV.set(o,v);return v}
+/* section i of a song, as a song of its own */
+function secCut(o,i){const S=secList(o);if(!S||!S[i])return o;let C=SECT.get(o);if(!C)SECT.set(o,C=[]);if(C[i])return C[i];
+ const s=S[i],{k0,k1}=s,bs=[];let t=0;o.st.forEach(x=>{bs.push(t);t+=x.d});const b0=bs[k0],b1=k1<o.st.length?bs[k1]:t,B=o.beats||4;
+ let dy=null;for(let k=0;k<=k0;k++)if(o.st[k].dy)dy=o.st[k].dy;
+ const st=o.st.slice(k0,k1).map((x,j)=>{const y={...x},b=bs[k0+j];for(const f of['md','ld','rr','lr'])if(y[f]!=null&&b+y[f]>b1+1e-6)y[f]=b1-b;if(y.he!=null)y.he=Math.min(k1,y.he)-k0;return y});
+ if(dy&&!st[0].dy)st[0].dy=dy;let up=((((o.up||0)-b0)%B)+B)%B;if(up<1e-6||B-up<1e-6)up=0;
+ const x={...o,pg:null,st,up:+up.toFixed(6),id:`${o.id}@${s.bar}`,t:`${o.t}: ${s.name} (bar ${s.bar})`,sec:{i,n:S.length,bar:s.bar,name:s.name,par:o,k0}};C[i]=x;return x}
+/* the "Start at" row on a song's card */
+function secRow(o,l2){const S=secList(o);if(!S)return'';const key=songKey(o),c=Math.min(SPSEC[key]||0,S.length);
+ const st=j=>{const r=l2[`${o.id}@${S[j].bar}`];return r?.n>=90?` <span class="lst">${r.t>=90?'★★':'★'}</span>`:''};
+ return `<div class="secs" role="group" aria-label="Start at"><span class="sech">Start at</span><button class="sec${c?'':' on'}" data-a="sec" data-k="${key}" data-i="0" aria-pressed="${!c}"><small>Bar 1</small><b>Whole song</b></button>${S.map((s,j)=>`<button class="sec${c==j+1?' on':''}" data-a="sec" data-k="${key}" data-i="${j+1}" aria-pressed="${c==j+1}" title="Start at bar ${s.bar}: ${s.name}"><small>Bar ${s.bar}</small><b>${s.name}${st(j)}</b></button>`).join('')}</div>`}
 function songNext(o){const k=[o.k,o.k2].includes(SPK)?SPK:o.k,A=TUNES.filter(x=>(x.k==k||x.k2==k)&&(x.lv||1)==1),n=A[A.findIndex(x=>songKey(x)==songKey(o))+1];return tFor(n?n.g&&TUNES.find(x=>x.g==n.g&&x.lv==(o.lv||1))||n:null)}
-function songEnd(o,start,title,text,opt={}){const nx=songNext(o),go=x=>{SPO=songKey(x);if(x.g)SPL[x.g]=x.lv;spdNew('song:'+x.id);start(x)},A={lab:'Play again',go:opt.again||(()=>go(o))},N_=nx&&{lab:'Next song: '+nx.t,go:()=>go(nx)};
- modeEnd({mode:o.t,strip:opt.strip,title,text:[text,nx?'':`That was the last song in ${SPG.find(g=>g[0]==o.k)?.[1]||'this group'}.`].filter(Boolean).join(' '),...(N_&&!opt.retry?N_:A),alt:N_?[opt.retry?N_:A]:[],menu:'Pick another song'})}
+function songEnd(o,start,title,text,opt={}){const nx=songNext(o),go=x=>{SPO=songKey(x);if(x.g)SPL[x.g]=x.lv;spdNew('song:'+x.id);start(x)};let A={lab:'Play again',go:opt.again||(()=>go(o))},N_=nx&&{lab:'Next song: '+nx.t,go:()=>{SPSEC[songKey(nx)]=0;go(nx)}};
+ if(o.sec){const S=o.sec,ns=S.i+1<S.n?secCut(S.par,S.i+1):null,g2=x=>{SPO=songKey(x);SPSEC[songKey(x)]=x.sec.i+1;start(x)};A={lab:'Play it again',go:opt.again||(()=>g2(o))};
+  if(ns)N_={lab:`Next: ${ns.sec.name} (bar ${ns.sec.bar})`,go:()=>g2(ns)};text=[text,ns?'':'That was the last part of the song.'].filter(Boolean).join(' ')}
+ modeEnd({mode:o.t,strip:opt.strip,title,text:[text,nx||o.sec?.i+1<o.sec?.n?'':`That was the last song in ${SPG.find(g=>g[0]==o.k)?.[1]||'this group'}.`].filter(Boolean).join(' '),...(N_&&!opt.retry?N_:A),alt:N_?[opt.retry?N_:A]:[],menu:'Pick another song'})}
 
 function songsOpen(){renderSongs();const d=$('#sp');if(!d.open)d.show();d.scrollTop=0}
 function songsBtn(){if(modeOn()||MD.card)return modeStop();modeMenu()}
@@ -3081,7 +3147,7 @@ function renderSongs(){MD.open='songs';$('#spt').textContent='Songs';if(SPK=='mi
  let h=`<div class="sgk" role="tablist">${SPG.map(([k,t])=>`<button class="sgt${k==SPK?' on':''}" data-a="grp" data-k="${k}" role="tab" aria-selected="${k==SPK}">${t}</button>`).join('')}<button class="sgt hlp${SPH?' on':''}" data-a="help" aria-pressed="${SPH}" title="How Learn, Recital and Sheet music work">?</button></div>`;
  if(SPH)h+=`<div class="sghelp"><p><b>Learn</b> works from the music, two lines at a time, with only the song's keys lit. First the notes: take your time; a wrong key shows in red and the music waits for the right one; tap any note, or use the arrow keys, to move around the song (★ at 90% right the first time). Then the tempo, with the metronome; it still waits for a wrong note, but only notes in time count (★★ at 90% right and on time).</p><p><b>Recital</b> is a performance: play from the music, line by line, with no help and no word until the end of each line; then see the wrong or missed notes and the timing. <b>Sheet music</b> just puts the music up: no help and no marks; the page turns when you get to the end of it (or use Back and Next page). Speed: <b>${SPD?`${tName(SPD)} ♩=${SPD}`:'as written'}</b> (change it with the Speed button).</p><p>🎹 Each song says which keyboard it fits: <b>32 keys</b> means the small USB keyboard (Keystation Mini 32, C3 to G5) plays all of it at its usual octave; <b>88 keys</b> means it needs a full piano.</p></div>`;
  h+=`<div class="sgl2">${TUNES.filter(o=>(o.k==SPK||o.k2==SPK)&&(o.lv||1)==1).map(o0=>{const key=songKey(o0),vs=o0.g?TUNES.filter(x=>x.g==o0.g):[o0],o=tFor(vs.find(x=>x.lv==(SPL[o0.g]||1))||o0),op=SPO==key,f=kfit(o),big=!o.hands&&kN(f)>FP.kn;
-  return `<div class="sg2${op?' open':''}" data-key="${key}"><button class="sgn" data-a="open" data-id="${key}" aria-expanded="${op}"><b>${o.t}${star(o)}</b><small>${o.by}${big?` · <span class="kbig">needs ${f=='full'?'a full piano':kN(f)+' keys'}</span>`:''}</small></button>${op?`<div class="sga"><div class="sg">${o0.g?`${o0.paper?'':`<span class="lvs">${vs.map(x=>lvb(x,o)).join('')}</span>`}${o.hands?`<span class="lvs hds">${[['b','Both hands'],['r','Right hand'],['l','Left hand']].map(([h,n])=>`<button class="lv${SPHD==h?' on':''}" data-a="hand" data-h="${h}" aria-pressed="${SPHD==h}">${n}</button>`).join('')}</span>`:''}`:''}<div>${btns(o)}</div></div><small class="sgm">${tName(o.bpm)}${o.g?` · ${o.paper?(o.odd?`${o.odd} bar${o.odd>1?'s':''} in orange still to check (Fix notes)`:o.d):o.hands?LVH[o.lv]+': '+o.d:LVN[o.lv]+': '+LVD[o.lv]}`:''}${rc[o.id]!=null?` · recital best ${rc[o.id]}%`:''}</small>${kbl(o)}</div>`:''}</div>`}).join('')}</div>`;
+  return `<div class="sg2${op?' open':''}" data-key="${key}"><button class="sgn" data-a="open" data-id="${key}" aria-expanded="${op}"><b>${o.t}${star(o)}</b><small>${o.by}${big?` · <span class="kbig">needs ${f=='full'?'a full piano':kN(f)+' keys'}</span>`:''}</small></button>${op?`<div class="sga"><div class="sg">${o0.g?`${o0.paper?'':`<span class="lvs">${vs.map(x=>lvb(x,o)).join('')}</span>`}${o.hands?`<span class="lvs hds">${[['b','Both hands'],['r','Right hand'],['l','Left hand']].map(([h,n])=>`<button class="lv${SPHD==h?' on':''}" data-a="hand" data-h="${h}" aria-pressed="${SPHD==h}">${n}</button>`).join('')}</span>`:''}`:''}${secRow(o,l2)}<div>${btns(o)}</div></div><small class="sgm">${tName(o.bpm)}${o.g?` · ${o.paper?(o.odd?`${o.odd} bar${o.odd>1?'s':''} in orange still to check (Fix notes)`:o.d):o.hands?LVH[o.lv]+': '+o.d:LVN[o.lv]+': '+LVD[o.lv]}`:''}${rc[o.id]!=null?` · recital best ${rc[o.id]}%`:''}</small>${kbl(o)}</div>`:''}</div>`}).join('')}</div>`;
  if(SPK=='paper')h+=`<div class="sgadd"><a class="btn" id="scanGo" href="scan/">📷 Add a song from a picture or PDF</a><p class="note">${PAPER.length?'':'No songs yet. '}Take a picture of a page of piano music, or open a PDF: the game reads the notes, you check them, and the song appears here. Kept on this device only.</p></div>`;
  $('#spb').innerHTML=`<div class="tps">${h}</div>`}
 $('#spx').onclick=()=>$('#sp').close();
@@ -3097,6 +3163,7 @@ $('#spb').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;co
  if(a=='del2'){recSave(recList().filter(s=>s.id!=id));return renderMine()}
  if(a=='lv'){SPL[b.dataset.g]=+b.dataset.lv;return renderSongs()}
  if(a=='hand'){SPHD=b.dataset.h;return renderSongs()}
+ if(a=='sec'){SPSEC[b.dataset.k]=+b.dataset.i;return renderSongs()}
  if(a=='grp'){SPK=b.dataset.k;SPO=null;renderSongs();$('#sp').scrollTop=0;return}
  if(a=='open'){SPO=SPO==id?null:id;return renderSongs()}
  if(a=='pfix'){location.href='scan/?fix='+encodeURIComponent(id);return}
@@ -3104,7 +3171,7 @@ $('#spb').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;co
  if(a=='pdel2'){paperDel(id);return renderSongs()}
  if(a=='help'){SPH=!SPH;return renderSongs()}
  MD.from=MD.open;$('#sp').close();modeStopAll();if(a=='cascade')return csStart();if(a=='sr')return srGo();if(a=='rh')return rhGo();if(a=='srplace')return srPlace();if(a=='srweak')return srWarm(true);if(a=='srl')return srLesson(id);if(a=='drill')return OLDM()?drStart():0;if(a=='mine'){const s=recList().find(s=>s.id==id);if(s)recPlay(s);return}
- const o=tFor(TUNES.find(o=>o.id==id));if(!o)return;spdNew('song:'+o.id);if(a=='listen')songListen(o);else if(a=='learn')nlStart(o);else if(a=='learnc'&&OLDM())lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else if(a=='along'&&OLDM())fwStart(o)};
+ let o=tFor(TUNES.find(o=>o.id==id));if(!o)return;spdNew('song:'+o.id);{const c=SPSEC[songKey(o)]||0;if(c&&secList(o))o=secCut(o,Math.min(c,secList(o).length)-1)}if(a=='listen')songListen(o);else if(a=='learn')nlStart(o);else if(a=='learnc'&&OLDM())lsStart(o);else if(a=='recital')rtStart(o);else if(a=='sheet')shStart(o);else if(a=='along'&&OLDM())fwStart(o)};
 /* the Speed button: as written, or a tempo by name; the Fingering button shows the finger numbers on the page */
 /* the speed slider: slow on the left, quick on the right, named the way musicians name speeds (it clicks onto each name);
    "As written" puts it back to the song's own speed */
