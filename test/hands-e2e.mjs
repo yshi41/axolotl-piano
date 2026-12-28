@@ -27,11 +27,11 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 let failed = 0, n = 0; const check = (t, ok, d = '') => { n++; if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${t}${ok || !d ? '' : '  (' + d + ')'}`); };
 const GROUPS = { star: 12, ode: 16, farm: 16, jingle: 32, elise: 0, /* 20.0, made by arr3: */ buns: 4, mary: 8, rocky: 16, lightly: 16, ducks: 5,
-  /* 20.1, the Fun shelf: */ row: 8, bridge: 8, frere: 8, oldman: 8, yankee: 16, saints: 15, bday: 8, boogie: 6, bubble: 5, parade: 8, weasel: 8, spider: 16, lune: 16, hickory: 8, farmer: 8, humpty: 8, cuckoo: 12, alouette: 13, chop: 16,
-  /* 20.2, the Folk shelf: */ green: 31, grace: 14, bonnie: 31, sakura: 14, susanna: 24, camp: 16, clem: 8, michael: 8, jasmine: 14, arirang: 16, cuca: 24, korob: 12,
-  /* 20.3, the Holiday shelf (old ids: <g>1, <g>2, <g>3): */ deck: 16, wish: 16, silent: 23, wenc: 17, faith: 20, auld: 16, joy: 20, tree: 12, manger: 16, hark: 20, angels: 21,
+  /* 20.1, the Fun shelf: */ row: 8, bridge: 8, frere: 8, oldman: 8, yankee: 16, saints: 15, bday: 8, boogie: 6, bubble: 5, parade: 8, weasel: 8, spider: 16, lune: 16, hickory: 8, farmer: 8, humpty: 8, cuckoo: 12, alouette: 13, chop: 80,
+  /* 20.2, the Folk shelf: */ green: 32, grace: 16, bonnie: 32, sakura: 14, susanna: 24, camp: 16, clem: 8, michael: 8, jasmine: 14, arirang: 16, cuca: 24, korob: 12,
+  /* 20.3, the Holiday shelf (old ids: <g>1, <g>2, <g>3): */ deck: 16, wish: 16, silent: 24, wenc: 17, faith: 20, auld: 16, joy: 20, tree: 12, manger: 16, hark: 20, angels: 21,
   /* 21.2, the Pop shelf (old ids <g>1, <g>2, <g>3): */ glow: 8, rocket: 8, starl: 8,
-  /* 21.3, the Classical shelf (old id = Intermediate; Canon in D under canon1-3): */ minuet: 32, mozart: 10, lullaby: 16, morning: 4, hall: 21, cancan: 8, spring: 13, surprise: 16, swan: 8, home: 24, prelude: 19, entert: 36, fifth: 23, turkish: 24, canon: 9 };
+  /* 21.3, the Classical shelf (old id = Intermediate; Canon in D under canon1-3); whole pieces since 22.x: */ minuet: 64, mozart: 192, lullaby: 18, morning: 87, hall: 88, cancan: 172, spring: 82, surprise: 16, swan: 70, home: 253, prelude: 35, entert: 152, fifth: 629, turkish: 223, canon: 57 };
 
 try {
   const ctx = await browser.newContext({ viewport: { width: 1180, height: 760 } });
@@ -57,7 +57,7 @@ try {
     if (GROUPS[g]) check(`${g}: the whole song at every level (${GROUPS[g]} bars)`, vs.every(v => Math.ceil(v.bars - 1e-6) === GROUPS[g]), vs.map(v => v.bars).join());
   }
   const el = D.find(x => x.g === 'elise').vs;
-  check('Für Elise: Expert is the whole piece (about 125 bars), Intermediate the whole first part with its repeats, Beginner it once through', el[2].bars > 124 && el[1].bars > 43 && el[1].bars < 45 && el[0].bars > 21 && el[0].bars < 23, el.map(v => v.bars).join());
+  check('Für Elise: the whole piece (about 125 bars) at every level: a level may be simpler, never shorter', el.every(v => v.bars > 124 && v.bars < 126), el.map(v => v.bars).join());
   const whole = await ev(() => { const s = id => __t.TUNES.find(o => o.id === id).st.map(x => x.ms.join('+')).join(' ');
     return { ode: /62 62 64 60/.test(s('ode')) && /62 62 64 60/.test(s('odeb')), jv: /^62 71 69 67/.test(s('jingle1')) && /71 71 71/.test(s('jingle1')), farm: (s('farm').match(/67/g) || []).length >= 28, elC: /57/.test(s('elise3')) && __t.TUNES.find(o => o.id === 'elise3').st.some(x => x.ms.length >= 4) } });
   check('Ode to Joy has its middle part; Jingle Bells its verse and chorus; Old MacDonald its moo-moos; Für Elise its chord part', whole.ode && whole.jv && whole.farm && whole.elC, JSON.stringify(whole));
