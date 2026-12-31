@@ -304,6 +304,16 @@ Offline, progress saves on the device; the named players' saves go to the save s
 
 At the game's own address, the three named players are kept by the save service in `worker/` (the same database as Math Worlds, in its own tables). A save sent there is merged with the stored copy, so two devices can never undo each other: stars, plays and XP never drop; colors, outfits and badges from every device are kept. Every stored save also goes into a history table. An axolotl hatched on a device stays on that device.
 
+**XP from every mode (24.0, Yan 12/31 "Make Piano Pond pay").** Crystal Points, the family's points app, pays 1 point for
+10 XP by reading the saved XP. Until 23.0 only the old levels added XP. Now Recital, Learn (both steps), the sight-reading
+and rhythm lessons, Weak notes and Cascade add XP too: **1 XP for every 3 notes right** (first try in Learn's notes step and
+the lessons, on time in Learn's tempo step and the rhythm taps, matched in Recital, read right the first time in Cascade),
+and **5 more** for a piece played through at half its notes or better, a passed lesson or a Cascade round done. Listen,
+Sheet music and Free play add nothing, and nothing pays for time or for starting again. The XP shows only on the end card
+("+12 XP"), never while playing (`ppEarn`, `XP_PER`, `XP_DONE` in index.html). XP only grows the axolotl (Egg to Pond
+maestro): levels open by stars and the closet is bought with shells, so nothing unlocks early. A song of about 100 notes
+played well gives about 35–40 XP (3–4 points), a Cascade round 10–15 XP, a passed lesson of 48 notes about 20 XP.
+
 A copy of the page opened from a file, or by a test, never touches the real saves.
 
 ## Tests
@@ -321,6 +331,7 @@ node test/scan-e2e.mjs           the scanner: a picture and PDFs of Twinkle (dra
 node test/learnbars-e2e.mjs      Learn's note-length bars: fill while held, stop when let go, amber when held too long, fade
 node test/sections-e2e.mjs       Start by section: the Start at row, the sections of all 19 long songs at every level, Listen / Learn / Recital / Sheet music from one, Again and Next, the piano keys
 node test/lookbtn-e2e.mjs        the Night / Day button on the map and in Cascade: flips at once, saved, no badge, the round goes on
+node test/xp-e2e.mjs             XP from Recital, Learn, the lessons, rhythm and Cascade, shown on the end card and saved; none from Listen, Sheet music, Free play
 node test/offline-e2e.mjs        the game opened online, then the server shut down: it must load and play; then a new version is picked up
 ```
 
@@ -403,6 +414,7 @@ Earlier versions were numbered afterwards from the commit history:
 | 22.4 | 12/27 | Whole pieces: all 70 songs checked for length; the 20 that were short are complete from start to finish, both hands, at all three levels (a level may be simpler, never shorter): Prelude in C 35 bars, Canon in D 57, Minuet in G 64, Hall of the Mountain King 88, Turkish March 223, The Entertainer 152, Brahms' Lullaby 18, Für Elise 125 at every level, Beethoven's Fifth 629, Eine kleine Nachtmusik 192, Spring 82, Going Home 253, Swan Lake 70, Morning Mood 87, Chopsticks 80, Can-Can 172, and the cut last notes of Amazing Grace, Silent Night, Greensleeves and My Bonnie. Still short: the Surprise Symphony (16 of 156 bars) |
 | 22.5 | 12/27 | Surprise Symphony whole: Haydn's Andante from the theme through four variations to the coda, 16 → 180 bars at all three levels (Beginner the theme all through; Intermediate and Expert the top line with the theme in the left hand under the variations), at a walking pace (72, was 110); with it all 70 songs are full length. Intermediate's left hand plays a diminished or augmented chord's own fifth (was a plain fifth, a wrong key in 11 songs) |
 | 23.0 | 12/28 | Start by section: a long song (19 of the 70) starts from any of its sections, from a Start at row on its card (Whole song is the default): the piece's own sections where its form is known (A / B, verse and chorus, theme and variations, trio, coda), long parts split at a phrase end, each from its own pickup with the song's tempo, key, hands and fingering; Listen, Learn, Recital and Sheet music at all three levels and either hand; at its end Play it again or the next section, after the last the next song; a section's Learn stars on its chip |
+| 24.0 | 12/31 | XP from every mode, so Crystal Points pays for them: Recital, Learn, the sight-reading and rhythm lessons, Weak notes and Cascade add 1 XP for every 3 notes right and 5 for a piece played through, a passed lesson or a round done, shown only on the end card; Listen, Sheet music and Free play add none |
 
 ## Publishing
 
